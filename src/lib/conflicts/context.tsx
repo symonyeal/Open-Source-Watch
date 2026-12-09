@@ -25,6 +25,8 @@ export function ConflictProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
+      // The persisted choice is applied after hydration on purpose (see above).
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (isConflictKey(stored) && stored !== key) setKey(stored);
     } catch {
       // localStorage unavailable — stay on default

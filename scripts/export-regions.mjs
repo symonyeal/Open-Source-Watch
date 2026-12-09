@@ -29,4 +29,4 @@ for (const [path, s] of Object.entries(files)) {
     writeFileSync(path, s);
   }
 }
-process.exit(stale ? 1 : 0);
+process.exitCode = stale ? 1 : 0;

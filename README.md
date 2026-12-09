@@ -223,7 +223,6 @@ npm.cmd run dev                                  # dashboard on http://localhost
 | `engine/src/store.rs`, `engine/src/api.rs` | the Parquet store; the engine's web API |
 | `regions/<id>/region.toml` | one file per region: sources, grades, questions, indicators |
 | `src/` | IRONSIGHT's Next.js dashboard, with the engine seams |
-| `.github/workflows/` | tests, twice-daily collection, the static dashboard |
 | [Design](docs/specs/2026-10-20-open-source-watch-design.md), [Decisions](docs/DECISIONS.md), [Validation](docs/VALIDATION.md) | the plan, each choice with its evidence, each check |
 | [Data context](docs/DATA-CONTEXT.md), [Sources](docs/SOURCES.md), [Review log](docs/REVIEW-LOG.md) | energy and trade sources and limits; source research |
 

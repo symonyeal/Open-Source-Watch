@@ -130,6 +130,18 @@ The view opens with the crossings ranked by absolute percentage change against
 the fixed reference week; a reference below five omits the percentage and ranks last.
 Announcements do not establish the observed cause of a change.
 
+## Stress test (model only)
+
+`src/lib/stress.ts` is a deterministic daily model with a weekly summary. A shipment is
+queued once on one route; diversion moves it and never copies it. Each day it dispatches
+within the residual capacity of every leg on the route, then counts arrivals, local and
+substitute supply, and demand. Units are tonnes, tonnes per day and days. Capacities are
+scenario inputs: a change in vessel counts is never converted into lost capacity. It
+compares no shock, waiting, diversion and a capped substitute. It reports late tonnes,
+median delay, outstanding tonnes, first unmet day, cumulative unmet demand and when a
+full window of met demand resumes. Unknown stock or demand suppresses shortage dates.
+Results carry the model version, input release and settings for replay. Not yet in the UI.
+
 ## Attribution and reuse
 
 Credit oil data to the U.S. Energy Information Administration, retrieved from

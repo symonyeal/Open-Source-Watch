@@ -169,15 +169,17 @@ region ([method and limits](docs/SIGNALS.md)):
 ## Local corridor preview
 
 Install the locked dependencies and run `python scripts/local-preview.py --refresh --serve`.
-For a historical reconstruction add `--portwatch path/to/daily.csv` using the
-[official ArcGIS Hub export](https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?layers=0).
+Refresh also downloads the [ArcGIS Hub export](https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?layers=0)
+of the same PortWatch layer into `data/portwatch/` and imports it as revised history. The live
+PortWatch API shares a per-minute quota across all its users; when it is exhausted those polls
+are recorded as `blocked`. `--portwatch path/to/daily.csv` imports a CSV you already have.
 Use a dedicated OSW_DATA directory, initially empty. This command collects context
 only. The monitor will lack other recorded feeds until collected separately.
 Open [Shipping corridors](http://127.0.0.1:8093/?view=corridors&region=red-sea). It leads
 with the crossings ranked by their change against a pre-crisis week (2023-10-01 by default).
 The 12-hour target measures publication age. Refreshes are manual.
 
-The engine rebuilds reports, then serves read-only. Staging requires 112 responses plus
+The engine rebuilds reports, then serves read-only. Staging requires 113 responses plus
 area reports, matching engine generations, valid structures and matching file hashes.
 Map and sensor routes can still contact providers during staging.
 
@@ -219,6 +221,7 @@ npm.cmd run dev                                  # dashboard on http://localhost
 - Data is written to `./data` (or `$OSW_DATA`). `osw collect --adapter
   context` collects only the oil, shipping and country series; no key is needed. A local
   engine polls oil and shipping every six hours and country indicators daily.
+- Enable the pre-push gate once per clone: `git config core.hooksPath .githooks`.
 - Tests: `python gate.py` runs lint, Node tests, the build, Rust tests under the fast `gate` profile and one LTO build of `osw`; `python gate.py --full` runs every Rust test under LTO.
 
 ## Project map

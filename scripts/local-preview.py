@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -17,6 +18,9 @@ os.chdir(ROOT)
 HOME = ROOT / "build" / "previews"
 OSW = ROOT / "engine" / "target" / "release" / ("osw.exe" if os.name == "nt" else "osw")
 NEXT = ROOT / "node_modules/next/dist/bin/next"
+# ArcGIS Hub bulk export of the PortWatch daily chokepoints layer. Served apart from
+# the query API, whose shared per-minute quota is often exhausted by other users.
+HUB = "https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?layers=0"
 ENV = dict(os.environ, NEXT_TELEMETRY_DISABLED="1", OSW_SNAPSHOT_STRICT="1",
            ENGINE_URL="http://127.0.0.1:8793")
 for key in ("NEXT_PUBLIC_SNAPSHOT", "NEXT_PUBLIC_BASE_PATH", "OSW_PORTWATCH_BACKFILL"):
@@ -49,7 +53,7 @@ def server(url, *cmd):
 
 def check(folder):
     m = json.loads((folder / "api/snapshot-manifest.json").read_text())
-    if not m["accepted"] or not m["generation"] or len(m["required"]) < 112 or (
+    if not m["accepted"] or not m["generation"] or len(m["required"]) < 113 or (
         sorted(m["required"]) != sorted(row["path"] for row in m["routes"])
     ):
         raise ValueError("Incomplete snapshot")
@@ -94,6 +98,25 @@ def stage():
             print("Left disposable folder", path, e)
 
 
+def download_hub():
+    """Keep the original bytes, one file per day, beside the store."""
+    folder = Path(os.environ.get("OSW_DATA", ROOT / "data")) / "portwatch"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / datetime.now(timezone.utc).strftime("chokepoints-%Y%m%d.csv")
+    if not path.exists():
+        # Verify against the system store, but accept certificates without a Subject Key
+        # Identifier (common on inspecting proxies), which Python 3.13+ rejects by default.
+        tls = ssl.create_default_context()
+        tls.verify_flags &= ~ssl.VERIFY_X509_STRICT
+        with urlopen(HUB, timeout=300, context=tls) as res:
+            body = res.read()
+        head = body.removeprefix(b"\xef\xbb\xbf")[:500]  # the Hub adds a UTF-8 byte-order mark
+        if not head.startswith(b"date,") or b"portid" not in head:
+            raise ValueError("Unexpected PortWatch export")
+        path.write_bytes(body)
+    return path
+
+
 def retry(step):
     """Windows virus scanners and file watchers briefly lock new files."""
     for attempt in range(20):
@@ -117,6 +140,8 @@ def main():
         run("node", NEXT, "build")
         run(OSW, "collect", "--adapter", "context")
         run(OSW, "collect", "--adapter", "context", OSW_PORTWATCH_BACKFILL="1")
+        # Labelled as revised history; it never stands in for a failed rolling poll.
+        run(OSW, "import-portwatch", download_hub())
     if args.portwatch:
         run(OSW, "import-portwatch", args.portwatch)
     if args.refresh or args.stage:

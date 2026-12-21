@@ -270,6 +270,9 @@ pub fn parse(body: &[u8], src: &Source) -> Result<Vec<Item>, String> {
         }
         _ => {
             let d: Value = serde_json::from_slice(body).map_err(|e| e.to_string())?;
+            if d["error"]["code"] == 429 {
+                return Err(super::QUOTA.into());
+            }
             if d.get("error").is_some() || super::truthy(&d["exceededTransferLimit"]) {
                 return Err("PortWatch error or incomplete page".into());
             }

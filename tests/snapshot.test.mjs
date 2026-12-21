@@ -17,7 +17,7 @@ const options = { regions: ['test'], strict: true };
 
 test('default publication preserves recorded evidence alongside map and sensor feeds', async () => {
   const bodies = {
-    context: { series: [], sources: [] }, signals: { sources: [] },
+    corridors: { series: [] }, context: { series: [], sources: [] }, signals: { sources: [] },
     indicators: [], products: { text: 'Fixture report', t: '2026-11-06T00:00:00Z' },
     sources: [], news: [], telegram: { posts: [], channels: [] },
     alerts: { alerts: [] }, drones: { drones: [] }, fires: { events: [] },
@@ -28,7 +28,7 @@ test('default publication preserves recorded evidence alongside map and sensor f
     ...options, fetcher: async url => response(bodies[url.pathname.split('/')[2]]),
   });
   const published = new Set(m.routes.map(r => new URL(r.url, 'http://fixture.invalid').pathname));
-  for (const route of ['context', 'signals', 'indicators', 'products', 'sources', 'news', 'telegram',
+  for (const route of ['corridors', 'context', 'signals', 'indicators', 'products', 'sources', 'news', 'telegram',
     'alerts', 'drones', 'fires', 'flights', 'ships', 'conflicts', 'strikes', 'regional-alerts']) {
     assert.ok(published.has(`/api/${route}`), `missing dashboard feed: ${route}`);
   }
@@ -55,7 +55,7 @@ test('all-503 extraction exits nonzero and never exposes partial output', () => 
   const script = `globalThis.fetch=async()=>new Response('',{status:503}); process.argv=['node','scripts/snapshot.mjs', 'http://audit.invalid', ${JSON.stringify(out)}]; await import('./scripts/snapshot.mjs');`;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
   assert.equal(run.status, 1, run.stderr);
-  assert.match(run.stderr, /0 routes written; 112 failed/);
+  assert.match(run.stderr, /0 routes written; 113 failed/);
   assert.equal(existsSync(join(out, 'api')), false);
 });
 

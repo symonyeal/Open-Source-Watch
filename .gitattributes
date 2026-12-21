@@ -3,3 +3,4 @@ regions/**/conflict.json linguist-generated
 regions/global.json linguist-generated
 regions/geonames.tsv linguist-generated
 src/lib/conflicts/generated.ts linguist-generated
+.githooks/* text eol=lf

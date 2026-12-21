@@ -82,6 +82,10 @@ pub struct Resp {
     pub body: Vec<u8>,
 }
 
+/// A parser returns this when a provider refuses inside a 200 response, such as
+/// ArcGIS's shared per-minute quota. The poll is recorded as blocked, like HTTP 429.
+pub const QUOTA: &str = "provider quota exceeded";
+
 /// Why a poll failed: its collection_run status.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Fail {
@@ -222,6 +226,7 @@ pub fn run(
                         let s = if v.is_empty() { "empty" } else { "ok" };
                         (v, s)
                     }
+                    Ok(Err(e)) if e == QUOTA => (vec![], Fail::Blocked.status()),
                     _ => (vec![], Fail::Parse.status()),
                 }
             }

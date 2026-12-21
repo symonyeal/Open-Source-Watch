@@ -16,7 +16,8 @@ only; the monitor's other feeds were not collected.
 | Missing week | The series starts on Tuesday 2019-01-01, so the week ending 2019-01-06 has fewer than seven days and shows as a gap; references before the series show "Gap" |
 | Narrow screen | At a 390 px mobile viewport (DevTools emulation) the document is 390 px wide and the ranked table comes first |
 | Ranked finding | Latest week (2026-12-13) against 2023-10-01 opens the view: Bab el-Mandeb −65% (522 to 184), Suez −45% (540 to 298), Cape +31% (387 to 506) |
-| Payload | Context per region about 111 KB, against 28,876 bytes for the published red-sea file, because each of seven regions repeats the 415-week history |
+| Payload | Before: context per region about 111 KB, because each of seven regions repeated the 415-week history. After moving it to `/api/corridors`: seven context files 6,127–13,864 bytes (50,650 in all), one 107,623-byte corridor file; snapshot API folder 1.6 MB to 1.0 MB; 113 routes accepted, one generation |
+| Rolling PortWatch | Three probes a minute apart at 13:37–13:39 local returned ArcGIS 429 inside HTTP 200 (7,408 to 8,057 of 6,000 request units a minute). Now recorded as `blocked` (14 sources) rather than `parse_error`; the Hub CSV download and import succeeded (9,312,707 bytes, unchanged since 17 December apart from a byte-order mark) |
 | Storage | OSW_DATA 13 MB, of which the retained ArcGIS CSV is 8.9 MB |
 | Not measured | Render latency, keyboard-only walk-through, a full multi-feed collection, and the 2023-24 replay as known in real time (the reconstruction is revised history) |
 

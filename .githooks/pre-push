@@ -1,0 +1,4 @@
+#!/bin/sh
+# Local gate before every push; this repository has no GitHub Actions.
+# Enable once per clone: git config core.hooksPath .githooks
+exec python gate.py

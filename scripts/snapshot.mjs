@@ -8,7 +8,7 @@ import { flaggedAreas } from '../src/lib/areas.ts';
 import { snapshotPath } from '../src/lib/snapshot.ts';
 
 const dirs = d => readdirSync(d, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
-const recorded = new Set(['context', 'signals', 'indicators', 'products', 'sources', 'news', 'telegram']);
+const recorded = new Set(['corridors', 'context', 'signals', 'indicators', 'products', 'sources', 'news', 'telegram']);
 // Map and sensor panels use upstream shaping through the recording proxy. Their
 // responses are included, without claiming the generation guarantee of engine views.
 const monitor = ['alerts', 'drones', 'fires', 'flights', 'ships', 'conflicts', 'strikes', 'regional-alerts'];
@@ -16,7 +16,7 @@ const arrayRoutes = new Set(['news', 'conflicts', 'strikes', 'oil', 'markets', '
 const fields = {
   alerts: ['alerts'], drones: ['drones'], fires: ['events'], flights: ['flights'],
   ships: ['ships'], telegram: ['posts', 'channels'], 'regional-alerts': ['alerts'],
-  polymarket: ['markets'], context: ['series', 'sources'], signals: ['sources'],
+  polymarket: ['markets'], context: ['series', 'sources'], corridors: ['series'], signals: ['sources'],
 };
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const sha = text => createHash('sha256').update(text).digest('hex');
@@ -55,7 +55,8 @@ export async function snapshot(base, out, {
   mkdirSync(dirname(out), { recursive: true });
   const stage = mkdtempSync(join(dirname(out), `${basename(out)}.snapshot-`));
   const manifest = { schema: 1, accepted: false, code_revision: codeRevision, data_revision: dataRevision, fetched_at: new Date().toISOString(), required: [], routes: [] };
-  const pending = routes.flatMap(route => regions.flatMap(conflict =>
+  // Corridor history is global: one request, not one per region.
+  const pending = routes.flatMap(route => route === 'corridors' ? ['/api/corridors'] : regions.flatMap(conflict =>
     (route === 'products' ? ['intsum', 'sitrep'] : [null]).map(kind =>
       `/api/${route}?conflict=${conflict}${kind ? `&kind=${kind}` : ''}`)));
   const paths = new Set();

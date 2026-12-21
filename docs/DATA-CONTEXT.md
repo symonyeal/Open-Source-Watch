@@ -107,6 +107,7 @@ No refresh schedule is configured.
 For the five global crossings the rolling request covers 90 days. The separate
 backfill covers September 2022 through September 2024 and the most recent 500 days.
 One crossing per request keeps the result below the 10,000-row layer limit.
+An ArcGIS quota error inside a 200 response is recorded as `blocked`, like HTTP 429.
 Reject a transfer-limit flag, duplicate date, negative or fractional count or
 tanker count above the total. The optional ArcGIS Hub CSV uses the same provider.
 Keep its original bytes locally. The UI distinguishes a reconstruction from
@@ -122,6 +123,9 @@ or the denominator is zero. Only the absolute change is shown there.
 These are counts of transits or port calls. The same ship can appear twice
 along a corridor. Neither delay nor lost cargo follows from a count.
 Natural Earth land is bundled locally. Route lines are schematic.
+Regional `/api/context` responses carry only rolling weeks. The reconstructed history of
+the global crossings is served once by `/api/corridors` (`api/corridors/global.json` in a
+snapshot) and merged with the region's ports in the browser.
 The view opens with the crossings ranked by absolute percentage change against
 the fixed reference week; a reference below five omits the percentage and ranks last.
 Announcements do not establish the observed cause of a change.

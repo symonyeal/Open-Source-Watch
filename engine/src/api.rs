@@ -6,6 +6,7 @@
 //! /api/indicators  PIR and indicator status of a region
 //! /api/products    latest INTSUM or SITREP of a region; with area, one written for it
 //! /api/context, /api/signals   recorded energy/trade context; GNSS, outages, MND, UCDP
+//! /api/corridors                weekly crossing history, shared by all regions
 //! /regions, /observations, /events, /tracks, /sources, /api/sources, /stream
 //!                  engine-native views
 
@@ -346,6 +347,7 @@ fn route(path: &str, q: &HashMap<String, String>) -> Result<Res, Res> {
         }
         "/api/sources" | "/sources" => js(&cycle::source_table(region_of(q)?, now())),
         "/api/context" => js(&context::view(region_of(q)?, cutoff(q)?)),
+        "/api/corridors" => js(&context::corridors(cutoff(q)?)),
         "/api/signals" => {
             let r = region_of(q)?;
             js(&signals::view(r, &cycle::source_table(r, now()), now()))

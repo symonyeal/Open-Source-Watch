@@ -37,3 +37,4 @@ engine/target/
 
 # snapshot JSON written by the Pages build
 /public/api/
+__pycache__/

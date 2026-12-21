@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { useConflictFeed } from '@/lib/hooks';
+import { useConflictFeed, useDataFeed } from '@/lib/hooks';
 import { SNAPSHOT } from '@/lib/snapshot';
 import '../corridor/corridor.css';
 
@@ -89,8 +89,14 @@ function initialWeek() {
 }
 
 export default function CorridorBoard({ selection, onSelect, asOf }: Props) {
-  const path = asOf && !SNAPSHOT ? '/api/context?as_of=' + encodeURIComponent(asOf) : '/api/context';
-  const { data, loading, error } = useConflictFeed<{ series: Series[] }>(path, 300000);
+  const cut = asOf && !SNAPSHOT ? '?as_of=' + encodeURIComponent(asOf) : '';
+  // Regional ports come with the region's context; crossing history is global and fetched once.
+  const regional = useConflictFeed<{ series: Series[] }>('/api/context' + cut, 300000);
+  const shared = useDataFeed<{ series: Series[] }>('/api/corridors' + cut, 300000);
+  const loading = regional.loading || shared.loading;
+  const error = regional.error || shared.error;
+  const data = regional.data && shared.data ? { series: [
+    ...shared.data.series, ...regional.data.series.filter(s => s.kind === 'port')] } : null;
   const [measure, setMeasure] = useState<Measure>('value');
   const [requested, setRequested] = useState(initialWeek);
   const [frozen, setFrozen] = useState('2023-10-01');

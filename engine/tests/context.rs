@@ -66,9 +66,17 @@ fn fred_keeps_missing_and_negative_prices() {
 #[test]
 fn provider_errors_and_truncation_are_collection_failures() {
     let src = source("port241");
-    for body in [
-        &br#"{"error":{"code":400}}"#[..],
-        &br#"{"features":[],"exceededTransferLimit":true}"#[..],
+    for (body, status) in [
+        (&br#"{"error":{"code":400}}"#[..], "parse_error"),
+        (
+            &br#"{"features":[],"exceededTransferLimit":true}"#[..],
+            "parse_error",
+        ),
+        // ArcGIS reports its shared per-minute quota inside a 200 response.
+        (
+            &br#"{"error":{"code":429,"message":"Too many requests."}}"#[..],
+            "blocked",
+        ),
     ] {
         let (_, rows, runs) =
             collect::run(std::slice::from_ref(&src), feeds::parse, "test", |_| {
@@ -79,7 +87,7 @@ fn provider_errors_and_truncation_are_collection_failures() {
                 })
             });
         assert!(rows.is_empty());
-        assert_eq!(runs[0].status, "parse_error");
+        assert_eq!(runs[0].status, status);
     }
 }
 
@@ -294,7 +302,15 @@ fn bulk_import_is_atomic_and_retains_missing_tankers() {
     assert!(cycle::import_portwatch(invalid.into_bytes()).is_err());
     assert_eq!(context::view(region, collect::now())["series"], json!([]));
     assert_eq!(cycle::import_portwatch(csv.into_bytes()).unwrap(), 5);
-    let result = context::view(region, collect::now());
+    let regional = context::view(region, collect::now());
+    assert_eq!(regional["series"].as_array().unwrap().len(), 5);
+    assert!(
+        regional["series"][0]["weeks"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let result = context::corridors(collect::now());
     let series = result["series"].as_array().unwrap();
     assert_eq!(series.len(), 5);
     for s in series {
@@ -329,7 +345,13 @@ fn replay_weeks_keep_vintages_and_measures_separate() {
         context::view(region, T() - Duration::seconds(1))["series"],
         json!([])
     );
-    let archived = &context::view(region, T())["series"][0];
+    assert!(
+        context::view(region, T())["series"][0]["weeks"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let archived = &context::corridors(T())["series"][0];
     assert!(archived["latest"].is_null());
     assert_eq!(archived["weeks"][0]["end"], "2024-01-07");
     assert_eq!(num(&archived["weeks"][0]["tanker"]), 7.);
@@ -337,7 +359,11 @@ fn replay_weeks_keep_vintages_and_measures_separate() {
     payload["points"][0]["tanker"] = Value::Null;
     payload["points"][13]["date"] = json!("2024-01-13");
     store::append(&[raw("roll".into(), base.id, current, &payload)]);
-    let d = context::view(region, current);
+    assert_eq!(
+        context::view(region, current)["series"][0]["weeks"][0]["value"],
+        json!(35.0)
+    );
+    let d = context::corridors(current);
     assert_eq!(d["series"].as_array().unwrap().len(), 1);
     let s = &d["series"][0];
     assert_eq!(s["reconstructions"][0]["raw_id"], "backfill");

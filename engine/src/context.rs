@@ -241,7 +241,26 @@ fn add_history(s: &mut Value, archives: &[&Report], t: Time) {
     s["reconstructions"] = json!(metadata);
 }
 
+/// Regional context. Crossings carry only their rolling weeks; the shared
+/// reconstruction is served once by [`corridors`].
 pub fn view(r: &Region, t: Time) -> Value {
+    build(r, t, false)
+}
+
+/// Global crossings with their full weekly history, identical for every region.
+pub fn corridors(t: Time) -> Value {
+    let mut v = build(&crate::regions::all()[0], t, true);
+    let series: Vec<Value> = v["series"]
+        .as_array_mut()
+        .map(std::mem::take)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|s| s["kind"] == "chokepoint")
+        .collect();
+    json!({"series": series, "updated": iso(&t)})
+}
+
+fn build(r: &Region, t: Time, full: bool) -> Value {
     let sources: Vec<cycle::SourceRow> = cycle::source_table(r, t)
         .into_iter()
         .filter(|s| s.id.starts_with("context:"))
@@ -259,6 +278,7 @@ pub fn view(r: &Region, t: Time) -> Value {
         .filter(|x| archive(x))
         .collect();
     archives.sort_by_key(|x| x.fetched_at);
+    let history: &[&Report] = if full { &archives } else { &[] };
     let mut data: Vec<Value> = releases
         .iter()
         .filter(|v| !archive(&v[0]))
@@ -274,7 +294,7 @@ pub fn view(r: &Region, t: Time) -> Value {
             );
             s["raw_id"] = json!(x.id);
             if matches!(s["kind"].as_str(), Some("chokepoint" | "port")) {
-                add_history(&mut s, &archives, t);
+                add_history(&mut s, history, t);
             }
             s["releases_known"] = json!(releases.len());
             s["revision"] = releases
@@ -298,7 +318,7 @@ pub fn view(r: &Region, t: Time) -> Value {
         s["releases_known"] = json!(0);
         s["revision"] = Value::Null;
         s["archive_only"] = json!(true);
-        add_history(&mut s, &archives, t);
+        add_history(&mut s, history, t);
         data.push(s);
     }
     let price = |code: &str| {

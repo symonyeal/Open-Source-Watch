@@ -8,6 +8,8 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 export function snapshotPath(url: string): string {
   const u = new URL(url, 'http://local');
+  // Shared by every region, so stored once.
+  if (u.pathname === '/api/corridors') return '/api/corridors/global.json';
   const k = [u.searchParams.get('conflict'), u.searchParams.get('kind'), u.searchParams.get('area')].filter(Boolean);
   return `${u.pathname}/${k.join('-').replace(/[^A-Za-z0-9._-]+/g, '_')}.json`;
 }

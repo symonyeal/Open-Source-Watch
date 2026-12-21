@@ -109,8 +109,20 @@ export async function snapshot(base, out, {
   writeFileSync(join(stage, 'api', 'snapshot-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   if (!manifest.accepted) throw new Error(`${manifest.routes.length - failed.length} routes written; ${failed.length} failed: ${failed.map(r => `${r.url} (${r.error})`).join(' ')}; staged at ${stage}`);
   mkdirSync(out, { recursive: true });
-  renameSync(join(stage, 'api'), join(out, 'api'));
+  promote(join(stage, 'api'), join(out, 'api'));
   return manifest;
+}
+
+// Windows virus scanners and file watchers briefly lock newly written files. Retry the single rename.
+function promote(from, to) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return renameSync(from, to);
+    } catch (e) {
+      if (attempt >= 20 || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250 * (attempt + 1));
+    }
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

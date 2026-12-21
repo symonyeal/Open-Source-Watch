@@ -4,7 +4,7 @@
 //! restricted to complete calendar windows. The center date lags the last sample by
 //! three days. Missing observations never become zeros.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use chrono::{Datelike, Duration, NaiveDate};
 use serde_json::{Map, Value, json};
@@ -23,10 +23,15 @@ pub fn mean7(points: &[Value], field: &str) -> Value {
     let Some(end) = points.iter().filter_map(|p| date(&p["date"])).max() else {
         return Value::Null;
     };
-    let values: HashMap<&str, &Value> = points
-        .iter()
-        .map(|p| (p["date"].as_str().unwrap_or(""), &p[field]))
-        .collect();
+    let mut values = HashMap::new();
+    for p in points {
+        if values
+            .insert(p["date"].as_str().unwrap_or(""), &p[field])
+            .is_some()
+        {
+            return Value::Null;
+        }
+    }
     let x: Option<Vec<f64>> = (0..7)
         .map(|k| {
             values
@@ -177,6 +182,65 @@ pub fn series(payload: &Value, fetched: Time, health: &str, t: Time) -> Value {
     Value::Object(out)
 }
 
+/// Monday to Sunday. Use one vintage per week: an incomplete current week
+/// cannot silently acquire missing observations from an older reconstruction.
+fn weeks(points: &[Value], t: Time) -> BTreeMap<NaiveDate, Value> {
+    let mut by_week: BTreeMap<NaiveDate, BTreeMap<NaiveDate, &Value>> = BTreeMap::new();
+    for p in points {
+        let Some(day) = date(&p["date"]) else {
+            continue;
+        };
+        let end = day + Duration::days(6 - i64::from(day.weekday().num_days_from_monday()));
+        if end >= t.date_naive() {
+            continue;
+        }
+        let days = by_week.entry(end).or_default();
+        days.entry(day)
+            .and_modify(|x| *x = &Value::Null)
+            .or_insert(p);
+    }
+    by_week
+        .into_iter()
+        .map(|(end, days)| {
+            let sum = |field: &str| -> Option<f64> {
+                if days.len() != 7 {
+                    return None;
+                }
+                days.values().map(|p| p[field].as_f64()).sum()
+            };
+            (
+                end,
+                json!({"end":end.to_string(),"value":sum("value"),"tanker":sum("tanker")}),
+            )
+        })
+        .collect()
+}
+
+fn add_history(s: &mut Value, archives: &[&Report], t: Time) {
+    let mut calendar = BTreeMap::new();
+    let mut metadata = vec![];
+    for x in archives
+        .iter()
+        .filter(|x| x.payload["code"] == s["code"] && x.payload["unit"] == s["unit"])
+    {
+        let Some(points) = x.payload["points"].as_array() else {
+            continue;
+        };
+        if let (Some(first), Some(last)) = (points.first(), points.last()) {
+            metadata.push(
+                json!({"start":first["date"],"end":last["date"],"raw_id":x.id,
+                "source_url":x.payload["source_url"],"fetched_at":iso(&x.fetched_at)}),
+            );
+            calendar.extend(weeks(points, t));
+        }
+    }
+    if let Some(points) = s["points"].as_array() {
+        calendar.extend(weeks(points, t));
+    }
+    s["weeks"] = json!(calendar.into_values().collect::<Vec<_>>());
+    s["reconstructions"] = json!(metadata);
+}
+
 pub fn view(r: &Region, t: Time) -> Value {
     let sources: Vec<cycle::SourceRow> = cycle::source_table(r, t)
         .into_iter()
@@ -186,8 +250,18 @@ pub fn view(r: &Region, t: Time) -> Value {
         .iter()
         .map(|s| ((s.region.as_str(), s.id.as_str()), s.health))
         .collect();
-    let mut data: Vec<Value> = history(r, t)
+    let releases = history(r, t);
+    let archive =
+        |x: &Report| x.source_id.starts_with("context:PortWatch#") && x.source_id.contains('/');
+    let mut archives: Vec<_> = releases
         .iter()
+        .filter_map(|v| v.last())
+        .filter(|x| archive(x))
+        .collect();
+    archives.sort_by_key(|x| x.fetched_at);
+    let mut data: Vec<Value> = releases
+        .iter()
+        .filter(|v| !archive(&v[0]))
         .map(|releases| {
             let x = releases.last().unwrap();
             let mut s = series(
@@ -199,6 +273,9 @@ pub fn view(r: &Region, t: Time) -> Value {
                 t,
             );
             s["raw_id"] = json!(x.id);
+            if matches!(s["kind"].as_str(), Some("chokepoint" | "port")) {
+                add_history(&mut s, &archives, t);
+            }
             s["releases_known"] = json!(releases.len());
             s["revision"] = releases
                 .iter()
@@ -208,6 +285,22 @@ pub fn view(r: &Region, t: Time) -> Value {
             s
         })
         .collect();
+    // A failed rolling poll must not make an independently recorded replay
+    // disappear or cause a backfill to be reported as live traffic.
+    for x in &archives {
+        if data.iter().any(|s| s["code"] == x.payload["code"]) {
+            continue;
+        }
+        let mut payload = x.payload.clone();
+        payload["points"] = json!([]);
+        let mut s = series(&payload, x.fetched_at, "unavailable", t);
+        s["raw_id"] = json!(x.id);
+        s["releases_known"] = json!(0);
+        s["revision"] = Value::Null;
+        s["archive_only"] = json!(true);
+        add_history(&mut s, &archives, t);
+        data.push(s);
+    }
     let price = |code: &str| {
         data.iter()
             .find(|x| x["kind"] == "fred" && x["code"] == code)

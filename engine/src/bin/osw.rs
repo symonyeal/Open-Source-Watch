@@ -1,5 +1,6 @@
 //! osw collect [--region R ...] [--adapter A ...] [--runner local|cron] [--due] [--raw-only]
 //! osw serve [--port 8790] [--no-collect]   # --no-collect: read-only store, proxy not recorded
+//! osw import-portwatch <ArcGIS Hub daily chokepoints CSV>
 //! osw rebuild | retranslate [--raw-only] | compact | fuse | regions | validate
 //! osw analyse [intsum] [sitrep]   # indicator snapshot and products, after fuse
 //! osw gazetteer <GeoNames dir>
@@ -29,8 +30,34 @@ fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let cmd = a.first().map_or("", String::as_str);
     match cmd {
+        "import-portwatch" => {
+            let result = a
+                .get(1)
+                .ok_or_else(|| "Expected a local PortWatch CSV".to_owned())
+                .and_then(|path| std::fs::read(path).map_err(|e| e.to_string()))
+                .and_then(cycle::import_portwatch);
+            match result {
+                Ok(n) => println!("Imported {n} reconstructed crossing series"),
+                Err(e) => {
+                    eprintln!("{e}");
+                    std::process::exit(1);
+                }
+            }
+        }
         "collect" => {
-            let S = cycle::sources(&values(&a, "--region"), &values(&a, "--adapter"), true);
+            let adapters = values(&a, "--adapter");
+            let regions = values(&a, "--region");
+            let S = if std::env::var("OSW_PORTWATCH_BACKFILL").as_deref() == Ok("1") {
+                if adapters != ["context"] || !regions.is_empty() {
+                    eprintln!(
+                        "PortWatch backfill requires collect --adapter context without regional filters"
+                    );
+                    std::process::exit(2);
+                }
+                collect::context::backfill()
+            } else {
+                cycle::sources(&regions, &adapters, true)
+            };
             let S = if a.iter().any(|x| x == "--due") {
                 cycle::due(S, collect::now())
             } else {

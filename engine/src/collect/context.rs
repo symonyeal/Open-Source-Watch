@@ -24,11 +24,12 @@ const WDI: [(&str, &str); 2] = [
         "Fuel imports (% of merchandise imports)",
     ),
 ];
-const CHOKES: [(&str, &str); 4] = [
+const CHOKES: [(&str, &str); 5] = [
     ("chokepoint1", "Suez Canal"),
     ("chokepoint4", "Bab el-Mandeb Strait"),
     ("chokepoint5", "Malacca Strait"),
     ("chokepoint6", "Strait of Hormuz"),
+    ("chokepoint7", "Cape of Good Hope"),
 ];
 
 pub fn sources(R: &[Region]) -> Vec<Source> {
@@ -68,18 +69,45 @@ pub fn sources(R: &[Region]) -> Vec<Source> {
             }
         }
         for p in &r.context.ports {
-            S.push(port(&p.id, &p.name, &r.id, "port", &start));
+            S.push(port(&p.id, &p.name, &r.id, "port", &start, None));
         }
     }
     S.extend(
         CHOKES
             .iter()
-            .map(|(code, name)| port(code, name, "global", "chokepoint", &start)),
+            .map(|(code, name)| port(code, name, "global", "chokepoint", &start, None)),
     );
     S
 }
 
-fn port(code: &str, name: &str, region: &str, kind: &str, start: &str) -> Source {
+/// Each bounded request fits one page at one row per day. A transfer limit
+/// still fails the whole request. Keep reconstructions out of rolling health.
+pub fn backfill() -> Vec<Source> {
+    let today = Utc::now().date_naive();
+    let start = (today - Duration::days(500)).to_string();
+    let end = today.to_string();
+    let mut requests = vec![];
+    for (code, name) in CHOKES {
+        for (window, from, until) in [
+            ("replay", "2022-09-01", "2024-10-01"),
+            ("seasonal", start.as_str(), end.as_str()),
+        ] {
+            let mut s = port(code, name, "global", "chokepoint", from, Some(until));
+            s.id.push_str(&format!("/{window}"));
+            requests.push(s);
+        }
+    }
+    requests
+}
+
+fn port(
+    code: &str,
+    name: &str,
+    region: &str,
+    kind: &str,
+    start: &str,
+    end: Option<&str>,
+) -> Source {
     let (table, fields) = if kind == "port" {
         (
             "Daily_Ports_Data",
@@ -92,11 +120,12 @@ fn port(code: &str, name: &str, region: &str, kind: &str, start: &str) -> Source
         )
     };
     // Only registry identifiers, never user input, enter ArcGIS SQL.
+    let mut filter = format!("portid='{code}' AND date >= DATE '{start}'");
+    if let Some(stop) = end {
+        filter.push_str(&format!(" AND date < DATE '{stop}'"));
+    }
     let q = urlencode(&[
-        (
-            "where",
-            format!("portid='{code}' AND date >= DATE '{start}'"),
-        ),
+        ("where", filter),
         ("outFields", fields.into()),
         ("orderByFields", "date ASC".into()),
         ("resultRecordCount", "1000".into()),
@@ -113,6 +142,50 @@ fn port(code: &str, name: &str, region: &str, kind: &str, start: &str) -> Source
         url: format!("{BASE}{table}/FeatureServer/0/query?{q}"),
         ..Default::default()
     }
+}
+
+/// ArcGIS Hub offers a bulk CSV of the same daily layer. Keep this local
+/// reconstruction distinct from both the bounded API and normal polls.
+pub fn bulk_sources() -> Vec<Source> {
+    CHOKES.into_iter().map(|(code,name)| Source {
+        id: format!("context:PortWatch#{code}/bulk"),
+        region: "global".into(),
+        kind: "chokepoint".into(),
+        code: code.into(),
+        name: name.into(),
+        url: "https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?layers=0".into(),
+        ..Default::default()
+    }).collect()
+}
+
+pub fn parse_bulk(body: &[u8], src: &Source) -> Result<Vec<Item>, String> {
+    #[derive(serde::Deserialize)]
+    struct Row {
+        date: String,
+        portid: String,
+        portname: String,
+        n_total: String,
+        n_tanker: String,
+    }
+    let mut features = vec![];
+    let mut csv = csv::Reader::from_reader(body);
+    for row in csv.deserialize::<Row>() {
+        let row = row.map_err(|e| e.to_string())?;
+        if row.portid != src.code {
+            continue;
+        }
+        if row.portname != src.name {
+            return Err("Unexpected crossing name".into());
+        }
+        features.push(json!({"attributes":{"date":row.date.replace('/',"-"),
+            "portid":row.portid, "n_total":row.n_total, "n_tanker":row.n_tanker}}));
+    }
+    let mut items = parse(json!({"features":features}).to_string().as_bytes(), src)?;
+    for item in &mut items {
+        item.payload["source_url"] = json!(src.url);
+        item.url = Some(src.url.clone());
+    }
+    Ok(items)
 }
 
 /// Missing stays missing; malformed or non-finite measures fail the poll.

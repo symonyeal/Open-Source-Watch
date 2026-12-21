@@ -437,6 +437,25 @@ fn save(out: Vec<Kept>) -> Vec<Run> {
     U
 }
 
+/// Import all configured crossings atomically. A blank or malformed series
+/// leaves every previously accepted release in place.
+pub fn import_portwatch(body: Vec<u8>) -> Result<usize, String> {
+    let sources = collect::context::bulk_sources();
+    let (_, raw, runs) = collect::run(&sources, collect::context::parse_bulk, "arcgis-hub", |_| {
+        Ok(Resp {
+            status: 200,
+            ctype: Some("text/csv".into()),
+            body,
+        })
+    });
+    for run in &runs {
+        if run.status != "ok" {
+            return Err(format!("{}: {}", run.source_id, run.status));
+        }
+    }
+    Ok(save(vec![keep(raw, runs)]).len())
+}
+
 fn raw_key(x: &Raw) -> String {
     format!("{}\0{}", x.region, x.id)
 }

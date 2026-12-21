@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { snapshot } from '../scripts/snapshot.mjs';
@@ -109,4 +109,19 @@ test('accepted snapshot reconciles dynamic products, bytes, provenance and expli
   await assert.rejects(snapshot('http://fixture.invalid', out, {
     ...options, routes: ['news'], fetcher: async () => response([]),
   }), /already exists/);
+});
+
+test('tampering after validation blocks promotion', async () => {
+  const out = output('tampered');
+  const parent = resolve(out, '..');
+  await assert.rejects(snapshot('http://fixture.invalid', out, {
+    ...options, routes: ['news', 'sources'], fetcher: async url => {
+      if (url.pathname === '/api/sources') {
+        const stage = readdirSync(parent).find(name => name.startsWith('public.snapshot-'));
+        writeFileSync(join(parent, stage, 'api/news/test.json'), '[{}]');
+      }
+      return response([]);
+    },
+  }), /staged at/);
+  assert.equal(existsSync(join(out, 'api')), false);
 });

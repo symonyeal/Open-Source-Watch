@@ -1,5 +1,29 @@
 # Validation
 
+## 2026-12-21 Local corridor preview (phases 0-1)
+
+Local only; not scheduled or published. Measured on one isolated OSW_DATA with context
+only; the monitor's other feeds were not collected.
+
+| Check | Result |
+| --- | --- |
+| `gate.py` steps | ESLint 0 errors (17 earlier warnings in untouched files); 35/35 Node tests; Next build; `cargo fmt --check`; clippy `-D warnings`; 153 Rust tests passed, 2 ignored |
+| Staging | `scripts/local-preview.py --stage` accepted 112 routes under one engine generation: 107 available, 5 explicitly unavailable (regional alert feeds). The static export re-verified every checksum |
+| Hash mismatch | Changing one byte of a copied staged file made the acceptance check fail with "Checksum mismatch"; the snapshot test that changes a staged file after validation also blocks promotion |
+| Snapshot age | With the page clock moved to 2026-12-24 19:00 UTC the header read "72h old · Past 12h refresh target" |
+| Missing series | Energy & trade lists Brent and WTI as "Series omitted · http_error · Stale" and the five crossings as "Rolling series omitted · Reconstruction available" (live PortWatch queries were rate-limited) |
+| Red Sea journey | ArcGIS Hub reconstruction, 2019-01-06 to 2026-12-13, 415 weeks per crossing. Week ending 2023-10-01 against 2024-02-25: Suez 540 to 312, Bab el-Mandeb 522 to 253, Cape 387 to 612 transits. Shown as separate rows, never summed |
+| Missing week | The series starts on Tuesday 2019-01-01, so the week ending 2019-01-06 has fewer than seven days and shows as a gap; references before the series show "Gap" |
+| Narrow screen | At a 390 px mobile viewport (DevTools emulation) the document is 390 px wide and the ranked table comes first |
+| Ranked finding | Latest week (2026-12-13) against 2023-10-01 opens the view: Bab el-Mandeb −65% (522 to 184), Suez −45% (540 to 298), Cape +31% (387 to 506) |
+| Payload | Context per region about 111 KB, against 28,876 bytes for the published red-sea file, because each of seven regions repeats the 415-week history |
+| Storage | OSW_DATA 13 MB, of which the retained ArcGIS CSV is 8.9 MB |
+| Not measured | Render latency, keyboard-only walk-through, a full multi-feed collection, and the 2023-24 replay as known in real time (the reconstruction is revised history) |
+
+Staging fixes found by this run: the disposable export copy now includes `regions/`; the snapshot promotion
+rename and the preview's own rename retry while Windows scanners hold new files; cleanup of disposable folders
+no longer blocks acceptance.
+
 ## 2026-11-10 Fusion against labelled pairs; graph methods measured, none adopted
 
 Measured on a copy of the `data` branch rebuilt offline by `osw rebuild` (185,936 raw reports, 70.6 min), Russia/Ukraine.

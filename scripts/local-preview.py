@@ -1,0 +1,133 @@
+"""Build an isolated local preview and promote it only after snapshot verification."""
+import argparse
+from contextlib import contextmanager
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+HOME = ROOT / "build" / "previews"
+OSW = ROOT / "engine" / "target" / "release" / ("osw.exe" if os.name == "nt" else "osw")
+NEXT = ROOT / "node_modules/next/dist/bin/next"
+ENV = dict(os.environ, NEXT_TELEMETRY_DISABLED="1", OSW_SNAPSHOT_STRICT="1",
+           ENGINE_URL="http://127.0.0.1:8793")
+for key in ("NEXT_PUBLIC_SNAPSHOT", "NEXT_PUBLIC_BASE_PATH", "OSW_PORTWATCH_BACKFILL"):
+    ENV.pop(key, None)
+
+
+def run(*args, cwd=ROOT, **env):
+    subprocess.run(args, check=True, cwd=cwd, env=ENV | env)
+
+
+@contextmanager
+def server(url, *cmd):
+    child = subprocess.Popen(cmd, env=ENV)
+    try:
+        for _ in range(90):
+            if child.poll() is not None:
+                raise RuntimeError(f"Could not start {cmd[0]}")
+            try:
+                with urlopen(url, timeout=3):
+                    break
+            except OSError:
+                time.sleep(1)
+        else:
+            raise TimeoutError(url)
+        yield
+    finally:
+        child.terminate()
+        child.wait()
+
+
+def check(folder):
+    m = json.loads((folder / "api/snapshot-manifest.json").read_text())
+    if not m["accepted"] or not m["generation"] or len(m["required"]) < 112 or (
+        sorted(m["required"]) != sorted(row["path"] for row in m["routes"])
+    ):
+        raise ValueError("Incomplete snapshot")
+    for row in m["routes"]:
+        if hashlib.sha256((folder / row["path"]).read_bytes()).hexdigest() != row["sha256"]:
+            raise ValueError("Checksum mismatch in " + row["path"])
+    return m
+
+
+def stage():
+    folder = HOME / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    folder.mkdir(parents=True)
+    base = "http://127.0.0.1:3093"
+    run(OSW, "rebuild")
+    with server(ENV["ENGINE_URL"] + "/api/sources?conflict=red-sea", OSW, "serve", "--no-collect", "--port", "8793"), server(
+        base, "node", NEXT, "start", "-H", "127.0.0.1", "-p", "3093"
+    ):
+        run("node", "scripts/snapshot.mjs", base, folder / "recorded")
+    manifest = check(folder / "recorded")
+    # Export from a disposable source copy. Never move the live API routes.
+    web = folder / "web"
+    shutil.copytree(ROOT / "src", web / "src", ignore=lambda path, _names:
+                    ["api"] if Path(path) == ROOT / "src/app" else [])
+    shutil.copytree(ROOT / "public", web / "public", ignore=shutil.ignore_patterns("api"))
+    shutil.copytree(ROOT / "regions", web / "regions")  # src imports regions/global.json
+    shutil.copytree(folder / "recorded/api", web / "public/api")
+    for name in ("package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs", "tailwind.config.ts"):
+        shutil.copy(ROOT / name, web)
+    run("node", NEXT, "build", "--webpack", cwd=web, NEXT_PUBLIC_SNAPSHOT=manifest["fetched_at"])
+    check(web / "out")
+    retry(lambda: (web / "out").rename(folder / "site"))
+    check(folder / "site")
+    pointer = folder / "accepted.txt"
+    pointer.write_text(folder.name)
+    retry(lambda: pointer.replace(HOME / "current.txt"))
+    print("Accepted", folder)
+    # Only this script's source copy and the snapshot's empty staging folders are disposable.
+    for path in [web, *folder.glob("recorded.snapshot-*")]:
+        try:
+            retry(lambda: shutil.rmtree(path))
+        except OSError as e:
+            print("Left disposable folder", path, e)
+
+
+def retry(step):
+    """Windows virus scanners and file watchers briefly lock new files."""
+    for attempt in range(20):
+        try:
+            return step()
+        except PermissionError:
+            if attempt == 19:
+                raise
+            time.sleep(0.25 * (attempt + 1))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--portwatch", type=Path, help="import the official ArcGIS Hub daily CSV before staging")
+    parser.add_argument("--refresh", action="store_true", help="collect, rebuild and stage")
+    parser.add_argument("--stage", action="store_true", help="use already collected data and built binaries")
+    parser.add_argument("--serve", action="store_true", help="serve the accepted export on localhost")
+    args = parser.parse_args()
+    if args.refresh:
+        run("cargo", "build", "--release", "--manifest-path", "engine/Cargo.toml")
+        run("node", NEXT, "build")
+        run(OSW, "collect", "--adapter", "context")
+        run(OSW, "collect", "--adapter", "context", OSW_PORTWATCH_BACKFILL="1")
+    if args.portwatch:
+        run(OSW, "import-portwatch", args.portwatch)
+    if args.refresh or args.stage:
+        stage()
+    if args.serve:
+        site = HOME / (HOME / "current.txt").read_text().strip() / "site"
+        check(site)
+        run(sys.executable, "-m", "http.server", "8093", "--bind", "127.0.0.1", "--directory", site)
+    elif not (args.refresh or args.stage):
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,6 @@
 'use client';
 
-import { useConflictFeed } from '@/lib/hooks';
+import { useConflictFeed, useTick } from '@/lib/hooks';
 import { SNAPSHOT } from '@/lib/snapshot';
 
 type ContextPoint = {
@@ -46,7 +46,7 @@ type ContextSeries = {
   fetched_at: string;
   health: string;
   latest?: ContextPoint | null;
-  age_days?: number | null;
+  archive_only?: boolean;
   change_pct?: number | null;
   mean7?: ContextMean | null;
   tanker_mean7?: ContextMean | null;
@@ -64,6 +64,7 @@ type ContextSource = {
   region: string;
   reliability: string;
   cadence_s: number;
+  last_status?: string;
   health: string;
 };
 
@@ -97,8 +98,9 @@ const SECTION = 'rounded border border-[var(--border-color)] bg-[var(--bg-second
 const SECTION_TITLE = 'mb-3 text-sm font-bold tracking-wide text-[var(--text-primary)]';
 const LABEL = 'text-xs text-[var(--text-secondary)]';
 
-export default function ContextBoard() {
-  const { data, loading, error } = useConflictFeed<ContextResponse>('/api/context', 300000);
+export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: string) => void; cutoff: string }) {
+  useTick(60000);
+  const { data, loading, error } = useConflictFeed<ContextResponse>('/api/context' + (cutoff && !SNAPSHOT ? '?as_of=' + encodeURIComponent(cutoff) : ''), 300000);
   const series = data?.series ?? [];
   const brent = series.find(item => item.kind === 'fred' && item.code === 'DCOILBRENTEU');
   const wti = series.find(item => item.kind === 'fred' && item.code === 'DCOILWTICO');
@@ -219,7 +221,7 @@ export default function ContextBoard() {
                   </p>
                 ) : (
                   <div className="max-h-[65vh] space-y-3 overflow-y-auto pr-1">
-                    {portWatch.map(item => <ShippingCard key={`${item.kind}:${item.code}`} item={item} />)}
+                    {portWatch.map(item => <ShippingCard inspect={() => onInspect(item.code)} key={`${item.kind}:${item.code}`} item={item} />)}
                   </div>
                 )}
                 <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -244,12 +246,20 @@ export default function ContextBoard() {
               </div>
               {healthSources.length ? (
                 <ul className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
-                  {healthSources.map(source => (
+                  {healthSources.map(source => {
+                    const item = series.find(s => source.id.endsWith('#' + s.code));
+                    return (
                     <li key={`${source.region}:${source.id}`} className="flex min-w-0 items-center justify-between gap-3 rounded border border-[rgba(30,58,95,0.55)] px-3 py-2 text-xs">
                       <span className="min-w-0 truncate text-[var(--text-primary)]" title={source.id}>{source.id.replace(/^context:/, '')}</span>
-                      <HealthBadge health={source.health} />
+                      <span className="text-right">
+                        {!item ? 'Series omitted' : item.archive_only ? 'Rolling series omitted · Reconstruction available' : <>
+                          Last success {item.fetched_at.slice(0, 16)} UTC · {ageLabel(item.fetched_at, source.cadence_s)}
+                          <br />{item.revision ? item.revision.changed_measures ? 'Revised' : 'Shared values unchanged' : 'No comparison'}
+                        </>}
+                      </span>
+                      <span>{source.last_status} <HealthBadge health={source.health} /></span>
                     </li>
-                  ))}
+                  ); })}
                 </ul>
               ) : (
                 <p className="text-sm text-[var(--text-secondary)]">No context source health records yet.</p>
@@ -270,14 +280,14 @@ function PriceCard({ label, item }: { label: string; item?: ContextSeries }) {
         {item?.latest?.value == null ? '—' : `${formatNumber(item.latest.value)} USD/bbl`}
       </div>
       <div className="mt-1 text-xs text-[var(--text-secondary)]">
-        {item?.latest ? observationLabel(item.latest.date, item.age_days) : 'Observation unavailable'}
+        {item?.latest ? observationLabel(item.latest.date) : 'Observation unavailable'}
       </div>
       {item && <SourceDetails item={item} />}
     </div>
   );
 }
 
-function ShippingCard({ item }: { item: ContextSeries }) {
+function ShippingCard({ item, inspect }: { item: ContextSeries; inspect: () => void }) {
   const latest = item.latest;
   const isPort = item.kind === 'port';
   const mean = item.mean7;
@@ -298,13 +308,14 @@ function ShippingCard({ item }: { item: ContextSeries }) {
           </span>
         </span>
         <span className="text-xs text-[var(--text-secondary)]">
-          {latest ? observationLabel(latest.date, item.age_days) : 'Observation unavailable'}
+          {latest ? observationLabel(latest.date) : 'Observation unavailable'}
         </span>
       </div>
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <MeanReadout label="Total · centered 7-day mean" value={mean} comparison={item.comparison} />
         <MeanReadout label="Tanker · centered 7-day mean" value={tankerMean} comparison={item.tanker_comparison} />
       </div>
+      <button className="my-2 text-xs text-[var(--cyan)] underline" onClick={inspect}>Compare complete weeks →</button>
       <SourceDetails item={item} />
     </article>
   );
@@ -407,9 +418,15 @@ function HealthBadge({ health }: { health: string }) {
   );
 }
 
-function observationLabel(date: string, ageDays?: number | null) {
-  const age = ageDays == null ? '' : ` · ${ageDays === 0 ? 'today' : `${ageDays}d old`}`;
-  return `${formatDate(date)}${age}`;
+function ageLabel(date: string, cadence: number) {
+  const seconds = (Date.now() - Date.parse(date)) / 1000;
+  if (!Number.isFinite(seconds) || seconds < 0) return 'Age unknown';
+  return (seconds < 86400 ? Math.floor(seconds / 3600) + 'h' : Math.floor(seconds / 86400) + 'd')
+    + ' old' + (seconds > cadence ? ' · Past interval' : '');
+}
+
+function observationLabel(date: string) {
+  return formatDate(date) + ' · ' + ageLabel(date, 86400);
 }
 
 function formatDate(value: string) {

@@ -1,5 +1,14 @@
 # Source and correctness review
 
+## 2026-12-21: corridor preview sources
+
+| Identification or reading | Basis | Status |
+| --- | --- | --- |
+| Maersk diverted vessels due to transit the Red Sea or Gulf of Aden around the Cape | [Maersk notice](https://www.maersk.com/news/articles/2023/12/15/maersk-operations-through-red-sea-gulf-of-aden), "05 January 2024 – Update 07": all Maersk vessels due to transit "will be diverted south around the Cape of Good Hope" for "the foreseeable future"; no end date | Read 2026-12-21; UI wording matches |
+| Diversions added about ten days | [IMF blog, 7 March 2024](https://www.imf.org/en/Blogs/Articles/2024/03/07/red-sea-attacks-disrupt-global-trade): "increased delivery times by 10 days or more on average"; its analysis uses PortWatch | Read; not independent of PortWatch |
+| Sri Lankan urea shares | UN Comtrade preview API, cross-checked against WITS for [2024](https://wits.worldbank.org/trade/comtrade/en/country/LKA/year/2024/tradeflow/Imports/partner/ALL/product/310210) and [2025](https://wits.worldbank.org/trade/comtrade/en/country/LKA/year/2025/tradeflow/Imports/partner/ALL/product/310210) | Agree to one decimal place; WITS also uses Comtrade, so this checks the calculation only |
+| Redistribution of Comtrade data | [Usage agreement, section 5](https://comtrade.un.org/en/license-agreement) | Restricts copying and redistribution. Keep the preview local |
+
 ## 2026-11-05: dated releases and recent shipping reference
 
 | Identification or reading | Basis | Status |

@@ -281,3 +281,70 @@ fn future_and_missing_values_do_not_become_current_prices() {
     let s = context::series(&payload, T(), "ok", T());
     assert!(s["latest"].is_null() && s["age_days"].is_null());
 }
+
+#[test]
+fn bulk_import_is_atomic_and_retains_missing_tankers() {
+    let _g = fresh("context_bulk");
+    let region = regions::get("south-asia").unwrap();
+    let mut csv = String::from("date,portid,portname,n_total,n_tanker\n");
+    for src in feeds::bulk_sources() {
+        csv.push_str(&format!("2024/01/01,{},{},12,\n", src.code, src.name));
+    }
+    let invalid = csv.replace("Cape of Good Hope", "Unverified location");
+    assert!(cycle::import_portwatch(invalid.into_bytes()).is_err());
+    assert_eq!(context::view(region, collect::now())["series"], json!([]));
+    assert_eq!(cycle::import_portwatch(csv.into_bytes()).unwrap(), 5);
+    let result = context::view(region, collect::now());
+    let series = result["series"].as_array().unwrap();
+    assert_eq!(series.len(), 5);
+    for s in series {
+        assert_eq!(s["archive_only"], true);
+        assert_eq!(s["weeks"][0]["end"], "2024-01-07");
+        assert!(s["weeks"][0]["tanker"].is_null());
+    }
+}
+
+#[test]
+fn replay_weeks_keep_vintages_and_measures_separate() {
+    let _g = fresh("context_replay");
+    let region = regions::get("south-asia").unwrap();
+    let base = source("chokepoint7");
+    assert_eq!(base.name, "Cape of Good Hope");
+    let archives = feeds::backfill();
+    let arc = archives
+        .iter()
+        .find(|s| s.id == format!("{}/replay", base.id))
+        .unwrap();
+    let points: Vec<_> = (1..=14)
+        .map(|i| {
+            json!({
+                "date":format!("2024-01-{i:02}"),"value":5,"tanker":1
+            })
+        })
+        .collect();
+    let mut payload = json!({"kind":"chokepoint","code":base.code,"name":base.name,
+                            "unit":"transits/day","points":points});
+    store::append(&[raw("backfill".into(), arc.id.clone(), T(), &payload)]);
+    assert_eq!(
+        context::view(region, T() - Duration::seconds(1))["series"],
+        json!([])
+    );
+    let archived = &context::view(region, T())["series"][0];
+    assert!(archived["latest"].is_null());
+    assert_eq!(archived["weeks"][0]["end"], "2024-01-07");
+    assert_eq!(num(&archived["weeks"][0]["tanker"]), 7.);
+    let current = T() + Duration::seconds(1);
+    payload["points"][0]["tanker"] = Value::Null;
+    payload["points"][13]["date"] = json!("2024-01-13");
+    store::append(&[raw("roll".into(), base.id, current, &payload)]);
+    let d = context::view(region, current);
+    assert_eq!(d["series"].as_array().unwrap().len(), 1);
+    let s = &d["series"][0];
+    assert_eq!(s["reconstructions"][0]["raw_id"], "backfill");
+    assert_eq!(s["raw_id"], "roll");
+    assert_eq!(num(&s["weeks"][0]["value"]), 35.);
+    assert!(s["weeks"][0]["tanker"].is_null());
+    assert!(s["weeks"][1]["value"].is_null());
+    assert!(s["weeks"][1]["tanker"].is_null());
+    assert!(s["mean7"].is_null());
+}

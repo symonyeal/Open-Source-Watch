@@ -21,7 +21,7 @@ const MND_FIELDS = [
   ['ships', 'PLAN ships'], ['official', 'Official ships'], ['balloons', 'Balloons'],
 ] as const;
 
-export default function SignalsBoard() {
+export default function SignalsBoard({ inspect }: { inspect: () => void }) {
   const { data, loading, error } = useConflictFeed<SignalsResponse>('/api/signals', 300000);
 
   return (
@@ -34,6 +34,7 @@ export default function SignalsBoard() {
         </span>
       </header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+        <button className={LINK} onClick={inspect}>Compare shipping activity →</button>
         {error && !data && (
           <p className="rounded border border-[var(--amber)]/50 px-4 py-3 text-sm text-[var(--amber)]" role="status">
             {error.includes('503') ? 'Signals need the engine, which is not connected for this request.' : 'The signals feed could not be reached.'}

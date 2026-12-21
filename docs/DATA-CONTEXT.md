@@ -97,9 +97,34 @@ series, aligned spread, country scope and source health. Next.js forwards this
 view through `fromEngine`. With no engine available, it returns HTTP 503 with an
 unavailable message. It does not fetch a second, unrecorded copy of these data.
 
-The collection workflow writes context snapshots to the existing `data` branch.
-To use that history locally, check out that branch at `./data` as described in
-the working contract. The dashboard does not download a Git branch automatically.
+Run the manual [local preview](../README.md#local-corridor-preview). Collection reads
+the region definitions, writes immutable observations and records poll outcomes.
+Rebuilding regenerates the reports and indicators. Serving uses `--no-collect`.
+No refresh schedule is configured.
+
+## Shipping corridors
+
+For the five global crossings the rolling request covers 90 days. The separate
+backfill covers September 2022 through September 2024 and the most recent 500 days.
+One crossing per request keeps the result below the 10,000-row layer limit.
+Reject a transfer-limit flag, duplicate date, negative or fractional count or
+tanker count above the total. The optional ArcGIS Hub CSV uses the same provider.
+Keep its original bytes locally. The UI distinguishes a reconstruction from
+a successful rolling poll. Cutoff requests use `as_of` with a zoned ISO timestamp
+on the local context endpoint. Only vintages retrieved by then qualify.
+A week selection within a release can use subsequent revisions.
+
+Each weekly total requires seven distinct Monday through Sunday observations
+for that measure. Compare against the median of the preceding four complete
+weeks, the week 364 days earlier and a selected earlier week. For a reference
+below five vessels one additional vessel changes the result by more than 20%
+or the denominator is zero. Only the absolute change is shown there.
+These are counts of transits or port calls. The same ship can appear twice
+along a corridor. Neither delay nor lost cargo follows from a count.
+Natural Earth land is bundled locally. Route lines are schematic.
+The view opens with the crossings ranked by absolute percentage change against
+the fixed reference week; a reference below five omits the percentage and ranks last.
+Announcements do not establish the observed cause of a change.
 
 ## Attribution and reuse
 

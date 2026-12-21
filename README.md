@@ -9,7 +9,7 @@ records provider revisions and produces regional indicators. The front end is ba
 [IRONSIGHT](https://github.com/NoblerWorks-HQ/IRONSIGHT) by Nobler Works.
 
 [Dashboard](https://symonyeal.github.io/Open-Source-Watch/). The published site is a
-snapshot, rebuilt after twice-daily collection; its header gives the snapshot time.
+snapshot. Check its timestamp before relying on it. No automatic refresh is configured here.
 Local operation supports live feeds.
 
 ## Coverage
@@ -100,7 +100,7 @@ indicators with time windows and thresholds, shown in the header strip. A source
 fails is reported as a gap: a failed
 feed makes its indicator *no data*, not *inactive*. An alert or drone-track count
 needs its warning feed itself: news reporting no alert does not show that none sounded.
-A source collected by the twice-daily job counts as current for three of its periods. Competing explanations are ranked by
+A source configured for twelve-hour collection counts as current for three of its periods. Competing explanations are ranked by
 how much evidence contradicts each one (analysis of competing hypotheses), and each
 region gets a written daily summary (INTSUM) and six-hourly situation report (SITREP).
 Where reports are placed to oblasts (Russia/Ukraine), the INTSUM tables each oblast's
@@ -166,19 +166,27 @@ region ([method and limits](docs/SIGNALS.md)):
   how many of them the engine found. Not measured yet: UCDP's newest monthly release
   ends before this project's data begins.
 
-## Published snapshot
+## Local corridor preview
 
-A scheduled GitHub job collects the slower feeds twice a day into the `data` branch,
-which holds only raw reports, run records and the translation cache, and once a week
-retries the translations the free translation endpoint refused.
-A second job rebuilds derived tables offline with current resources, then serves
-the recorded data through the engine and dashboard. It accepts 112 required
-region/route responses plus any generated area products before publishing the
-static dashboard. News and Telegram use stored reports. All accepted responses
-from recorded engine views name the same generation; failed required requests stop
-publication. Upstream-shaped map and sensor routes may fetch providers at build time;
-their manifest entries retain their separate provenance. Explicit unavailable payloads
-are published as unavailable, rather than preventing publication.
+Install the locked dependencies and run `python scripts/local-preview.py --refresh --serve`.
+For a historical reconstruction add `--portwatch path/to/daily.csv` using the
+[official ArcGIS Hub export](https://hub.arcgis.com/api/download/v1/items/3da2b9ca97684916b75c4013f95d18ab/csv?layers=0).
+Use a dedicated OSW_DATA directory, initially empty. This command collects context
+only. The monitor will lack other recorded feeds until collected separately.
+Open [Shipping corridors](http://127.0.0.1:8093/?view=corridors&region=red-sea). It leads
+with the crossings ranked by their change against a pre-crisis week (2023-10-01 by default).
+The 12-hour target measures publication age. Refreshes are manual.
+
+The engine rebuilds reports, then serves read-only. Staging requires 112 responses plus
+area reports, matching engine generations, valid structures and matching file hashes.
+Map and sensor routes can still contact providers during staging.
+
+On failure, inspect the staging manifest under `build/previews`. Run
+`python scripts/local-preview.py --serve` to reopen the last accepted export.
+To roll back, put a previous accepted folder name in `build/previews/current.txt`
+and restart. Use `?view=monitor` to return to the original dashboard.
+Retain raw files and manifests. No job or publishing step is installed.
+
 Compaction groups past partitions while preserving older generations for recovery.
 Earlier storage benchmarks in [Validation](docs/VALIDATION.md) predate this commit
 protocol; its performance has not been measured.

@@ -138,6 +138,20 @@ fn region_of(q: &HashMap<String, String>) -> Result<&'static Region, Res> {
     }
 }
 
+fn cutoff(q: &HashMap<String, String>) -> Result<Time, Res> {
+    if q.contains_key("as_of") {
+        let mut args = HashMap::new();
+        args.insert("since".to_owned(), q["as_of"].clone());
+        let t = since(&args, 0)?;
+        if t > now() {
+            return Err(bad("Future cutoff"));
+        }
+        Ok(t)
+    } else {
+        Ok(now())
+    }
+}
+
 fn since(q: &HashMap<String, String>, hours: i64) -> Result<Time, Res> {
     let Some(s) = q.get("since").filter(|s| !s.is_empty()) else {
         return Ok(now() - Duration::hours(hours));
@@ -331,7 +345,7 @@ fn route(path: &str, q: &HashMap<String, String>) -> Result<Res, Res> {
             }
         }
         "/api/sources" | "/sources" => js(&cycle::source_table(region_of(q)?, now())),
-        "/api/context" => js(&context::view(region_of(q)?, now())),
+        "/api/context" => js(&context::view(region_of(q)?, cutoff(q)?)),
         "/api/signals" => {
             let r = region_of(q)?;
             js(&signals::view(r, &cycle::source_table(r, now()), now()))

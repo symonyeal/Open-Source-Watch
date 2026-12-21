@@ -44,11 +44,13 @@
 .scenario-form { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 12px; }
 .scenario-form fieldset { min-width: 0; align-content: start; border: 1px solid var(--border-color); border-radius: 3px; padding: 8px 10px; display: grid; gap: 8px; }
 .scenario-form legend { color: var(--text-accent); padding: 0 4px; }
-.scenario-form input { padding: 6px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 3px; width: 100%; }
+.corridor input:not([type=file]) { padding: 6px; background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 3px; width: 100%; }
 .scenario-file input { font-size: 11px; }
 .scenario-table caption { text-align: left; color: var(--text-accent); padding: 4px 0; }
 .scenario-scroll { overflow-x: auto; max-width: 100%; }
 .corridor .scenario-scroll table { table-layout: auto; min-width: 640px; font-size: 12px; }
-.scenario-table thead td, .scenario-weeks thead td { padding-left: 12px; vertical-align: bottom; }
+.scenario-table thead td, .scenario-weeks thead td { padding-left: 12px; vertical-align: bottom; min-width: 7ch; }
 .scenario-weeks td { min-width: 90px; }
 .scenario-bar { display: block; height: 4px; margin-left: auto; background: var(--text-secondary); }
+.scenario-scroll :is(thead td, tbody th, tbody td) { overflow-wrap: normal; }
+.scenario-spread { max-width: 12ch; }

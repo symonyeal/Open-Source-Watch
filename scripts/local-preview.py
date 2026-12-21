@@ -12,6 +12,8 @@ import subprocess
 import sys
 import time
 from urllib.request import urlopen
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
@@ -128,6 +130,17 @@ def retry(step):
             time.sleep(0.25 * (attempt + 1))
 
 
+
+class Preview(ThreadingHTTPServer):
+    # The default backlog of 5 refuses connections when a page opens several feeds at once.
+    request_queue_size = 128
+
+
+def serve(site):
+    print(f"Serving {site} on http://127.0.0.1:8093/", flush=True)
+    with Preview(("127.0.0.1", 8093), partial(SimpleHTTPRequestHandler, directory=str(site))) as httpd:
+        httpd.serve_forever()
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--portwatch", type=Path, help="import the official ArcGIS Hub daily CSV before staging")
@@ -149,7 +162,7 @@ def main():
     if args.serve:
         site = HOME / (HOME / "current.txt").read_text().strip() / "site"
         check(site)
-        run(sys.executable, "-m", "http.server", "8093", "--bind", "127.0.0.1", "--directory", site)
+        serve(site)
     elif not (args.refresh or args.stage):
         parser.print_help()
 

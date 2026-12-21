@@ -149,7 +149,14 @@ with its unit and marked as a scenario label, except the Cape's extra days, whic
 IMF's 10-day figure. Blank stock or demand means unknown and hides shortage outputs. It
 shows the four responses side by side, a week-by-week table of unmet demand or closing
 stock on one scale, and exports or loads the assumptions as JSON with the model version
-and snapshot release. It does not yet compare low, central and high assumptions.
+and snapshot release. Cargo can be split between Red Sea and Cape bookings.
+
+**Does the ranking hold?** changes one assumption at a time (Red Sea booking share,
+disruption length, extra Cape days, reserve) to central minus and plus a chosen percentage
+(default 50), clamps shares to 100% and rounds day counts. Responses are ranked by unmet
+demand, then late tonnes (late tonnes alone when shortages are hidden). Equal outcomes share
+a place because the model has no costs. The table flags rows where the order changes and
+attaches no probability to the range.
 
 ## Attribution and reuse
 

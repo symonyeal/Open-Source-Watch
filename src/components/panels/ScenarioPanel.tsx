@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { weekly, MODEL_VERSION, type Result } from '@/lib/stress.ts';
-import { defaults, fields, scenarios, exported, imported, type Assumptions } from '@/lib/scenario.ts';
+import { defaults, fields, scenarios, exported, imported, sensitivity, type Assumptions, type Response } from '@/lib/scenario.ts';
 import { SNAPSHOT } from '@/lib/snapshot';
 import '../corridor/corridor.css';
 
@@ -13,6 +13,8 @@ const strategies = [
   ['substitute', 'Wait, plus substitute supplier'],
 ] as const;
 type Draft = Record<keyof Assumptions, string>;
+const named = Object.fromEntries(strategies) as Record<string, string>;
+const order = (groups: Response[][]) => groups.map(g => g.map(r => named[r]).join(' = ')).join(' > ');
 
 const toDraft = (a: Assumptions) =>
   Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v === null ? '' : String(v)])) as Draft;
@@ -29,6 +31,7 @@ function parse(draft: Draft): Assumptions | string {
   }
   if (!Number.isInteger(out.horizon) || out.horizon < 1 || out.horizon > 730) return 'Horizon must be a whole number of days from 1 to 730';
   if (out.retainedPct < 0 || out.retainedPct > 100) return 'Capacity retained must be between 0 and 100%';
+  if (out.redSeaShare < 0 || out.redSeaShare > 100) return 'Cargo booked via the Red Sea must be between 0 and 100%';
   return out;
 }
 
@@ -42,6 +45,7 @@ export default function ScenarioPanel() {
   const [draft, setDraft] = useState<Draft>(() => toDraft(defaults));
   const [shown, setShown] = useState<'unmet' | 'stock'>('unmet');
   const [note, setNote] = useState('');
+  const [spread, setSpread] = useState('50');
   const release = SNAPSHOT || null;
   const parsed = useMemo(() => parse(draft), [draft]);
   const outcome = useMemo(() => {
@@ -49,6 +53,11 @@ export default function ScenarioPanel() {
     try { return scenarios(parsed, release); } catch (e) { return (e as Error).message; }
   }, [parsed, release]);
   const a = typeof parsed === 'string' ? null : parsed;
+  const spreadPct = Number(spread);
+  const range = useMemo(() => {
+    if (!a || typeof outcome === 'string' || !(spreadPct >= 0 && spreadPct <= 100) || spread.trim() === '') return null;
+    try { return sensitivity(a, spreadPct, release); } catch { return null; }
+  }, [a, outcome, spread, spreadPct, release]);
 
   const save = () => {
     if (!a) return;
@@ -137,6 +146,29 @@ export default function ScenarioPanel() {
           </tr>)}</tbody>
         </table></div>}
       <p>Bars share one scale, 0 to {fmt(peak)} t.</p>
+    </>}
+
+    {range && <>
+      <div className="flex flex-wrap gap-3 mt-6 items-end">
+        <h3>Does the ranking hold?</h3>
+        <label>Low and high are central minus and plus <small>(%)</small>
+          <input className="scenario-spread" type="number" min={0} max={100} step="any" value={spread} onChange={e => setSpread(e.target.value)} />
+        </label>
+      </div>
+      <p>With every assumption central: <strong>{order(range.central)}</strong>. Ranked by {range.basis}; equal outcomes share a place.
+        Each row changes one assumption and keeps the rest central. Day counts are rounded and the booking share stops at 100%.
+        No probability is attached to the low or high values.</p>
+      <div className="scenario-scroll" tabIndex={0} aria-label="Ranking table, scrolls sideways"><table className="corridor-table scenario-table">
+        <thead><tr><th scope="col">Assumption</th><td>Value</td><td style={{ textAlign: 'left' }}>Best first</td>
+          {strategies.slice(1).map(([k, label]) => <td key={k}>{label}: unmet (t)</td>)}</tr></thead>
+        <tbody>{range.rows.filter(r => r.level !== 'central').map(r => <tr key={r.key + r.level}>
+          <th scope="row">{r.label} · {r.level}</th>
+          <td>{r.value === null ? 'Unknown' : fmt(r.value)}</td>
+          <td style={{ textAlign: 'left' }}>{r.changed ? <strong>Changes: {order(r.order)}</strong> : 'Same order'}</td>
+          {strategies.slice(1).map(([k]) => <td key={k}>{fmt(r.unmet[k as Response])}</td>)}
+        </tr>)}</tbody>
+      </table></div>
+      {range.rows.some(r => r.changed) || <p>No single change in this range alters the order.</p>}
     </>}
 
     <details>

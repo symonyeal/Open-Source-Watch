@@ -41,3 +41,32 @@ test('a damaged file is refused', () => {
   assert.throws(() => imported(JSON.stringify({ assumptions: { demand: 'lots' } })), /not a number/);
   assert.throws(() => imported('not json'));
 });
+
+test('cargo booked via the Cape is never late and keeps every tonne once', async () => {
+  const { scenarios: run, defaults: d } = await import('../src/lib/scenario.ts');
+  const none = run({ ...d, redSeaShare: 0 });
+  assert.equal(none.wait.lateTonnes, 0);
+  assert.equal(none.wait.cumulativeUnmet, none.none.cumulativeUnmet);
+  const half = run({ ...d, redSeaShare: 50 });
+  for (const r of Object.values(half)) assert.ok(Math.abs(r.delivered + r.inTransit + r.queued - d.shipment * d.horizon) < 1e-6);
+});
+
+test('ranking holds ties together and flags real changes only', async () => {
+  const { sensitivity, ranking, scenarios: run, defaults: d } = await import('../src/lib/scenario.ts');
+  assert.deepEqual(ranking(run(d)), [['substitute'], ['wait'], ['divert']]);
+  const s = sensitivity(d, 50);
+  const row = (key, level) => s.rows.find(r => r.key === key && r.level === level);
+  assert.deepEqual(row('shockDays', 'low').order, [['wait', 'substitute'], ['divert']]);
+  assert.equal(row('shockDays', 'high').changed, true);
+  assert.equal(row('capeExtraDays', 'low').changed, true);
+  assert.equal(row('redSeaShare', 'high').value, 100, 'share is clamped');
+  for (const r of s.rows.filter(r => r.level === 'central')) assert.equal(r.changed, false);
+  assert.equal(JSON.stringify(sensitivity(d, 50)), JSON.stringify(s), 'deterministic');
+});
+
+test('ranking uses late tonnes when shortages are hidden', async () => {
+  const { sensitivity, defaults: d } = await import('../src/lib/scenario.ts');
+  const s = sensitivity({ ...d, demand: null }, 50);
+  assert.match(s.basis, /late tonnes/);
+  assert.ok(s.rows.every(r => Object.values(r.unmet).every(v => v === null)));
+});

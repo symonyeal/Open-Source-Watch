@@ -1,5 +1,21 @@
 # Validation
 
+## 2026-12-21 Stress test (phase 3)
+
+Invented quantities throughout; the model makes no forecast. Local preview `20261221T214933Z`.
+
+| Check | Result |
+| --- | --- |
+| Accounting | `tests/stress.test.mjs` (10): both hand checks from the plan, no-shock drift, every tonne counted once across Suez and Bab el-Mandeb, no negative stock, no arrival before dispatch, capacity respected, determinism, suppression when stock or demand is unknown, invalid input rejected |
+| Scenario and replay | `tests/scenario.test.mjs` (8): every assumption has a labelled field and unit; a file exported from the view loads back to identical results; damaged files are refused; cargo booked via the Cape is never late; ranking ties stay together and only real changes are flagged; late tonnes rank when shortages are hidden. 53/53 Node tests |
+| Default result | Waiting: first unmet day 28, 80 t unmet, service resumes day 36. Diverting: day 15, 100 t, day 20. Substitute: no shortfall. Late tonnes 439.8 (wait), 620 (divert) |
+| Ranking range (±50%) | Central order: substitute, wait, divert. It changes when the disruption is 7 days (wait ties with substitute) or 21 days (divert beats wait), when the Cape adds 5 days (divert beats wait), and when the reserve is 450 t (wait ties with substitute). Booking share and a 150 t reserve leave it unchanged |
+| Seven regions | DevTools at 390 and 1,400 px, both views, all seven regions (28 loads a run, four runs): every load rendered, document width equal to the viewport, no element past the edge outside the scroll tables, no alert, header showed the requested region |
+| Render time | Navigation to rendered table on the local static server, final run: median 280 ms, max 1,297 ms over 28 loads. Over the three runs before it (84 loads): corridors median 531 ms at 390 px and 281 ms at 1,400 px; stress 402 ms and 349 ms; slowest 3,467 ms (first load, cold cache) |
+| Keyboard | Tab from the page start reached all 26 visible controls in the stress view; the one not reached is a link inside the closed "How the model works" section. Typing 21 into "Lasts" by keyboard updated the waiting row to 164 t unmet, service resumes day 43, matching the ranking table |
+| Preview server | `python -m http.server` (listen backlog 5) refused connections when a page opened several feeds at once; five corridor loads over three runs showed "unavailable". The preview now serves with a 128 backlog; 0 refused in the next 84 loads. The corridor view also offers Try again rather than waiting five minutes for the next poll |
+| Not measured | Screen-reader reading order; the GitHub Pages build; a historical check of the model against real delivery data (none is claimed) |
+
 ## 2026-12-21 Local corridor preview (phases 0-1)
 
 Local only; not scheduled or published. Measured on one isolated OSW_DATA with context

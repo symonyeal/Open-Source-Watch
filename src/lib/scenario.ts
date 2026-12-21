@@ -9,14 +9,14 @@ export type Field = {
 };
 export type Assumptions = {
   horizon: number; openingStock: number | null; demand: number | null; shipment: number;
-  redSeaCapacity: number; capeCapacity: number; capeExtraDays: number;
+  redSeaShare: number; redSeaCapacity: number; capeCapacity: number; capeExtraDays: number;
   shockStart: number; shockDays: number; retainedPct: number; rampDays: number;
   substituteStart: number; substitutePerDay: number; substituteMax: number; serviceWindow: number;
 };
 
 export const defaults: Assumptions = {
   horizon: 60, openingStock: 300, demand: 20, shipment: 20,
-  redSeaCapacity: 40, capeCapacity: 25, capeExtraDays: 10,
+  redSeaShare: 100, redSeaCapacity: 40, capeCapacity: 25, capeExtraDays: 10,
   shockStart: 10, shockDays: 14, retainedPct: 20, rampDays: 7,
   substituteStart: 14, substitutePerDay: 10, substituteMax: 200, serviceWindow: 7,
 };
@@ -30,6 +30,7 @@ export const fields: { group: string; items: Field[] }[] = [
     { key: 'shipment', label: 'Cargo ready to ship each day', unit: 't/day' },
   ] },
   { group: 'Routes', items: [
+    { key: 'redSeaShare', label: 'Cargo booked via the Red Sea', unit: '%' },
     { key: 'redSeaCapacity', label: 'Bab el-Mandeb and Suez capacity', unit: 't/day' },
     { key: 'capeCapacity', label: 'Cape route capacity', unit: 't/day' },
     { key: 'capeExtraDays', label: 'Extra days via the Cape', unit: 'days', source: imf },
@@ -63,8 +64,11 @@ export function scenarios(a: Assumptions, release: string | null = null) {
       { id: 'cape', transitDays: 2 + a.capeExtraDays, capacity: a.capeCapacity },
       { id: 'final', transitDays: 3, capacity: null },
     ],
-    shipments: Array.from({ length: a.horizon }, (_, day) =>
-      ({ id: 's' + day, tonnes: a.shipment, ready: day, route: ['origin', 'bab', 'suez', 'final'] })),
+    // Each day's cargo is split by booking: the Red Sea share, and the rest booked via the Cape.
+    shipments: Array.from({ length: a.horizon }, (_, day) => [
+      { id: 'r' + day, tonnes: a.shipment * a.redSeaShare / 100, ready: day, route: ['origin', 'bab', 'suez', 'final'] },
+      { id: 'c' + day, tonnes: a.shipment * (1 - a.redSeaShare / 100), ready: day, route: ['origin', 'cape', 'final'] },
+    ]).flat().filter(s => s.tonnes > 0),
     shock: { leg: 'bab', start: a.shockStart, duration: a.shockDays, retained: a.retainedPct / 100, rampDays: a.rampDays },
   };
   return compare(base, ['origin', 'cape', 'final'],
@@ -88,4 +92,64 @@ export function imported(text: string): Assumptions {
     else if (v !== undefined) throw new Error(`${f.label} is not a number`);
   }
   return out;
+}
+
+export const responses = ['wait', 'divert', 'substitute'] as const;
+export type Response = typeof responses[number];
+type Runs = ReturnType<typeof scenarios>;
+
+/**
+ * Responses best first, in tied groups: least unmet demand, then fewest late tonnes
+ * (late tonnes only when shortages are hidden). Equal outcomes share a place; the model
+ * has no cost, so a tie is not broken.
+ */
+export function ranking(all: Runs): Response[][] {
+  const key = (r: Response) => [Math.round(all[r].cumulativeUnmet ?? 0), Math.round(all[r].lateTonnes)];
+  const sorted = [...responses].sort((x, y) => key(x)[0] - key(y)[0] || key(x)[1] - key(y)[1]);
+  const groups: Response[][] = [];
+  for (const r of sorted) {
+    const last = groups.at(-1);
+    if (last && key(last[0]).join() === key(r).join()) last.push(r);
+    else groups.push([r]);
+  }
+  return groups;
+}
+const same = (a: Response[][], b: Response[][]) =>
+  JSON.stringify(a.map(g => [...g].sort())) === JSON.stringify(b.map(g => [...g].sort()));
+
+export const varied = [
+  { key: 'redSeaShare', label: 'Cargo booked via the Red Sea', max: 100 },
+  { key: 'shockDays', label: 'Disruption length', whole: true },
+  { key: 'capeExtraDays', label: 'Extra days via the Cape', whole: true },
+  { key: 'openingStock', label: 'Usable reserve at start' },
+] as const;
+
+/**
+ * Low and high values are the central value times (1 - spread) and (1 + spread), clamped to
+ * the field's range and rounded to whole days where the field counts days. Each row varies one
+ * assumption and keeps the rest central. No probability is attached to the range.
+ */
+export function sensitivity(a: Assumptions, spreadPct: number, release: string | null = null) {
+  const central = ranking(scenarios(a, release));
+  const rows = [];
+  for (const v of varied) {
+    const mid = a[v.key];
+    for (const level of ['low', 'central', 'high'] as const) {
+      let value = mid;
+      if (mid !== null && level !== 'central') {
+        value = mid * (1 + (level === 'low' ? -1 : 1) * spreadPct / 100);
+        value = Math.max(0, 'max' in v ? Math.min(v.max, value) : value);
+        if ('whole' in v) value = Math.round(value);
+      }
+      const all = scenarios({ ...a, [v.key]: value }, release);
+      const order = ranking(all);
+      rows.push({
+        key: v.key, label: v.label, level, value,
+        order, changed: !same(order, central),
+        unmet: Object.fromEntries(responses.map(r => [r, all[r].cumulativeUnmet])) as Record<Response, number | null>,
+        late: Object.fromEntries(responses.map(r => [r, all[r].lateTonnes])) as Record<Response, number>,
+      });
+    }
+  }
+  return { central, rows, basis: a.openingStock === null || a.demand === null ? 'late tonnes (shortages hidden)' : 'unmet demand, then late tonnes' };
 }

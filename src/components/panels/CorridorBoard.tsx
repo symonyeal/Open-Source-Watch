@@ -100,7 +100,9 @@ export default function CorridorBoard({ selection, onSelect, asOf }: Props) {
   const [measure, setMeasure] = useState<Measure>('value');
   const [requested, setRequested] = useState(initialWeek);
   const [frozen, setFrozen] = useState('2023-10-01');
-  if (!data) return <p role="status">{loading ? 'Reading stored shipping observations…' : 'Shipping observations unavailable.'}</p>;
+  if (!data) return loading ? <p role="status">Reading stored shipping observations…</p> : <p role="status">
+    Shipping observations unavailable{error ? ' (' + error + ')' : ''}.{' '}
+    <button className="underline" onClick={() => { regional.refetch(); shared.refetch(); }}>Try again</button></p>;
   const all = data.series.filter(s => s.kind === 'port' || s.kind === 'chokepoint');
   if (!all.some(s => s.weeks?.length)) return <p role="status">This release has no weekly traffic. See Energy &amp; trade for recorded series.</p>;
   const selected = all.find(row => row.code === selection);

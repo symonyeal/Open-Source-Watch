@@ -11,7 +11,9 @@ Working task list for **Open-Source-Watch** (fork of IRONSIGHT). Read this at th
 - [x] 2026-12-21 Serve the 415-week corridor history once (`/api/corridors`, 108 KB); regional context files fell to 6–14 KB.
 - [x] 2026-12-21 Rolling PortWatch poll: the provider's shared per-minute quota was exhausted by other users on every try; now recorded as `blocked`, and refresh imports the Hub CSV automatically.
 - [x] 2026-12-21 Phase 3 model: `src/lib/stress.ts`, accounting tests in `tests/stress.test.mjs`.
-- [ ] Phase 3 UI: a Scenario panel with editable, labelled assumptions, weekly timeline and assumption export.
+- [x] 2026-12-21 Phase 3 UI: Stress test view with editable, labelled assumptions, weekly table and assumption export/load (`tests/scenario.test.mjs`).
+- [ ] Phase 3: compare low, central and high assumptions (route share, delay, stock) and show ranking changes.
+- [ ] Phase 3 integration checks: keyboard walk-through, all seven regions, long labels, render latency.
 
 - [x] 2026-11-06 Restore the intelligence monitor default, theater map and sensor panels; include their eight route families in accepted snapshots, preserving recorded-view generation checks.
 - [x] 2026-11-05 Focused energy/trade, disruptions and supporting reports; complete-window comparisons, provider revisions and MND sample counts. Dataset generations, writer leases, required-data validation, runtime roots, bounded HTTP admission and strict snapshot acceptance; [scope and limits](docs/ENGINE-INTEGRITY.md), [checks](docs/VALIDATION.md).

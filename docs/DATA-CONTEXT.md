@@ -130,7 +130,7 @@ The view opens with the crossings ranked by absolute percentage change against
 the fixed reference week; a reference below five omits the percentage and ranks last.
 Announcements do not establish the observed cause of a change.
 
-## Stress test (model only)
+## Stress test
 
 `src/lib/stress.ts` is a deterministic daily model with a weekly summary. A shipment is
 queued once on one route; diversion moves it and never copies it. Each day it dispatches
@@ -140,7 +140,16 @@ scenario inputs: a change in vessel counts is never converted into lost capacity
 compares no shock, waiting, diversion and a capped substitute. It reports late tonnes,
 median delay, outstanding tonnes, first unmet day, cumulative unmet demand and when a
 full window of met demand resumes. Unknown stock or demand suppresses shortage dates.
-Results carry the model version, input release and settings for replay. Not yet in the UI.
+Results carry the model version, input release and settings for replay.
+
+The **Stress test** view (`?view=stress`, `src/components/panels/ScenarioPanel.tsx` over
+`src/lib/scenario.ts`) runs one Red Sea route shape with invented quantities: origin, Bab
+el-Mandeb, Suez and a final leg, with the Cape as the diversion. Every input is labelled
+with its unit and marked as a scenario label, except the Cape's extra days, which cites the
+IMF's 10-day figure. Blank stock or demand means unknown and hides shortage outputs. It
+shows the four responses side by side, a week-by-week table of unmet demand or closing
+stock on one scale, and exports or loads the assumptions as JSON with the model version
+and snapshot release. It does not yet compare low, central and high assumptions.
 
 ## Attribution and reuse
 

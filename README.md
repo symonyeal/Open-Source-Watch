@@ -177,6 +177,8 @@ Use a dedicated OSW_DATA directory, initially empty. This command collects conte
 only. The monitor will lack other recorded feeds until collected separately.
 Open [Shipping corridors](http://127.0.0.1:8093/?view=corridors&region=red-sea). It leads
 with the crossings ranked by their change against a pre-crisis week (2023-10-01 by default).
+[Stress test](http://127.0.0.1:8093/?view=stress&region=red-sea) compares waiting, diverting
+via the Cape and a substitute supplier under editable, invented quantities. It is not a forecast.
 The 12-hour target measures publication age. Refreshes are manual.
 
 The engine rebuilds reports, then serves read-only. Staging requires 113 responses plus

@@ -25,7 +25,8 @@ const ConflictMap = dynamic(() => import('@/components/map/ConflictMap'), {
 });
 
 const CorridorBoard = dynamic(() => import('@/components/panels/CorridorBoard'), { ssr: false });
-const views = { monitor: 'Intelligence monitor', corridors: 'Shipping corridors', context: 'Energy & trade', signals: 'Disruption signals', reports: 'Supporting reports' };
+const ScenarioPanel = dynamic(() => import('@/components/panels/ScenarioPanel'), { ssr: false });
+const views = { monitor: 'Intelligence monitor', corridors: 'Shipping corridors', stress: 'Stress test', context: 'Energy & trade', signals: 'Disruption signals', reports: 'Supporting reports' };
 type View = keyof typeof views;
 
 export default function Dashboard() {
@@ -108,7 +109,7 @@ export default function Dashboard() {
           </div>
         ) : view === 'corridors' ? (
           <CorridorBoard selection={place} onSelect={setPlace} asOf={cutoff || undefined} />
-        ) : view === 'context' ? <ContextBoard cutoff={cutoff} onInspect={code => navigate('corridors', code)} /> : view === 'signals' ? <SignalsBoard inspect={() => navigate('corridors')} /> : (
+        ) : view === 'stress' ? <ScenarioPanel /> : view === 'context' ? <ContextBoard cutoff={cutoff} onInspect={code => navigate('corridors', code)} /> : view === 'signals' ? <SignalsBoard inspect={() => navigate('corridors')} /> : (
           <div className="flex h-full min-h-0 flex-col gap-3">
             <button className="text-left text-sm text-[var(--cyan)] underline" onClick={() => navigate('corridors')}>Check regional shipping evidence →</button>
             <p className="text-sm text-[var(--text-secondary)]">Reports provide leads and competing accounts. Repeated coverage is not independent confirmation; reported incidents remain sensitive to translation and classification errors.</p>

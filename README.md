@@ -219,7 +219,7 @@ npm.cmd run dev                                  # dashboard on http://localhost
 - Data is written to `./data` (or `$OSW_DATA`). `osw collect --adapter
   context` collects only the oil, shipping and country series; no key is needed. A local
   engine polls oil and shipping every six hours and country indicators daily.
-- Tests: `cargo test --release` in `engine/`, and `npm test`.
+- Tests: `python gate.py` runs lint, Node tests, the build, Rust tests under the fast `gate` profile and one LTO build of `osw`; `python gate.py --full` runs every Rust test under LTO.
 
 ## Project map
 

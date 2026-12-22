@@ -66,7 +66,7 @@ fn tables() -> Vec<serde_json::Value> {
 /// Real process exit bypasses unwinding, leaving staged files but no commit.
 #[test]
 #[ignore]
-fn crash_writer_child() {
+fn crash_child() {
     let root = std::env::var_os("OSW_CRASH_ROOT").expect("child root");
     store::set_root(Some(root.into()));
     let fail: usize = std::env::var("OSW_CRASH_STAGE").unwrap().parse().unwrap();
@@ -95,8 +95,9 @@ fn crash_writer_child() {
     });
 }
 
+/// A process exit while writing any table leaves the committed generation intact.
 #[test]
-fn process_exit_at_each_table_preserves_the_committed_generation() {
+fn crash() {
     let _g = fresh("store_crash");
     feed();
     fuse::fuse();
@@ -106,7 +107,7 @@ fn process_exit_at_each_table_preserves_the_committed_generation() {
     let manifest = std::fs::read(root.join("CURRENT.json")).unwrap();
     for stage in 1..=8 {
         let child = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--ignored", "--exact", "crash_writer_child"])
+            .args(["--ignored", "--exact", "crash_child"])
             .env("OSW_CRASH_ROOT", &root)
             .env("OSW_CRASH_STAGE", stage.to_string())
             .output()
@@ -124,8 +125,9 @@ fn process_exit_at_each_table_preserves_the_committed_generation() {
     assert_eq!(n::<Run>(), before[1].as_array().unwrap().len() + 1);
 }
 
+/// A pinned reader keeps its generation while another thread commits.
 #[test]
-fn pinned_reader_keeps_its_generation_across_a_commit() {
+fn pinned_reader() {
     let _g = fresh("store_reader");
     store::append(&[run("old", "iran-israel", now(), "ok")]);
     store::snapshot(|| {
@@ -153,13 +155,14 @@ fn pinned_reader_keeps_its_generation_across_a_commit() {
     assert_eq!(n::<Product>(), 1);
 }
 
+/// A second process cannot write while a writer holds the data root.
 #[test]
-fn independent_process_cannot_enter_an_active_writer() {
+fn second_writer() {
     let _g = fresh("store_writer");
     store::append(&[run("old", "iran-israel", now(), "ok")]);
     store::transaction(|| {
         let child = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--ignored", "--exact", "crash_writer_child"])
+            .args(["--ignored", "--exact", "crash_child"])
             .env("OSW_CRASH_ROOT", store::data_dir())
             .env("OSW_CRASH_STAGE", "1")
             .output()
@@ -174,8 +177,9 @@ fn independent_process_cannot_enter_an_active_writer() {
     });
 }
 
+/// Each news row traces to its raw report and has no invented publication time.
 #[test]
-fn recorded_news_has_source_lineage_and_no_invented_publication_time() {
+fn news_lineage() {
     let _g = fresh("store_news");
     feed();
     let data = api_json("/api/news?conflict=iran-israel&since=2000-01-01T00:00:00Z");
@@ -194,8 +198,9 @@ fn recorded_news_has_source_lineage_and_no_invented_publication_time() {
     }
 }
 
+/// Re-polling the same responses in a fresh process stores no new raw report; every run is logged.
 #[test]
-fn store_is_idempotent_and_empty_tables_query() {
+fn idempotent() {
     let _g = fresh("store_idempotent");
     assert_eq!(n::<Event>(), 0);
     let S = feed();
@@ -210,7 +215,7 @@ fn store_is_idempotent_and_empty_tables_query() {
 /// Regression: the seen set was read from the deduplicated view, which keeps an item's
 /// first fetch, so an item listed for a long time was stored every poll.
 #[test]
-fn an_item_still_listed_is_stored_once() {
+fn dedup() {
     let _g = fresh("store_listed");
     let src = sources_of("rss:BBC").remove(0);
     let get = |_: &Source| {
@@ -244,8 +249,9 @@ fn an_item_still_listed_is_stored_once() {
     assert_eq!(n::<Raw>(), k);
 }
 
+/// One poll of every fixture derives observations of each kind, tracks, events and entities.
 #[test]
-fn every_adapter_derives() {
+fn derive() {
     let _g = fresh("store_derives");
     feed();
     let K: BTreeSet<String> = store::view::<Obs>()
@@ -262,8 +268,9 @@ fn every_adapter_derives() {
     assert!(n::<Entity>() > 0);
 }
 
+/// Rebuilding from raw reports reproduces the derived tables.
 #[test]
-fn rebuild_reproduces_derived_tables() {
+fn rebuild() {
     let _g = fresh("store_rebuild");
     feed();
     let snap = || -> Vec<(String, String, String, i8)> {
@@ -288,8 +295,9 @@ fn rebuild_reproduces_derived_tables() {
     assert_eq!(n::<Track>(), tp);
 }
 
+/// Compaction keeps every row.
 #[test]
-fn compaction_keeps_rows() {
+fn compaction() {
     let _g = fresh("store_compact");
     feed();
     cycle::reset();
@@ -304,7 +312,7 @@ fn compaction_keeps_rows() {
 
 /// Days of a past month become one file per region, with every row kept.
 #[test]
-fn past_months_roll_up_to_one_file() {
+fn rollup() {
     let _g = fresh("store_months");
     let row = run("rss:BBC", "iran-israel", now(), "ok");
     store::append(std::slice::from_ref(&row));
@@ -350,7 +358,7 @@ fn past_months_roll_up_to_one_file() {
 
 /// The manifest lists `/`-joined paths and reads one written with `\`.
 #[test]
-fn manifest_paths_are_portable() {
+fn portable_paths() {
     let _g = fresh("store_paths");
     store::append(&[run("a", "iran-israel", now(), "ok")]);
     let file = store::data_dir().join("CURRENT.json");
@@ -374,7 +382,7 @@ fn manifest_paths_are_portable() {
 
 /// A writer's unfinished file (written aside, renamed when complete) is not read.
 #[test]
-fn queries_do_not_see_a_partially_written_poll() {
+fn partial_poll() {
     let _g = fresh("store_partial");
     let row = run("rss:BBC", "iran-israel", now(), "ok");
     store::append(std::slice::from_ref(&row));
@@ -393,7 +401,7 @@ fn queries_do_not_see_a_partially_written_poll() {
 /// Offline, the proxy answers 502 for a scheduled URL (and records the failed poll) and
 /// for a host that is not scheduled.
 #[test]
-fn proxy_refuses_unscheduled_hosts_and_records_failed_polls() {
+fn proxy() {
     let _g = fresh("store_proxy");
     let url = sources_of("rss:BBC").remove(0).url;
     let q = |u: &str| format!("/fetch?url={}", collect::quote_plus(u));
@@ -412,8 +420,9 @@ fn proxy_refuses_unscheduled_hosts_and_records_failed_polls() {
     assert_eq!(n::<Run>(), before);
 }
 
+/// /api/telegram has upstream's TelegramData shape.
 #[test]
-fn telegram_route_has_upstream_shape() {
+fn telegram_route() {
     let _g = fresh("store_telegram");
     feed();
     let d = api_json("/api/telegram?conflict=russia-ukraine&since=2000-01-01T00:00:00Z");
@@ -443,8 +452,9 @@ fn telegram_route_has_upstream_shape() {
     );
 }
 
+/// /api/products serves the latest product of the kind.
 #[test]
-fn products_route_serves_latest_scheduled_product() {
+fn products_route() {
     let _g = fresh("store_products");
     let url = "/api/products?region=iran-israel&kind=intsum";
     assert!(api_json(url).is_null());
@@ -460,6 +470,7 @@ fn products_route_serves_latest_scheduled_product() {
     assert_eq!(api_json(url)["text"], "newer");
 }
 
+/// /sources reports each source's health and reliability.
 #[test]
 fn sources_view() {
     let _g = fresh("store_sources");
@@ -484,6 +495,7 @@ fn sources_view() {
     assert_eq!(by("rss:CNN")["health"], "unknown");
 }
 
+/// Health from recent runs: unknown, ok, stale, failed; cron runs by cron period.
 #[test]
 fn source_health() {
     let t = now();
@@ -510,8 +522,9 @@ fn source_health() {
     assert_eq!(h(&[cron(37 * 60)]), "stale");
 }
 
+/// A source is due once 0.9 of its cadence has passed since its last poll.
 #[test]
-fn due_skips_sources_polled_within_their_cadence() {
+fn due() {
     let _g = fresh("store_due");
     let ids = |v: Vec<Source>| -> BTreeSet<(String, String)> {
         v.into_iter().map(|s| (s.region, s.id)).collect()

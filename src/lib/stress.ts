@@ -7,8 +7,13 @@
 //   and a shipment receives the smallest fraction across its legs. This never exceeds
 //   capacity but can leave some capacity unused on a day.
 // - Each day: dispatch, then arrivals, then local and substitute supply, then demand.
+// - Substitute supply is due at the destination from its start day. The exposed share ships
+//   on its own route early enough to arrive on its due day when nothing is disrupted, and
+//   competes for capacity; the rest arrives on its due day.
+//
+// stress-2 adds that exposed share; with none, results equal stress-1.
 
-export const MODEL_VERSION = 'stress-1';
+export const MODEL_VERSION = 'stress-2';
 
 export type Leg = { id: string; transitDays: number; capacity: number | null };
 export type Shipment = { id: string; tonnes: number; ready: number; route: string[] };
@@ -21,7 +26,8 @@ export type Strategy =
   | { kind: 'none' }
   | { kind: 'wait' }
   | { kind: 'divert'; route: string[] }
-  | { kind: 'substitute'; start: number; tonnesPerDay: number; maxTonnes: number };
+  | { kind: 'substitute'; start: number; tonnesPerDay: number; maxTonnes: number;
+      exposed?: { share: number; route: string[] } }; // share 0..1 shipped via route
 export type Scenario = {
   horizon: number;
   openingStock: number | null; // usable reserve; null when unknown
@@ -45,6 +51,7 @@ export type Result = {
   days: Day[]; parcels: Parcel[];
   legUse: Record<string, number[]>;
   delivered: number; inTransit: number; queued: number;
+  substituted: number; // substitute tonnes due by the horizon, wherever they are
   lateTonnes: number; medianDelay: number | null;
   firstUnmetDay: number | null; cumulativeUnmet: number | null;
   // First day of a full window of met demand after the first unmet day. Null when demand
@@ -82,7 +89,8 @@ export function problem(sc: Scenario): string | null {
   for (const l of sc.legs) {
     if (!(l.transitDays >= 0) || (l.capacity !== null && !(l.capacity >= 0))) return `Leg ${l.id} has an invalid transit or capacity`;
   }
-  const routes = [...sc.shipments.map(s => s.route), ...(sc.strategy.kind === 'divert' ? [sc.strategy.route] : [])];
+  const routes = [...sc.shipments.map(s => s.route), ...(sc.strategy.kind === 'divert' ? [sc.strategy.route] : []),
+    ...(sc.strategy.kind === 'substitute' && sc.strategy.exposed ? [sc.strategy.exposed.route] : [])];
   for (const r of routes) {
     if (!r.length) return 'A route needs at least one leg';
     for (const id of r) if (!legs.has(id)) return `Unknown leg ${id}`;
@@ -90,6 +98,7 @@ export function problem(sc: Scenario): string | null {
   }
   for (const s of sc.shipments) if (!(s.tonnes >= 0) || !Number.isInteger(s.ready)) return `Shipment ${s.id} is invalid`;
   if (sc.shock && !(sc.shock.retained >= 0 && sc.shock.retained <= 1)) return 'Retained capacity must be between 0 and 1';
+  if (sc.strategy.kind === 'substitute' && sc.strategy.exposed && !(sc.strategy.exposed.share >= 0 && sc.strategy.exposed.share <= 1)) return 'Exposed substitute share must be between 0 and 1';
   if (sc.openingStock !== null && sc.openingStock < 0) return 'Stock cannot be negative';
   if (sc.demand !== null && sc.demand < 0) return 'Demand cannot be negative';
   return null;
@@ -109,12 +118,23 @@ export function run(sc: Scenario): Result {
     return { ...s, route: divert ? (sc.strategy as { route: string[] }).route : s.route,
       scheduled: s.ready + transit(s.route), left: s.tonnes };
   });
+  const sub = sc.strategy.kind === 'substitute' ? sc.strategy : null;
+  // Substitute tonnes due on day d: the daily rate until the total is used.
+  const due = (d: number) => !sub || d < sub.start ? 0
+    : Math.max(0, Math.min(sub.tonnesPerDay, sub.maxTonnes - sub.tonnesPerDay * (d - sub.start)));
+  const share = sub?.exposed?.share ?? 0;
+  if (sub?.exposed && share > 0) {
+    const T = transit(sub.exposed.route);
+    for (let d = sub.start; d < sc.horizon; d++) {
+      const tonnes = due(d) * share;
+      if (tonnes > EPS) queue.push({ id: 's' + d, tonnes, ready: Math.max(0, d - T), route: sub.exposed.route, scheduled: d, left: tonnes });
+    }
+  }
   const parcels: Parcel[] = [];
   const legUse: Record<string, number[]> = Object.fromEntries(sc.legs.map(l => [l.id, Array(sc.horizon).fill(0)]));
   const days: Day[] = [];
   const known = sc.openingStock !== null && sc.demand !== null;
   let stock = sc.openingStock ?? 0;
-  let substituted = 0;
 
   for (let day = 0; day < sc.horizon; day++) {
     const waiting = queue.filter(s => s.ready <= day && s.left > EPS);
@@ -132,12 +152,7 @@ export function run(sc: Scenario): Result {
       parcels.push({ shipment: s.id, tonnes, dispatched: day, arrives: day + transit(s.route), scheduled: s.scheduled, route: s.route });
     }
     const arrivals = parcels.filter(p => p.arrives === day).reduce((n, p) => n + p.tonnes, 0);
-    let supply = sc.localSupply;
-    if (sc.strategy.kind === 'substitute' && day >= sc.strategy.start) {
-      const extra = Math.max(0, Math.min(sc.strategy.tonnesPerDay, sc.strategy.maxTonnes - substituted));
-      substituted += extra;
-      supply += extra;
-    }
+    const supply = sc.localSupply + due(day) * (1 - share);
     stock += arrivals + supply;
     let consumed: number | null = null, unmet: number | null = null;
     if (sc.demand !== null) {
@@ -163,6 +178,7 @@ export function run(sc: Scenario): Result {
     delivered: delivered.reduce((n, p) => n + p.tonnes, 0),
     inTransit: parcels.filter(p => p.arrives >= sc.horizon).reduce((n, p) => n + p.tonnes, 0),
     queued: queue.reduce((n, s) => n + s.left, 0),
+    substituted: Array.from({ length: sc.horizon }, (_, d) => due(d)).reduce((n, x) => n + x, 0),
     lateTonnes: late.reduce((n, p) => n + p.tonnes, 0),
     medianDelay: median(delivered.map(p => p.arrives - p.scheduled)),
     firstUnmetDay: known ? unmetDays[0]?.day ?? null : null,

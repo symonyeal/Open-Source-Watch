@@ -1,5 +1,22 @@
 # Validation
 
+## 2026-12-22 Corridors and resilience (phase 4)
+
+Invented quantities except the sourced values listed in DATA-CONTEXT. Local preview `20261221T223615Z`,
+built from the PortWatch Hub CSV of 21 Dec 2026 (the query API's shared quota was exhausted on every try).
+
+| Check | Result |
+| --- | --- |
+| New crossings | Panama (`chokepoint2`) and Bosporus (`chokepoint3`) identifiers taken from the Hub export itself; 414 complete weeks each to 13 Dec 2026. Panama weekly transits: 216 (week ending 4 Jun 2023), 172 (3 Dec 2023), 143 (3 Mar 2024). Counts only; the slot cut is the cited notice, not an inference from the counts |
+| Parity with stress-1 | Red Sea defaults unchanged: waiting first unmet day 28, 80 t, service day 36, 439.8 t late; diverting day 15, 100 t, day 20; substitute no shortfall. A stress-1 file with the old field names loads and gives these values (test). The phase 3 keyboard edit still gives 164 t and day 43 |
+| Accounting | Every corridor, substitute share 0, 40 and 100%: delivered + in transit + waiting equals cargo shipped plus the substitute's routed tonnes |
+| Shared crossing | With no disruption a routed substitute gives the same result as an unrouted one; with a disruption it never does better. Red Sea, fully shared substitute: 26.6 t unmet against none |
+| Reserve or supplier | Extra opening reserve equal to waiting's unmet demand removes the shortfall; one tonne less leaves exactly one tonne unmet, for every corridor where waiting falls short |
+| Preset results | Panama (61% retained for 90 days): divert 80 t unmet, substitute 349 t, wait 549 t. Black Sea (closed 158 days): divert 80 t, substitute 2,870 t, wait 3,070 t. At ±50% the Panama order changes when less cargo is booked via Panama (wait ties with substitute) or the disruption is shorter (substitute first, wait last); the Black Sea order holds |
+| Tests | 57/57 Node tests (scenario tests 8 to 12) |
+| Seven regions | 28 loads at 390 and 1,400 px, corridors and stress: all rendered, no overflow or alert; median 349 ms, max 2,200 ms. Keyboard reached 28 of 29 controls (the link inside the closed section) |
+| Not done | Asian container and manufacturing delays (no sourced capacity), air and rail for eligible goods, multi-stage input chains (explained in the view, not modelled), a private destination list, unattended refresh, publishing |
+
 ## 2026-12-21 Stress test (phase 3)
 
 Invented quantities throughout; the model makes no forecast. Local preview `20261221T214933Z`.

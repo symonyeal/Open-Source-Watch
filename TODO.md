@@ -14,6 +14,8 @@ Working task list for **Open-Source-Watch** (fork of IRONSIGHT). Read this at th
 - [x] 2026-12-21 Phase 3 UI: Stress test view with editable, labelled assumptions, weekly table and assumption export/load (`tests/scenario.test.mjs`).
 - [x] 2026-12-21 Phase 3: low, central and high assumptions (booking share, disruption length, Cape days, reserve) with ranking changes.
 - [x] 2026-12-21 Phase 3 integration checks: seven regions at 390 and 1,400 px, keyboard, overflow, render time (docs/VALIDATION.md).
+- [x] 2026-12-21 Phase 4: Panama and Bosporus crossings; stress presets for the Red Sea, Panama drought and Black Sea grain with sourced values; reserve against a second supplier; warning when both rely on one crossing (model stress-2).
+- [ ] Phase 4 not done: Asian container and manufacturing delays (no sourced capacity), air and rail for eligible goods, multi-stage input chains (explained, not modelled), private destination list.
 
 - [x] 2026-11-06 Restore the intelligence monitor default, theater map and sensor panels; include their eight route families in accepted snapshots, preserving recorded-view generation checks.
 - [x] 2026-11-05 Focused energy/trade, disruptions and supporting reports; complete-window comparisons, provider revisions and MND sample counts. Dataset generations, writer leases, required-data validation, runtime roots, bounded HTTP admission and strict snapshot acceptance; [scope and limits](docs/ENGINE-INTEGRITY.md), [checks](docs/VALIDATION.md).

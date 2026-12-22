@@ -97,7 +97,7 @@ test('waiting, diversion and a substitute rank differently from no shock', () =>
 test('the same inputs reproduce the same outputs', () => {
   const a = JSON.stringify(run(redSea()));
   assert.equal(JSON.stringify(run(redSea())), a);
-  assert.equal(JSON.parse(a).model, 'stress-1');
+  assert.equal(JSON.parse(a).model, 'stress-2');
 });
 
 test('unknown stock or demand suppresses real-world shortage dates', () => {

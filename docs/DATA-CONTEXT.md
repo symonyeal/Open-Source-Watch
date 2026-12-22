@@ -104,7 +104,7 @@ No refresh schedule is configured.
 
 ## Shipping corridors
 
-For the five global crossings the rolling request covers 90 days. The separate
+For the seven global crossings (Suez, Panama, Bosporus, Bab el-Mandeb, Malacca, Hormuz and the Cape) the rolling request covers 90 days. The separate
 backfill covers September 2022 through September 2024 and the most recent 500 days.
 One crossing per request keeps the result below the 10,000-row layer limit.
 An ArcGIS quota error inside a 200 response is recorded as `blocked`, like HTTP 429.
@@ -129,6 +129,9 @@ snapshot) and merged with the region's ports in the browser.
 The view opens with the crossings ranked by absolute percentage change against
 the fixed reference week; a reference below five omits the percentage and ranks last.
 Announcements do not establish the observed cause of a change.
+Panama and the Bosporus open as single crossings with one dated notice each (the 2023 drought slot cuts;
+the UN total for the Black Sea Grain Initiative) and a link to the matching stress test. Slot counts limit
+vessels, not tonnes, and Bosporus counts include every vessel in both directions, so neither isolates a commodity.
 
 ## Stress test
 
@@ -143,16 +146,42 @@ full window of met demand resumes. Unknown stock or demand suppresses shortage d
 Results carry the model version, input release and settings for replay.
 
 The **Stress test** view (`?view=stress`, `src/components/panels/ScenarioPanel.tsx` over
-`src/lib/scenario.ts`) runs one Red Sea route shape with invented quantities: origin, Bab
-el-Mandeb, Suez and a final leg, with the Cape as the diversion. Every input is labelled
-with its unit and marked as a scenario label, except the Cape's extra days, which cites the
-IMF's 10-day figure. Blank stock or demand means unknown and hides shortage outputs. It
+`src/lib/scenario.ts`) runs one corridor at a time with invented quantities: an origin leg,
+the disrupted crossing, an alternative and a final leg. Corridors are chosen in the view
+(`?corridor=`). Every input is labelled with its unit and marked as a scenario label unless a
+source is shown:
+
+| Corridor | Crossing and alternative | Sourced value |
+| --- | --- | --- |
+| Red Sea | Bab el-Mandeb then Suez; the Cape | Cape adds 10 days (IMF, 7 Mar 2024) |
+| Panama Canal drought | Panama; Suez | 61% capacity retained: 22 daily slots from 1 Dec 2023 (FreightWaves) against 36 when lake levels allow |
+| Black Sea grain | Black Sea ports; Danube and rail lanes | Alternative capacity 2/3 of the crossing: the Commission's 4 Mt a month Danube plan against up to 6 Mt a month through the ports before the war. A planning target, not an observed flow |
+
+Durations, stocks, demand and the substitute are scenario labels for every corridor. The
+Panama crossing capacity (21 t/day against 20 t/day shipped) is a label chosen to reflect a
+canal running near full; slots limit vessels, and applying the slot ratio to tonnes is a named
+simplification. Blank stock or demand means unknown and hides shortage outputs. It
 shows the four responses side by side, a week-by-week table of unmet demand or closing
 stock on one scale, and exports or loads the assumptions as JSON with the model version
-and snapshot release. Cargo can be split between Red Sea and Cape bookings.
+and snapshot release. Cargo can be split between the crossing and the alternative.
+Files saved by stress-1 load under the new field names and give the same results.
 
-**Does the ranking hold?** changes one assumption at a time (Red Sea booking share,
-disruption length, extra Cape days, reserve) to central minus and plus a chosen percentage
+**Spare inventory or a second supplier?** Waiting's cumulative unmet demand is exactly the
+extra opening reserve that removes the shortfall (tested: that amount leaves none, one tonne
+less leaves one). It is set beside what the substitute supplies and the shortfall it leaves.
+The model has no prices and does not say which costs less. Model stress-2 adds the share of
+substitute supply that also uses the disrupted crossing: that share ships early enough to
+arrive on its due day when nothing is disrupted, and queues for the same capacity when
+something is. The view warns that both suppliers rely on one crossing whenever the share is
+above zero. With a share of zero, stress-2 equals stress-1.
+
+Not modelled: input chains such as gas to ammonia to urea to farm demand (no sourced yields,
+plant capacity, consumption and timing per stage; the view explains this instead), air
+freight and rail for eligible goods (no eligible-goods data assessed), and a private list of
+destinations and deadlines.
+
+**Does the ranking hold?** changes one assumption at a time (booking share via the crossing,
+disruption length, extra days via the alternative, reserve) to central minus and plus a chosen percentage
 (default 50), clamps shares to 100% and rounds day counts. Responses are ranked by unmet
 demand, then late tonnes (late tonnes alone when shortages are hidden). Equal outcomes share
 a place because the model has no costs. The table flags rows where the order changes and

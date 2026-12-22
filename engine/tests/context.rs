@@ -301,9 +301,9 @@ fn bulk_import_is_atomic_and_retains_missing_tankers() {
     let invalid = csv.replace("Cape of Good Hope", "Unverified location");
     assert!(cycle::import_portwatch(invalid.into_bytes()).is_err());
     assert_eq!(context::view(region, collect::now())["series"], json!([]));
-    assert_eq!(cycle::import_portwatch(csv.into_bytes()).unwrap(), 5);
+    assert_eq!(cycle::import_portwatch(csv.into_bytes()).unwrap(), 7);
     let regional = context::view(region, collect::now());
-    assert_eq!(regional["series"].as_array().unwrap().len(), 5);
+    assert_eq!(regional["series"].as_array().unwrap().len(), 7);
     assert!(
         regional["series"][0]["weeks"]
             .as_array()
@@ -312,7 +312,7 @@ fn bulk_import_is_atomic_and_retains_missing_tankers() {
     );
     let result = context::corridors(collect::now());
     let series = result["series"].as_array().unwrap();
-    assert_eq!(series.len(), 5);
+    assert_eq!(series.len(), 7);
     for s in series {
         assert_eq!(s["archive_only"], true);
         assert_eq!(s["weeks"][0]["end"], "2024-01-07");

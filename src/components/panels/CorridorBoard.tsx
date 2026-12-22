@@ -82,6 +82,16 @@ function Timeline({ rows, measure, end, choose }: {
   </div>;
 }
 
+// Link to the stress test for a corridor, keeping the region and other query values.
+function stress(corridor: string) {
+  if (typeof window === 'undefined') return '?view=stress&corridor=' + corridor;
+  const q = new URLSearchParams(window.location.search);
+  q.set('view', 'stress');
+  q.set('corridor', corridor);
+  q.delete('week');
+  return '?' + q;
+}
+
 function initialWeek() {
   if (typeof window === 'undefined') return '';
   const date = new URLSearchParams(window.location.search).get('week') ?? '';
@@ -210,6 +220,19 @@ export default function CorridorBoard({ selection, onSelect, asOf }: Props) {
           <p>Suez and Bab el-Mandeb are consecutive crossings. A vessel can appear at both.
             More Cape transits alone cannot identify diverted ships or tonnes delayed.</p>
         </>}
+        {current.code === 'chokepoint2' && <p>
+          <a href="https://www.freightwaves.com/news/panama-canal-new-capacity-cuts-put-us-ports-on-notice">FreightWaves · Nov 2023</a>
+          {' '}reported the canal authority&apos;s drought schedule: reservation slots cut to 22 a day from 1 Dec 2023, with the draft held at 44 feet.
+          Fewer slots limit vessels; the draft limit also cuts what each vessel carries, which transit counts do not show.
+          {' '}<a href={stress('panama')}>Stress test this crossing</a>
+        </p>}
+        {current.code === 'chokepoint3' && <p>
+          <a href="https://www.ungeneva.org/en/news-media/press-release/2023/07/operational-update-office-un-coordinator-black-sea-grain">UN · 15 Jul 2023</a>
+          {' '}reported 32.8 million tonnes of grain and foodstuffs exported from three Ukrainian ports under the Black Sea Grain Initiative.
+          Bosporus counts include every vessel in both directions, so they cannot isolate grain.
+          {' '}<a href={stress('black-sea')}>Stress test Black Sea grain</a>
+        </p>}
+        {redSea && <p><a href={stress('red-sea')}>Stress test the Red Sea</a></p>}
         <details open>
           <summary>Evidence · {current.name}</summary>
           <p><a href={current.source_url}>{current.source}</a> · {current.unit} · {current.health}</p>

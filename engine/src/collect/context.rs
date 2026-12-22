@@ -24,8 +24,10 @@ const WDI: [(&str, &str); 2] = [
         "Fuel imports (% of merchandise imports)",
     ),
 ];
-const CHOKES: [(&str, &str); 5] = [
+const CHOKES: [(&str, &str); 7] = [
     ("chokepoint1", "Suez Canal"),
+    ("chokepoint2", "Panama Canal"),
+    ("chokepoint3", "Bosporus Strait"),
     ("chokepoint4", "Bab el-Mandeb Strait"),
     ("chokepoint5", "Malacca Strait"),
     ("chokepoint6", "Strait of Hormuz"),

@@ -523,9 +523,13 @@ fn due_skips_sources_polled_within_their_cadence() {
             .collect::<Vec<_>>()
     };
     let S = all();
-    assert_eq!(ids(cycle::due(S.clone(), now())), ids(S.clone()));
+    // Judged at fixed instants, not after feed's wall-clock time: alerts has a 15 s
+    // cadence, so a slow feed would make it due again at now().
+    let t0 = now();
+    assert_eq!(ids(cycle::due(S.clone(), t0)), ids(S.clone()));
     feed();
-    assert!(cycle::due(S.clone(), now()).is_empty());
+    assert!(cycle::due(S.clone(), t0).is_empty());
+    // Every poll is 301 s to 301 s + feed's duration old; no cadence lies in between.
     let later = now() + Duration::seconds(301);
     let want: BTreeSet<(String, String)> = S
         .iter()

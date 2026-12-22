@@ -71,7 +71,11 @@ fn google(s: &str) -> Option<String> {
             .ok()
             .filter(|r| r.status < 400)
     };
+    // Offline the retry cannot succeed, so it is not waited for.
     let r = ask().or_else(|| {
+        if crate::collect::offline() {
+            return None;
+        }
         std::thread::sleep(std::time::Duration::from_secs(2));
         ask()
     });

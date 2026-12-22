@@ -147,9 +147,14 @@ fn agent(timeout: f64) -> ureq::Agent {
         .into()
 }
 
+/// OSW_OFFLINE is set (by the tests): every request fails at once.
+pub fn offline() -> bool {
+    std::env::var_os("OSW_OFFLINE").is_some()
+}
+
 /// GET url, following redirects; any status is a response.
 pub fn get(url: &str, headers: &[(&str, String)], timeout: f64) -> Result<Resp, Fail> {
-    if std::env::var_os("OSW_OFFLINE").is_some() {
+    if offline() {
         return Err(Fail::Http);
     }
     let mut q = agent(timeout).get(url).header("User-Agent", UA);

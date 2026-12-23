@@ -11,8 +11,9 @@ fn d(s: &str) -> what::Detail {
     what::detail(s, g.kind, g.country.as_deref())
 }
 
+// Statements are not incidents.
 #[test]
-fn statements_are_not_incidents() {
+fn statements_vs_incidents() {
     assert!(!d("Zelensky: 2 Ways to Halt Strikes").event);
     assert!(!d("Putin Focused on Medieval History in Talks With Nordic Leaders").event);
     // A weapon named keeps a report the words alone would drop.
@@ -38,8 +39,9 @@ fn fields_of_a_strike() {
 
 /// The filter applies to the violent kinds: of the sample's labelled incidents filed as
 /// one, it drops 4 of 163; of its statements, 28 of 50 (VALIDATION.md, 2026-11-02).
+// Statement filter on the held out sample.
 #[test]
-fn statement_filter_on_the_held_out_sample() {
+fn held_out_statements() {
     let p = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../docs/labels/detail-fresh.jsonl"

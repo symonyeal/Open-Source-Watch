@@ -24,6 +24,7 @@ fn gate() -> [[f64; 2]; 2] {
     rs().gate["bab-el-mandeb"].line
 }
 
+/// Segment crossing.
 #[test]
 fn segment_crossing() {
     let [a, b] = gate();
@@ -45,8 +46,9 @@ fn transit(t: Time) -> Value {
 
 /// A consecutive pair further apart than the policy limit is not a crossing; a pair at
 /// the same instant is not one either.
+// Transit gap over policy limit is not counted.
 #[test]
-fn transit_gap_over_policy_limit_is_not_counted() {
+fn excessive_transit_gap() {
     let _g = fresh("analysis_gap");
     let (t0, t) = (at(2026, 10, 1, 0, 0, 0), at(2026, 10, 5, 12, 0, 0));
     let count = |P: Vec<Track>| {
@@ -67,8 +69,9 @@ fn transit_gap_over_policy_limit_is_not_counted() {
     assert_eq!(count(same_instant), (0, 0));
 }
 
+/// Transit indicator detects a collapse.
 #[test]
-fn transit_indicator_detects_a_collapse() {
+fn transit_collapse() {
     let _g = fresh("analysis_collapse");
     let t = at(2026, 10, 21, 12, 0, 0);
     let mut rows = vec![];
@@ -87,14 +90,16 @@ fn transit_indicator_detects_a_collapse() {
     assert_eq!(x["status"], "triggered");
 }
 
+/// Transit indicator without history has no data.
 #[test]
-fn transit_indicator_without_history_has_no_data() {
+fn transit_no_history() {
     let _g = fresh("analysis_nohistory");
     assert_eq!(transit(at(2026, 10, 21, 0, 0, 0))["status"], "no data");
 }
 
+/// Isolated ais points do not count as sampled coverage.
 #[test]
-fn isolated_ais_points_do_not_count_as_sampled_coverage() {
+fn isolated_points() {
     let _g = fresh("analysis_isolated");
     let t = at(2026, 10, 21, 12, 0, 0);
     let rows: Vec<Track> = (1..9)
@@ -108,8 +113,9 @@ fn isolated_ais_points_do_not_count_as_sampled_coverage() {
     );
 }
 
+/// Ach ranks by inconsistency.
 #[test]
-fn ach_ranks_by_inconsistency() {
+fn ach_inconsistency() {
     let p = rs().pir.iter().find(|p| p.id == "RS-2").unwrap();
     let I = [
         json!({"id": "RS-1a", "status": "triggered"}),
@@ -133,8 +139,9 @@ fn ach_ranks_by_inconsistency() {
     assert_eq!(analyze::ach(p, &I)[0]["unassessed"], json!(["RS-2a"]));
 }
 
+/// Intsum reports each pir and cites its standards.
 #[test]
-fn intsum_reports_each_pir_and_cites_its_standards() {
+fn intsum_report() {
     let _g = fresh("analysis_intsum");
     let r = regions::get("iran-israel").unwrap();
     let t = osw::collect::now();
@@ -219,7 +226,7 @@ fn ru_board(t: Time, days: i64, E: Vec<osw::schema::Event>) -> HashMap<String, V
 /// Kharkiv: one strike a day for ten days, then four (p 0.022, not unusual). Samara:
 /// none, then three on energy targets (unusual, and RU-2a's trigger).
 #[test]
-fn unusual_oblasts_against_their_trailing_days() {
+fn unusual_oblasts() {
     let _g = fresh("analysis_unusual");
     let t = at(2026, 10, 30, 12, 0, 0);
     let mut E = vec![];

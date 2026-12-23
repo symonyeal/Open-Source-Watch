@@ -18,7 +18,7 @@ fn each(f: impl Fn(&Region)) {
 
 /// regions/*/conflict.json equals the export of the TypeScript configs.
 #[test]
-fn conflict_json_is_a_fresh_export() {
+fn conflict_export() {
     let Some(o) = node(&["--no-warnings", "scripts/export-regions.mjs", "--check"]) else {
         eprintln!("node not installed: skipped");
         return;
@@ -26,8 +26,9 @@ fn conflict_json_is_a_fresh_export() {
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
 }
 
+/// Every source is graded.
 #[test]
-fn every_source_is_graded() {
+fn source_graded() {
     each(|r| {
         let names = |k: &str, p: &str| -> Vec<String> {
             r.c(k)
@@ -60,8 +61,9 @@ fn every_source_is_graded() {
     });
 }
 
+/// Region geometry and rules.
 #[test]
-fn region_geometry_and_rules() {
+fn region_geometry() {
     each(|r| {
         let [a, b, c, d] = r.bbox;
         assert!(-90.0 <= a && a < b && b <= 90.0 && -180.0 <= c && c < d && d <= 180.0);
@@ -86,15 +88,16 @@ fn pir_indicators() {
 
 /// src/lib/conflicts/generated.ts equals `osw regions` output.
 #[test]
-fn generated_typescript_is_fresh() {
+fn generated_typescript() {
     let on_disk = std::fs::read_to_string(regions::ts_path())
         .unwrap()
         .replace("\r\n", "\n");
     assert!(on_disk == regions::build_ts());
 }
 
+/// Production validation rejects malformed regions.
 #[test]
-fn production_validation_rejects_malformed_regions() {
+fn production_validation() {
     each(|r| assert!(r.validate().is_ok()));
     let base = regions::get("iran-israel").unwrap();
     let mut r = base.clone();

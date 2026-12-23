@@ -5,8 +5,9 @@ mod common;
 
 use osw::store;
 
+/// Line endings do not change the recorded inputs.
 #[test]
-fn line_endings_do_not_change_the_recorded_inputs() {
+fn line_endings() {
     let d = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/test-inputs");
     let _ = std::fs::remove_dir_all(&d);
     let labels = d.join("repo/docs/labels");

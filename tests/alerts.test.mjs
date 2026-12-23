@@ -10,7 +10,8 @@ const alert = {
 
 const response = (ok, body) => ({ ok, json: async () => body });
 
-test('provider HTTP, JSON and schema failures are unknown; a valid empty list is clear input', async () => {
+// Provider HTTP, JSON and schema failures are unknown; a valid empty list is clear input.
+test('provider failures', async () => {
   const failedHttp = await readAlertProvider(async () => response(false, []), body => body);
   const failedJson = await readAlertProvider(async () => ({ ok: true, json: async () => {
     throw new Error('invalid JSON');
@@ -25,12 +26,14 @@ test('provider HTTP, JSON and schema failures are unknown; a valid empty list is
   assert.deepEqual(empty, { status: 'ok', alerts: [] });
 });
 
-test('unsupported provider is unavailable and never clear', () => {
+// Unsupported provider is unavailable and never clear.
+test('unsupported provider', () => {
   const state = advanceAlerts([], 'unavailable', [], 1000);
   assert.deepEqual(state, { status: 'UNAVAILABLE', activeCount: 0, alerts: [], sticky: [] });
 });
 
-test('an alert stays active beyond 90 seconds while the provider keeps observing it', () => {
+// An alert stays active beyond 90 seconds while the provider keeps observing it.
+test('alert persists', () => {
   let state = advanceAlerts([], 'ok', [alert], 0);
   for (const time of [60_000, 120_000, 180_000]) {
     state = advanceAlerts(state.sticky, 'ok', [alert], time);
@@ -41,7 +44,8 @@ test('an alert stays active beyond 90 seconds while the provider keeps observing
   }
 });
 
-test('valid empty polls keep an ended alert briefly, then expire it; reactivation starts a new lifetime', () => {
+// Valid empty polls keep an ended alert briefly, then expire it; reactivation starts a new lifetime.
+test('alert expiry', () => {
   const active = advanceAlerts([], 'ok', [alert], 10_000);
   const cleared = advanceAlerts(active.sticky, 'ok', [], 20_000);
   assert.equal(cleared.status, 'CLEAR');
@@ -57,7 +61,8 @@ test('valid empty polls keep an ended alert briefly, then expire it; reactivatio
   assert.equal(reactivated.sticky[0].lastSeen, 120_000);
 });
 
-test('provider failure reports unknown and preserves last-known alerts until their expiry', () => {
+// Provider failure reports unknown and preserves last-known alerts until their expiry.
+test('unknown status', () => {
   const active = advanceAlerts([], 'ok', [alert], 10_000);
   const unknown = advanceAlerts(active.sticky, 'unknown', [], 20_000);
   assert.equal(unknown.status, 'UNKNOWN');

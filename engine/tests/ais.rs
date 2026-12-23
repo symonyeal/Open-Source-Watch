@@ -20,8 +20,9 @@ fn src() -> Source {
     ais::sources(regions::all()).remove(0)
 }
 
+/// Positions only and nanosecond times.
 #[test]
-fn positions_only_and_nanosecond_times() {
+fn positions_nanosecond() {
     let X = ais::parse(msgs().join("\n").as_bytes(), &src()).unwrap();
     let mmsi: Vec<i64> = X
         .iter()
@@ -36,8 +37,9 @@ fn positions_only_and_nanosecond_times() {
     assert_eq!(X[0].payload["name"], "EXAMPLE TANKER");
 }
 
+// Subscription covers every gated region.
 #[test]
-fn subscription_covers_every_gated_region() {
+fn subscription_regions() {
     let s = ais::subscription("k", regions::all());
     let gated = regions::all().iter().filter(|r| !r.gate.is_empty()).count();
     assert_eq!(s["BoundingBoxes"].as_array().unwrap().len(), gated);
@@ -48,8 +50,9 @@ fn subscription_covers_every_gated_region() {
     );
 }
 
+/// Without key the stream is blocked.
 #[test]
-fn without_key_the_stream_is_blocked() {
+fn key_blocked() {
     let _g = fresh("ais_blocked");
     setenv("AISSTREAM_KEY", None);
     let runs = cycle::ingest(&src(), &msgs(), "test");
@@ -58,8 +61,9 @@ fn without_key_the_stream_is_blocked() {
     assert_eq!(store::rows::<Raw>().len(), 0);
 }
 
+/// With key messages become vessel tracks.
 #[test]
-fn with_key_messages_become_vessel_tracks() {
+fn vessel_tracks() {
     let _g = fresh("ais_tracks");
     setenv("AISSTREAM_KEY", Some("test"));
     let runs = cycle::ingest(&src(), &msgs(), "test");

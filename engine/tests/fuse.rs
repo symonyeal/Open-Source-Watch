@@ -87,8 +87,9 @@ fn sample(g: &mut Rng, n: usize) -> Vec<Point> {
     P
 }
 
+// Components equal brute force.
 #[test]
-fn components_equal_brute_force() {
+fn exhaustive_components() {
     let mut g = Rng(1);
     for _ in 0..200 {
         let n = 1 + g.below(40);
@@ -99,7 +100,7 @@ fn components_equal_brute_force() {
 
 /// Dense input, locations on a 0.1° lattice (about 11 km) so both link branches occur.
 #[test]
-fn components_on_dense_input() {
+fn dense_components() {
     let mut g = Rng(0);
     for n in [0, 1, 400] {
         let mut P: Vec<Point> = (0..n)
@@ -150,8 +151,9 @@ fn sets(E: &[Event]) -> BTreeSet<BTreeSet<String>> {
         .collect()
 }
 
+/// Events do not depend on input order.
 #[test]
-fn events_do_not_depend_on_input_order() {
+fn event_order() {
     let X = [
         explosion(0, 0, 32.0, 35.0, "rss:BBC", "city"),
         explosion(1, 30, 32.1, 35.1, "rss:CNN", "city"),
@@ -181,8 +183,9 @@ fn events_do_not_depend_on_input_order() {
     }
 }
 
+/// Reports and unlocated observations form no event.
 #[test]
-fn reports_and_unlocated_observations_form_no_event() {
+fn unlocated_reports() {
     let t = at(2026, 10, 21, 0, 0, 0);
     let a = ob(0, t, Some(32.0), Some(35.0), "rss:BBC", "report", "city");
     let b = ob(
@@ -216,7 +219,7 @@ fn support(g: &mut Rng) -> (Vec<(&'static str, String)>, String) {
 
 /// Adding an A/B source never makes an event less credible (a larger number).
 #[test]
-fn credibility_is_monotone_in_corroboration() {
+fn credibility_monotone() {
     let mut g = Rng(3);
     for _ in 0..500 {
         let (S, o) = support(&mut g);
@@ -229,14 +232,16 @@ fn credibility_is_monotone_in_corroboration() {
     }
 }
 
+/// Contradiction forces improbable.
 #[test]
-fn contradiction_forces_improbable() {
+fn contradiction_improbable() {
     let mut g = Rng(4);
     for _ in 0..200 {
         assert_eq!(fuse::credibility(&support(&mut g).0, true), 5);
     }
 }
 
+/// Credibility table.
 #[test]
 fn credibility_table() {
     let s = |v: &[(&'static str, &str)]| -> i8 {
@@ -256,8 +261,9 @@ fn credibility_table() {
     assert_eq!(got, [1, 2, 3, 4, 6, 6]);
 }
 
+/// Google news independence is by outlet.
 #[test]
-fn google_news_independence_is_by_outlet() {
+fn google_outlet() {
     let r = ii();
     let a = explosion(0, 0, 32.0, 35.0, "gnews:strike#1", "city");
     let b = explosion(1, 0, 32.0, 35.0, "gnews:strike#2", "city");
@@ -338,8 +344,9 @@ fn indicator_board() {
 /// Reports of one incident hours apart are one event when they name the same oblast and
 /// share most words; a templated alert feed is not linked by text, and an incident
 /// spans at most τ_I, so a daily story does not chain days.
+// Reports of one incident link across a day.
 #[test]
-fn reports_of_one_incident_link_across_a_day() {
+fn cross_day_incident() {
     let r = regions::get("russia-ukraine").unwrap();
     let x = |k: usize, h: i64, src: &str, oblast: &str, text: &str| Obs {
         region: r.id.clone(),

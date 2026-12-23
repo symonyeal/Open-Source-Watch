@@ -253,8 +253,9 @@ fn quote(s: &mut String, t: &str, ascii: bool) {
 mod tests {
     use super::*;
 
+    /// Python json text.
     #[test]
-    fn python_json_text() {
+    fn python_json() {
         let v: serde_json::Value =
             serde_json::from_str(r#"{"b": [1, 2.0, "é\n"], "a": {}}"#).unwrap();
         assert_eq!(

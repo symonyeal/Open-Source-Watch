@@ -15,7 +15,8 @@ const response = body => new Response(JSON.stringify(body), {
 });
 const options = { regions: ['test'], strict: true };
 
-test('default publication preserves recorded evidence alongside map and sensor feeds', async () => {
+// Default publication preserves recorded evidence alongside map and sensor feeds.
+test('publication', async () => {
   const bodies = {
     corridors: { series: [] }, context: { series: [], sources: [] }, signals: { sources: [] },
     indicators: [], products: { text: 'Fixture report', t: '2026-11-06T00:00:00Z' },
@@ -34,7 +35,8 @@ test('default publication preserves recorded evidence alongside map and sensor f
   }
 });
 
-test('missing provenance and mixed generations reject the snapshot', async () => {
+// Missing provenance and mixed generations reject the snapshot.
+test('provenance', async () => {
   for (const generation of [null, 'unknown', 'fixture-2']) {
     let n = 0;
     await assert.rejects(snapshot('http://fixture.invalid', output('generation'), {
@@ -50,7 +52,8 @@ test('missing provenance and mixed generations reject the snapshot', async () =>
   }
 });
 
-test('all-503 extraction exits nonzero and never exposes partial output', () => {
+// All-503 extraction exits nonzero and never exposes partial output.
+test('total outage', () => {
   const out = output('all-503');
   const script = `globalThis.fetch=async()=>new Response('',{status:503}); process.argv=['node','scripts/snapshot.mjs', 'http://audit.invalid', ${JSON.stringify(out)}]; await import('./scripts/snapshot.mjs');`;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
@@ -59,7 +62,8 @@ test('all-503 extraction exits nonzero and never exposes partial output', () => 
   assert.equal(existsSync(join(out, 'api')), false);
 });
 
-test('one required failure rejects otherwise valid extraction', async () => {
+// One required failure rejects otherwise valid extraction.
+test('required failure', async () => {
   const out = output('partial');
   await assert.rejects(snapshot('http://fixture.invalid', out, {
     ...options, routes: ['news', 'sources'],
@@ -68,7 +72,8 @@ test('one required failure rejects otherwise valid extraction', async () => {
   assert.equal(existsSync(join(out, 'api')), false);
 });
 
-test('HTML, null products, missing fields and silent engine fallback fail acceptance', async () => {
+// HTML, null products, missing fields and silent engine fallback fail acceptance.
+test('invalid responses', async () => {
   for (const [route, body] of [['news', '<html>error</html>'], ['products', null], ['signals', {}]]) {
     await assert.rejects(snapshot('http://fixture.invalid', output('invalid'), {
       ...options, routes: [route], fetcher: async () => response(body),
@@ -79,7 +84,8 @@ test('HTML, null products, missing fields and silent engine fallback fail accept
   }), /recorded route fell back/);
 });
 
-test('accepted snapshot reconciles dynamic products, bytes, provenance and explicit unavailability', async () => {
+// Accepted snapshot reconciles dynamic products, bytes, provenance and explicit unavailability.
+test('accepted snapshot', async () => {
   const out = output('accepted');
   const board = [{ indicators: [{ status: 'triggered', metric: 'unusual', areas: [{ area: 'Kharkiv Oblast', count: 4 }] }] }];
   const m = await snapshot('http://fixture.invalid', out, {
@@ -111,7 +117,8 @@ test('accepted snapshot reconciles dynamic products, bytes, provenance and expli
   }), /already exists/);
 });
 
-test('tampering after validation blocks promotion', async () => {
+// Tampering after validation blocks promotion.
+test('tampering', async () => {
   const out = output('tampered');
   const parent = resolve(out, '..');
   await assert.rejects(snapshot('http://fixture.invalid', out, {

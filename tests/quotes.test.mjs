@@ -27,7 +27,8 @@ function chart({
   };
 }
 
-test('quote prefers previousClose and preserves the source market timestamp', () => {
+// Quote prefers previousClose and preserves the source market timestamp.
+test('previous close', () => {
   const quote = quoteFromChart(commodity, chart({
     price: 550,
     previousClose: 540,
@@ -43,7 +44,8 @@ test('quote prefers previousClose and preserves the source market timestamp', ()
   assert.equal(quote.error, undefined);
 });
 
-test('same-session fallback excludes the current bar at regular session start', () => {
+// Same-session fallback excludes the current bar at regular session start.
+test('session fallback', () => {
   const quote = quoteFromChart(commodity, chart({
     price: 550, marketTime: 250, sessionStart: 200,
     timestamps: [100, 200], closes: [540, 545],
@@ -52,7 +54,8 @@ test('same-session fallback excludes the current bar at regular session start', 
   assert.equal(quote.changePercent, 1.85);
 });
 
-test('post-market fallback still excludes the just-completed current-session bar', () => {
+// Post-market fallback still excludes the just-completed current-session bar.
+test('post market fallback', () => {
   const quote = quoteFromChart(commodity, chart({
     price: 550, marketTime: 250, sessionStart: 300,
     timestamps: [100, 200], closes: [540, 545],
@@ -60,7 +63,8 @@ test('post-market fallback still excludes the just-completed current-session bar
   assert.equal(quote.change, 10);
 });
 
-test('equity chart uses the previous daily close, not Yahoo chartPreviousClose', () => {
+// Equity chart uses the previous daily close, not Yahoo chartPreviousClose.
+test('equity daily close', () => {
   const body = JSON.parse(readFileSync(new URL('./fixtures/yahoo_LMT.json', import.meta.url), 'utf8'));
   const quote = chartQuote(body.chart.result[0]);
   assert.equal(quote.price, 548.71);
@@ -71,7 +75,8 @@ test('equity chart uses the previous daily close, not Yahoo chartPreviousClose',
   assert.equal('instrument' in quote, false);
 });
 
-test('weekend fallback selects the latest completed bar before the next session', () => {
+// Weekend fallback selects the latest completed bar before the next session.
+test('weekend fallback', () => {
   const quote = quoteFromChart(commodity, chart({
     price: 550, marketTime: 400, sessionStart: 500,
     timestamps: [100, 200, 300], closes: [520, 530, 540],
@@ -79,7 +84,8 @@ test('weekend fallback selects the latest completed bar before the next session'
   assert.equal(quote.change, 20);
 });
 
-test('Yahoo WTI chart fallback ignores chartPreviousClose and selects prior daily close', () => {
+// Yahoo WTI chart fallback ignores chartPreviousClose and selects prior daily close.
+test('yahoo fallback', () => {
   const quote = quoteFromChart(commodity, {
     meta: {
       regularMarketPrice: 103.27,
@@ -95,14 +101,16 @@ test('Yahoo WTI chart fallback ignores chartPreviousClose and selects prior dail
   assert.equal(quote.changePercent, 3.82);
 });
 
-test('quotes label natural gas and refined products with their trading units', () => {
+// Quotes label natural gas and refined products with their trading units.
+test('trading units', () => {
   const input = chart({ previousClose: 1 });
   assert.equal(quoteFromChart({ type: 'natural_gas', name: 'Gas' }, input).unit, 'USD/MMBtu');
   assert.equal(quoteFromChart({ type: 'heating_oil', name: 'Heating Oil' }, input).unit, 'USD/gal');
   assert.equal(quoteFromChart({ type: 'gasoline', name: 'Gasoline' }, input).unit, 'USD/gal');
 });
 
-test('finite zero and negative futures prices are valid; percent uses unrounded prices', () => {
+// Finite zero and negative futures prices are valid; percent uses unrounded prices.
+test('nonpositive prices', () => {
   const negative = quoteFromChart(commodity, chart({ price: -0.5, previousClose: 0.25 }));
   assert.equal(negative.error, undefined);
   assert.equal(negative.price, -0.5);
@@ -123,7 +131,8 @@ test('finite zero and negative futures prices are valid; percent uses unrounded 
   assert.equal(smallMove.changePercent, 0.05);
 });
 
-test('missing, non-finite or unusable chart data is an explicit error without a false timestamp', () => {
+// Missing, non-finite or unusable chart data is an explicit error without a false timestamp.
+test('unusable', () => {
   for (const input of [
     undefined,
     chart({ price: NaN, previousClose: 1 }),

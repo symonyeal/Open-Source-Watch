@@ -37,8 +37,9 @@ fn rss_fixture() {
     assert_eq!(X[0].published_at, Some(at(2026, 10, 20, 8, 53, 6)));
 }
 
+/// Google news outlet suffix is split.
 #[test]
-fn google_news_outlet_suffix_is_split() {
+fn google_news_suffix() {
     let p = &items("google_news.xml", "Google News")[0].payload;
     assert_eq!(
         p["title"],
@@ -49,7 +50,7 @@ fn google_news_outlet_suffix_is_split() {
 
 /// RFC 4287 §1.1: the minimal single-entry Atom document.
 #[test]
-fn atom_rfc4287_example() {
+fn atom_rfc4287() {
     let X = items("rfc4287_example.xml", "X");
     assert_eq!(X.len(), 1);
     assert_eq!(X[0].payload["title"], "Atom-Powered Robots Run Amok");
@@ -60,6 +61,7 @@ fn atom_rfc4287_example() {
     assert_eq!(X[0].published_at, Some(at(2003, 12, 13, 18, 30, 2)));
 }
 
+/// Excerpt bound.
 #[test]
 fn excerpt_bound() {
     let mut X = items("meduza.xml", "Meduza");
@@ -74,8 +76,9 @@ fn excerpt_bound() {
     }
 }
 
+/// Telegram preview page.
 #[test]
-fn telegram_preview_page() {
+fn telegram_preview() {
     let X = telegram::parse(&fix("telegram_DeepStateUA.html"), &Source::default()).unwrap();
     let ids: Vec<&str> = X.iter().map(|x| x.native_id.as_str()).collect();
     assert_eq!(ids, ["23911", "23912", "23913"]);
@@ -88,8 +91,9 @@ fn telegram_preview_page() {
     assert!(empty.unwrap().is_empty());
 }
 
+/// Firms keeps detections inside some region.
 #[test]
-fn firms_keeps_detections_inside_some_region() {
+fn firms_detections() {
     // 4 Middle East + 3 Eastern Europe; 2 southern-hemisphere dropped
     let X = firms::parse(&fix("firms.csv"), &Source::default()).unwrap();
     assert_eq!(X.len(), 7);
@@ -104,8 +108,9 @@ fn firms_keeps_detections_inside_some_region() {
 }
 
 /// A row with a blank coordinate is skipped; the other rows of the poll are kept.
+// Firms skips a row without a coordinate.
 #[test]
-fn firms_skips_a_row_without_a_coordinate() {
+fn firms_missing_coordinate() {
     let text = String::from_utf8(fix("firms.csv")).unwrap();
     let (head, rows) = text.split_once('\n').unwrap();
     let bad = ",26.2,300.6,0.48,0.65,2026-10-20,0120,N,nominal,2.0NRT,283.2,1.09,N";
@@ -114,8 +119,9 @@ fn firms_skips_a_row_without_a_coordinate() {
     assert_eq!(X.len(), 7);
 }
 
+/// Adsb military feed is clipped to regions.
 #[test]
-fn adsb_military_feed_is_clipped_to_regions() {
+fn adsb_military() {
     let src = Source {
         region: "global".into(),
         ..Default::default()
@@ -125,6 +131,7 @@ fn adsb_military_feed_is_clipped_to_regions() {
     assert_eq!((X.len(), ids.len()), (3, 3));
 }
 
+/// Alerts providers.
 #[test]
 fn alerts_providers() {
     let X = alerts::parse(&fix("alertsua_states.json"), &kind("alertsua")).unwrap();
@@ -159,7 +166,7 @@ fn markets_parse() {
 /// A market is kept for a region iff upstream's rule, evaluated by JavaScript, keeps it:
 /// keywords match and exclude does not (src/app/api/polymarket).
 #[test]
-fn polymarket_filter_equals_javascript() {
+fn polymarket_filter() {
     let js = "const fs=require('fs');const Q=JSON.parse(fs.readFileSync('tests/fixtures/\
               polymarket.json','utf8')).map(m=>m.question);const out={};for(const r of \
               ['iran-israel','russia-ukraine']){const c=JSON.parse(fs.readFileSync(`regions/${r}/\
@@ -184,8 +191,9 @@ fn polymarket_filter_equals_javascript() {
     }
 }
 
+/// Encode uri component equals javascript.
 #[test]
-fn encode_uri_component_equals_javascript() {
+fn encode_uri_component() {
     let S = [
         "Iran Israel war",
         "Ukraine \"front line\" OR offensive",
@@ -207,8 +215,9 @@ fn encode_uri_component_equals_javascript() {
     assert_eq!(got, want);
 }
 
+/// Urls are built as upstream builds them.
 #[test]
-fn urls_are_built_as_upstream_builds_them() {
+fn source_urls() {
     let gnews =
         |q: &str| format!("https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en");
     let urls = |R: &str| -> std::collections::HashMap<String, String> {
@@ -268,8 +277,9 @@ fn poll(S: &[Source], r: Result<Vec<u8>, Fail>) -> (String, i32, usize) {
     (runs[0].status.clone(), runs[0].n_rows, raw.len())
 }
 
+/// Failure is a status not an exception.
 #[test]
-fn failure_is_a_status_not_an_exception() {
+fn failure_status() {
     let cases: [(Result<Vec<u8>, Fail>, &str); 5] = [
         (Ok(fix("bbc_rss.xml")), "ok"),
         (Ok(b"<rss><channel/></rss>".to_vec()), "empty"),
@@ -283,8 +293,9 @@ fn failure_is_a_status_not_an_exception() {
     }
 }
 
+/// One fetch serves every source on the url.
 #[test]
-fn one_fetch_serves_every_source_on_the_url() {
+fn one_fetch() {
     let mut S = bbc();
     S.push(Source {
         region: "russia-ukraine".into(),
@@ -302,8 +313,9 @@ fn one_fetch_serves_every_source_on_the_url() {
     assert_eq!(ids.len(), 6); // one report per region per item
 }
 
+/// Raw ids are content hashes.
 #[test]
-fn raw_ids_are_content_hashes() {
+fn raw_id_hash() {
     let go = || {
         collect::run(&bbc(), rss::parse, "test", |_| {
             Ok(Resp {

@@ -25,27 +25,31 @@ fn without<T: Table>(name: &str) -> RecordBatch {
     RecordBatch::try_new(Arc::new(Schema::new(fields)), columns).unwrap()
 }
 
+/// Missing identity is rejected even in empty partition.
 #[test]
 #[should_panic(expected = "raw_report: required column id is absent")]
-fn missing_identity_is_rejected_even_in_empty_partition() {
+fn missing_identity() {
     Raw::rows(&without::<Raw>("id"));
 }
 
+// Missing time is rejected.
 #[test]
 #[should_panic(expected = "event: required column t_start is absent")]
-fn missing_time_is_rejected() {
+fn missing_time() {
     Event::rows(&without::<Event>("t_start"));
 }
 
+/// Missing membership is rejected.
 #[test]
 #[should_panic(expected = "event: required column observation_ids is absent")]
-fn missing_membership_is_rejected() {
+fn missing_membership() {
     Event::rows(&without::<Event>("observation_ids"));
 }
 
+/// Null coordinate is rejected.
 #[test]
 #[should_panic(expected = "event: required column lat contains nulls")]
-fn null_coordinate_is_rejected() {
+fn null_coordinate() {
     let b = Event::batch(&[Event::default()]);
     let fields: Vec<_> = b
         .schema()
@@ -75,18 +79,20 @@ fn null_coordinate_is_rejected() {
     Event::rows(&RecordBatch::try_new(Arc::new(Schema::new(fields)), columns).unwrap());
 }
 
+/// Nonfinite coordinate cannot be written.
 #[test]
 #[should_panic(expected = "non-finite measurement")]
-fn nonfinite_coordinate_cannot_be_written() {
+fn nonfinite_coordinate() {
     Event::batch(&[Event {
         lat: f64::NAN,
         ..Event::default()
     }]);
 }
 
+// Invalid coordinate cannot be read.
 #[test]
 #[should_panic(expected = "lon: outside -180..180")]
-fn invalid_coordinate_cannot_be_read() {
+fn invalid_coordinate() {
     let b = Event::batch(&[Event::default()]);
     let mut columns = b.columns().to_vec();
     let i = b.schema().index_of("lon").unwrap();
@@ -94,8 +100,9 @@ fn invalid_coordinate_cannot_be_read() {
     Event::rows(&RecordBatch::try_new(b.schema(), columns).unwrap());
 }
 
+/// Optional annotation and historical list have explicit absence.
 #[test]
-fn optional_annotation_and_historical_list_have_explicit_absence() {
+fn optional_absence() {
     let r = Obs::default();
     let b = Obs::batch(std::slice::from_ref(&r));
     let keep: Vec<usize> = b

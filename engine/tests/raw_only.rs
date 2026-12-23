@@ -11,8 +11,9 @@ use common::*;
 use osw::schema::{Obs, Raw, Run};
 use osw::{cycle, store};
 
+/// A raw only poll stores raw reports and runs only.
 #[test]
-fn a_raw_only_poll_stores_raw_reports_and_runs_only() {
+fn raw_only_poll() {
     let _g = fresh("raw_only");
     let s = sources_of("firms:VIIRS").remove(0);
     cycle::RAW_ONLY.store(true, Ordering::Relaxed);

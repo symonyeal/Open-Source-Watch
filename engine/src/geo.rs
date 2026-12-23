@@ -151,8 +151,9 @@ mod tests {
     }
 
     /// Linkage equals the components of the graph of every linked pair.
+    // Components equal brute force.
     #[test]
-    fn components_equal_brute_force() {
+    fn exhaustive_components() {
         for seed in 0..20 {
             let P = pts(60, seed);
             let lab = components(&P, 7200.0, 25.0);
@@ -177,8 +178,9 @@ mod tests {
         }
     }
 
+    /// Aircraft count once per cell day bad if any report bad.
     #[test]
-    fn aircraft_count_once_per_cell_day_bad_if_any_report_bad() {
+    fn aircraft_count_bad() {
         let X = vec![
             (1, 7, 10, false),
             (1, 7, 10, true),

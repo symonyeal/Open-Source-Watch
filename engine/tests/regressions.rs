@@ -14,8 +14,9 @@ fn health(h: &[(&str, &'static str)]) -> analyze::Health {
     h.iter().map(|x| (x.0.to_string(), x.1)).collect()
 }
 
+/// Due is scoped to region.
 #[test]
-fn due_is_scoped_to_region() {
+fn due_scope() {
     let _g = fresh("regress_due");
     let t = now();
     store::append(&[run("rss:BBC", "iran-israel", t, "ok")]);
@@ -30,8 +31,9 @@ fn due_is_scoped_to_region() {
     assert_eq!(D[0].region, "south-asia");
 }
 
+// Missing collection is not absent evidence.
 #[test]
-fn missing_collection_is_not_absent_evidence() {
+fn missing_collection() {
     let _g = fresh("regress_missing");
     let r = regions::get("red-sea").unwrap();
     let board = analyze::board(r, &health(&[]), now());
@@ -53,7 +55,7 @@ fn missing_collection_is_not_absent_evidence() {
 
 /// A collapse in the stored tracks is not evidence while AIS collection is unhealthy.
 #[test]
-fn stale_transits_are_not_current_evidence() {
+fn stale_transits() {
     let _g = fresh("regress_stale");
     let t = at(2026, 10, 21, 12, 0, 0);
     let mut rows = vec![];
@@ -76,8 +78,9 @@ fn stale_transits_are_not_current_evidence() {
     assert_eq!(stale[1]["indicators"][0]["status"], "no data");
 }
 
+/// Source health includes daily baseline.
 #[test]
-fn source_health_includes_daily_baseline() {
+fn source_baseline() {
     let _g = fresh("regress_baseline");
     let t = now();
     store::append(&[run(
@@ -91,8 +94,9 @@ fn source_health_includes_daily_baseline() {
     assert_eq!(s.health, "ok");
 }
 
+// Api rejects invalid filters.
 #[test]
-fn api_rejects_invalid_filters() {
+fn invalid_filters() {
     let _g = fresh("regress_filters");
     for path in [
         "/events?region=typo",
@@ -107,7 +111,7 @@ fn api_rejects_invalid_filters() {
 
 /// A constant baseline has no z-score; the response is still JSON.
 #[test]
-fn constant_transit_baseline_serializes_as_json() {
+fn constant_baseline() {
     let _g = fresh("regress_constant");
     let t = now();
     let mut rows = vec![];
@@ -130,8 +134,9 @@ fn constant_transit_baseline_serializes_as_json() {
     assert_eq!(i["baseline_sd"].as_f64(), Some(0.0));
 }
 
+/// Product confidence uses the indicator window.
 #[test]
-fn product_confidence_uses_the_indicator_window() {
+fn product_confidence() {
     let _g = fresh("regress_confidence");
     let t = now();
     let E: Vec<Event> = (0..3)
@@ -160,8 +165,9 @@ fn product_confidence_uses_the_indicator_window() {
 }
 
 /// Alert counts need the alert sensor: healthy news alone does not make "no alert".
+// An alert indicator without its sensor is no data.
 #[test]
-fn an_alert_indicator_without_its_sensor_is_no_data() {
+fn missing_sensor() {
     let _g = fresh("regress_sensor");
     let r = regions::get("russia-ukraine").unwrap();
     let status = |h: &[(&str, &'static str)]| {
@@ -180,8 +186,9 @@ fn an_alert_indicator_without_its_sensor_is_no_data() {
     );
 }
 
+/// South asia gazetteer includes places beyond curated capitals.
 #[test]
-fn south_asia_gazetteer_includes_places_beyond_curated_capitals() {
+fn gazetteer_places() {
     let r = regions::get("south-asia").unwrap();
     for (title, name) in [
         ("Flooding reported in Khulna", "Khulna"),
@@ -195,8 +202,9 @@ fn south_asia_gazetteer_includes_places_beyond_curated_capitals() {
     }
 }
 
+/// South asia reporting counts cannot trigger an uncalibrated alert.
 #[test]
-fn south_asia_reporting_counts_cannot_trigger_an_uncalibrated_alert() {
+fn reporting_alert() {
     let _g = fresh("regress_south_asia");
     let t = now();
     let E: Vec<Event> = (0..20)

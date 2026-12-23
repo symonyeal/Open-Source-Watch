@@ -22,8 +22,9 @@ fn pub_() -> Time {
 const KYIV: &str = "An air raid alert sounded in Kyiv at around 5:20 a.m. local time on Oct. 21";
 const TZ: &str = "Europe/Kyiv";
 
+/// Event time cases.
 #[test]
-fn event_time_cases() {
+fn time_phrases() {
     let cases = [
         (KYIV, Some(at(2026, 10, 21, 2, 20, 0))),
         (
@@ -41,8 +42,9 @@ fn event_time_cases() {
     }
 }
 
+/// Event time across new year.
 #[test]
-fn event_time_across_new_year() {
+fn new_year() {
     let jan2 = at(2027, 1, 2, 9, 0, 0);
     assert_eq!(
         event_time("Strike at 4 a.m. on Dec. 31", jan2, TZ),
@@ -53,7 +55,7 @@ fn event_time_across_new_year() {
 /// Regression: an impossible date raised and stopped the poll's processing; "0 pm"
 /// was read as noon.
 #[test]
-fn impossible_time_is_none_not_an_error() {
+fn invalid_time() {
     for s in [
         "Strike at 5 p.m. on Feb. 30",
         "at 5 pm on Oct 45",
@@ -103,7 +105,7 @@ fn contradicted(M: &[Obs], alerts: &[Time], R: &[Run]) -> bool {
 
 /// The live false positive of 2026-10-21: no warning-source runs at 02:20 UTC.
 #[test]
-fn kyiv_report_of_an_alert_before_collection_is_not_contradicted() {
+fn early_alert() {
     let tau = event_time(KYIV, pub_(), TZ);
     assert!(tau.is_some());
     assert!(!contradicted(
@@ -113,8 +115,9 @@ fn kyiv_report_of_an_alert_before_collection_is_not_contradicted() {
     ));
 }
 
+/// Covered silence contradicts.
 #[test]
-fn covered_silence_contradicts() {
+fn silence() {
     let tau = at(2026, 10, 21, 3, 0, 0);
     assert!(contradicted(
         &[claim(Some(tau))],
@@ -148,7 +151,7 @@ fn no_contradiction() {
 
 /// Active on >= 3 of the 7 prior days: persistent; a new cell is an anomaly.
 #[test]
-fn persistent_heat_source() {
+fn persistent_heat() {
     let d0 = NaiveDate::from_ymd_opt(2026, 10, 21).unwrap();
     let c = feeds::cell(29.5, 47.7);
     let mut D: HashMap<(i64, i64), HashSet<NaiveDate>> = HashMap::new();

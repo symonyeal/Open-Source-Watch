@@ -10,8 +10,9 @@ use common::*;
 use osw::schema::{Obs, Raw, Run};
 use osw::{cycle, store};
 
+// A read only poll stores nothing.
 #[test]
-fn a_read_only_poll_stores_nothing() {
+fn read_only_poll() {
     let _g = fresh("read_only");
     let s = sources_of("rss:BBC").remove(0);
     cycle::READ_ONLY.store(true, Ordering::Relaxed);

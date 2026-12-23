@@ -39,8 +39,9 @@ fn strings<'a>(v: &'a Value, k: &str) -> BTreeSet<&'a str> {
         .collect()
 }
 
+/// Scope and map cover all eight countries.
 #[test]
-fn scope_and_map_cover_all_eight_countries() {
+fn scope_map() {
     let codes: BTreeSet<&str> = REGION["context"]["countries"]
         .as_array()
         .unwrap()
@@ -73,8 +74,9 @@ fn scope_and_map_cover_all_eight_countries() {
     }
 }
 
+/// Each country has a news query for relevant context.
 #[test]
-fn each_country_has_a_news_query_for_relevant_context() {
+fn country_queries() {
     let Q = &REGION["conflict"]["server"]["countryQueries"];
     assert_eq!(strings(Q, "country"), names());
     for q in Q.as_array().unwrap() {
@@ -99,8 +101,9 @@ fn each_country_has_a_news_query_for_relevant_context() {
     }
 }
 
+/// Google queries are grouped with explicit geography.
 #[test]
-fn google_queries_are_grouped_with_explicit_geography() {
+fn google_geography() {
     let server = &REGION["conflict"]["server"];
     assert_eq!(server["filterGoogleNews"], true);
     assert_eq!(strings(&server["countryQueries"], "country"), names());
@@ -129,8 +132,9 @@ fn google_queries_are_grouped_with_explicit_geography() {
     assert!(conflict.iter().all(|q| q.contains("\"Sri Lanka\"")));
 }
 
+/// Google news filter drops live off region and entertainment titles.
 #[test]
-fn google_news_filter_drops_live_off_region_and_entertainment_titles() {
+fn news_filter() {
     let r = regions::get("south-asia").unwrap();
     let K = r.regex("newsRelevanceKeywords");
     let countries = r.c("countryQueries");
@@ -177,8 +181,9 @@ fn google_news_filter_drops_live_off_region_and_entertainment_titles() {
     ));
 }
 
+/// Proven and maritime feeds are graded.
 #[test]
-fn proven_and_maritime_feeds_are_graded() {
+fn feed_grades() {
     let feeds = &REGION["conflict"]["server"]["newsFeeds"];
     assert_eq!(
         strings(feeds, "name"),
@@ -206,8 +211,9 @@ fn proven_and_maritime_feeds_are_graded() {
     }
 }
 
+/// Pirs use event taxonomy without economic thresholds.
 #[test]
-fn pirs_use_event_taxonomy_without_economic_thresholds() {
+fn pir_taxonomy() {
     let pirs = REGION["pir"].as_array().unwrap();
     assert_eq!(
         strings(&REGION["pir"], "id"),
@@ -240,8 +246,9 @@ fn pirs_use_event_taxonomy_without_economic_thresholds() {
     }
 }
 
+/// Region registry can build the conflict config.
 #[test]
-fn region_registry_can_build_the_conflict_config() {
+fn registry() {
     let r = regions::get("south-asia").unwrap();
     assert_eq!(r.config.as_ref().unwrap()["label"], "SOUTH ASIA");
     let codes: Vec<&str> = COUNTRIES.iter().map(|c| c.0).collect();

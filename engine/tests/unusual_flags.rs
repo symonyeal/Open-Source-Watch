@@ -18,9 +18,10 @@ use serde_json::Value;
 
 type Flag = (String, String, String);
 
+// Flags and supported flags kept.
 #[test]
 #[ignore]
-fn flags_and_supported_flags_kept() {
+fn supported_flags() {
     common::offline();
     store::set_root(Some(std::env::var_os("OSW_DATA").expect("OSW_DATA").into()));
     cycle::rebuild();

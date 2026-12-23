@@ -10,7 +10,8 @@ const southAsia = {
   ),
 };
 
-test('general South Asia queries reject known off-region results', () => {
+// General South Asia queries reject known off-region results.
+test('off region', () => {
   assert.equal(acceptsGoogleNewsTitle(
     'Thailand imposes martial law in southern province after attack kills 5 paramilitary troops',
     southAsia,
@@ -24,7 +25,8 @@ test('general South Asia queries reject known off-region results', () => {
   ), true);
 });
 
-test('country queries require that country name or alias in the title', () => {
+// Country queries require that country name or alias in the title.
+test('country alias', () => {
   assert.equal(acceptsGoogleNewsTitle(
     'Typhoon Champi batters Taiwan', southAsia, 'India',
   ), false);
@@ -39,7 +41,8 @@ test('country queries require that country name or alias in the title', () => {
   ), true);
 });
 
-test('flagged South Asia results suppress cricket and film noise', () => {
+// Flagged South Asia results suppress cricket and film noise.
+test('flagged noise', () => {
   assert.equal(acceptsGoogleNewsTitle(
     'Kartik Aaryan’s “Captain India” Set Amid Houthi Conflict in Yemen (Exclusive)',
     southAsia, 'India',
@@ -53,7 +56,8 @@ test('flagged South Asia results suppress cricket and film noise', () => {
   ), true);
 });
 
-test('other theaters keep the previous unfiltered Google News behavior', () => {
+// Other theaters keep the previous unfiltered Google News behavior.
+test('theaters', () => {
   assert.equal(acceptsGoogleNewsTitle(
     'Paris extends nighttime curfew for third day amid protests and unrest',
     { ...southAsia, filterGoogleNews: false },

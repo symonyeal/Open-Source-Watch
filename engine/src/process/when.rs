@@ -128,8 +128,9 @@ mod tests {
         assert_eq!(at("overnight", p, "Asia/Jerusalem"), None);
     }
 
+    /// Across new year and impossible times.
     #[test]
-    fn across_new_year_and_impossible_times() {
+    fn impossible_times() {
         let p = "2026-01-02T10:00:00+00:00";
         assert_eq!(
             at("at 10 p.m. on Dec. 31", p, "Europe/Kyiv").as_deref(),

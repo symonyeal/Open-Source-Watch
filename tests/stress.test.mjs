@@ -27,7 +27,8 @@ const redSea = over => ({
   strategy: { kind: 'wait' }, ...over,
 });
 
-test('hand check: 20 t stock, 10 t/day demand, 6 t/day deliveries for six days', () => {
+// Hand check: 20 t stock, 10 t/day demand, 6 t/day deliveries for six days.
+test('stock depletion', () => {
   const r = run(base());
   near(r.days[4].stock, 0, 'closing stock after five days');
   near(r.days[5].unmet, 4, 'day six unmet');
@@ -36,13 +37,15 @@ test('hand check: 20 t stock, 10 t/day demand, 6 t/day deliveries for six days',
   near(r.cumulativeUnmet, 4, 'cumulative unmet');
 });
 
-test('service recovery is distinct from stock rebuilding', () => {
+// Service recovery is distinct from stock rebuilding.
+test('service recovery', () => {
   const shipments = [...daily(6, 6), ...daily(6, 10).map(s => ({ ...s, id: 'r' + s.ready, ready: s.ready + 6 }))];
   const r = run(base({ horizon: 12, shipments }));
   for (const d of r.days.slice(6)) { near(d.unmet, 0, 'demand met after recovery'); near(d.stock, 0, 'reserve stays empty'); }
 });
 
-test('a delayed shipment that arrives intact is late, not lost', () => {
+// A delayed shipment that arrives intact is late, not lost.
+test('delayed', () => {
   const legs = [{ id: 'sea', transitDays: 3, capacity: 100 }];
   const shipments = [{ id: 'cargo', tonnes: 10, ready: 0, route: ['sea'] }];
   const sc = { ...base({ horizon: 10, legs, shipments, demand: 0 }), shock: { leg: 'sea', start: 0, duration: 2, retained: 0, rampDays: 0 } };
@@ -53,14 +56,16 @@ test('a delayed shipment that arrives intact is late, not lost', () => {
   near(r.queued + r.inTransit, 0, 'nothing lost or outstanding');
 });
 
-test('no shock: steady supply equal to demand never drifts', () => {
+// No shock: steady supply equal to demand never drifts.
+test('steady supply', () => {
   const r = run(redSea({ strategy: { kind: 'none' } }));
   const first = r.days.find(d => d.arrivals > 0).day;
   for (const d of r.days.slice(first)) near(d.stock, r.days[first].stock, 'stock constant once deliveries start');
   assert.equal(r.lateTonnes, 0);
 });
 
-test('accounting holds for every strategy', () => {
+// Accounting holds for every strategy.
+test('accounting', () => {
   const all = compare(redSea(), ['origin', 'cape', 'final'], { start: 20, tonnesPerDay: 8, maxTonnes: 200 });
   for (const [name, r] of Object.entries(all)) {
     const shipped = r.settings.shipments.reduce((n, s) => n + s.tonnes, 0);
@@ -80,7 +85,8 @@ test('accounting holds for every strategy', () => {
   }
 });
 
-test('waiting, diversion and a substitute rank differently from no shock', () => {
+// Waiting, diversion and a substitute rank differently from no shock.
+test('strategy ranks', () => {
   const all = compare(redSea(), ['origin', 'cape', 'final'], { start: 20, tonnesPerDay: 8, maxTonnes: 200 });
   assert.equal(all.none.cumulativeUnmet, 0);
   assert.equal(all.none.interrupted, false);
@@ -94,13 +100,15 @@ test('waiting, diversion and a substitute rank differently from no shock', () =>
   assert.ok(all.divert.parcels.every(p => !(p.route.includes('cape') && p.route.includes('bab'))));
 });
 
-test('the same inputs reproduce the same outputs', () => {
+// The same inputs reproduce the same outputs.
+test('reproduce', () => {
   const a = JSON.stringify(run(redSea()));
   assert.equal(JSON.stringify(run(redSea())), a);
   assert.equal(JSON.parse(a).model, 'stress-2');
 });
 
-test('unknown stock or demand suppresses real-world shortage dates', () => {
+// Unknown stock or demand suppresses real-world shortage dates.
+test('unknown stock', () => {
   for (const over of [{ openingStock: null }, { demand: null }]) {
     const r = run(redSea(over));
     assert.equal(r.firstUnmetDay, null);
@@ -111,13 +119,15 @@ test('unknown stock or demand suppresses real-world shortage dates', () => {
   }
 });
 
-test('invalid inputs are rejected before running', () => {
+// Invalid inputs are rejected before running.
+test('invalid inputs', () => {
   assert.match(problem(redSea({ shipments: [{ id: 'x', tonnes: 1, ready: 0, route: ['nowhere'] }] })), /Unknown leg/);
   assert.match(problem({ ...redSea(), shock: { leg: 'bab', start: 0, duration: 1, retained: 2, rampDays: 0 } }), /between 0 and 1/);
   assert.throws(() => run(redSea({ horizon: 0 })));
 });
 
-test('weekly display sums days and keeps closing stock', () => {
+// Weekly display sums days and keeps closing stock.
+test('weekly', () => {
   const w = weekly(run(base({ horizon: 8, shipments: daily(8, 6) })).days);
   assert.equal(w.length, 2);
   near(w[0].arrivals, 42, 'week one arrivals');

@@ -438,8 +438,9 @@ pub fn serve(port: u16, collect: bool) {
 mod tests {
     use super::*;
 
+    /// Admission rejects excess and releases on drop.
     #[test]
-    fn admission_rejects_excess_and_releases_on_drop() {
+    fn admission_release() {
         let n = Arc::new(AtomicUsize::new(0));
         let a = Permit::acquire(&n, 1).unwrap();
         assert!(Permit::acquire(&n, 1).is_none());

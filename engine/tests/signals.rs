@@ -47,7 +47,7 @@ fn board(r: &regions::Region, h: &[(&str, &'static str)], t: Time) -> HashMap<St
 
 /// Each gpsjam cell's centre maps back to the same H3 resolution-4 index.
 #[test]
-fn h3_cells_reproduce_gpsjam_indices() {
+fn gpsjam_h3() {
     let H: Vec<String> = jam()
         .lines()
         .skip(1)
@@ -69,8 +69,9 @@ fn h3_cells_reproduce_gpsjam_indices() {
     assert_eq!(geo::centre("3039"), None); // 12345 is not a cell
 }
 
+// Aircraft counts once per cell day bad if any report bad.
 #[test]
-fn aircraft_counts_once_per_cell_day_bad_if_any_report_bad() {
+fn aircraft_cell_day() {
     // (day, cell, aircraft, bad)
     let X = vec![
         (1, 7, 1, false),
@@ -87,7 +88,7 @@ fn aircraft_counts_once_per_cell_day_bad_if_any_report_bad() {
 
 /// gpsjam FAQ: 100 (bad − 1) / (good + bad); < 2 % low, 2-10 % medium, > 10 % high.
 #[test]
-fn gpsjam_formula_and_bands() {
+fn gpsjam_formula() {
     assert_eq!(
         (gnss::pct(0, 1), gnss::pct(10, 0), gnss::pct(0, 0)),
         (0.0, 0.0, 0.0)
@@ -100,6 +101,7 @@ fn gpsjam_formula_and_bands() {
     assert_eq!(gnss::band(gnss::pct(3, 3)), "high");
 }
 
+/// Per aircraft rule.
 #[test]
 fn per_aircraft_rule() {
     assert!(!gnss::bad(Some(8.0), Some(9.0), false));
@@ -111,8 +113,9 @@ fn per_aircraft_rule() {
     assert!(!gnss::bad(None, Some(9.0), false));
 }
 
+// Gpsjam region cells and stored days.
 #[test]
-fn gpsjam_region_cells_and_stored_days() {
+fn gpsjam_cells_and_days() {
     let _g = fresh("signals_gpsjam");
     let src = src_of(gpsjam::sources(regions::all()), "black-sea");
     let day = |k: i64| (Utc::now().date_naive() - Duration::days(k)).to_string();
@@ -146,8 +149,9 @@ fn gpsjam_region_cells_and_stored_days() {
     assert_eq!(g["sources"], json!([src.id]));
 }
 
+/// Integrity filters follow gods eye view.
 #[test]
-fn integrity_filters_follow_gods_eye_view() {
+fn integrity_filters() {
     let src = src_of(integrity::sources(regions::all()), "black-sea");
     let adsb_url = cycle::sources(&["black-sea".to_string()], &["adsb".to_string()], false)
         .remove(0)
@@ -186,8 +190,9 @@ fn integrity_filters_follow_gods_eye_view() {
     assert_eq!(items[0].published_at, Some(at(2026, 10, 29, 16, 31, 3)));
 }
 
+/// Mixed adapters on one url parse by their own adapter.
 #[test]
-fn mixed_adapters_on_one_url_parse_by_their_own_adapter() {
+fn mixed_adapters() {
     let both = ["adsb".to_string(), "integrity".to_string()];
     let S = cycle::sources(&["black-sea".to_string()], &both, true);
     let url = S
@@ -216,7 +221,7 @@ fn mixed_adapters_on_one_url_parse_by_their_own_adapter() {
 /// The dashboard's aircraft requests must not take integrity snapshots every minute:
 /// a source sharing the URL is polled again only when its own cadence has elapsed.
 #[test]
-fn proxy_polls_a_colocated_source_by_its_own_cadence() {
+fn proxy_cadence() {
     let _g = fresh("signals_proxy");
     let both = ["adsb".to_string(), "integrity".to_string()];
     let S = cycle::sources(&["black-sea".to_string()], &both, true);
@@ -238,8 +243,9 @@ fn proxy_polls_a_colocated_source_by_its_own_cadence() {
     assert_eq!((count("adsb:"), count("integrity:")), (2, 1));
 }
 
+// Own adsb cells and agreement.
 #[test]
-fn own_adsb_cells_and_agreement() {
+fn adsb_cell_agreement() {
     let _g = fresh("signals_own_adsb");
     let r = region("black-sea");
     let t = at(2026, 10, 29, 12, 0, 0);
@@ -318,8 +324,9 @@ fn mnd_list_and_report() {
     assert!(p["text"].as_str().unwrap().chars().count() <= collect::EXCERPT);
 }
 
+/// Mnd year boundary and failures.
 #[test]
-fn mnd_year_boundary_and_failures() {
+fn mnd_year() {
     assert_eq!(
         mnd::local6("Dec", "31", at(2027, 1, 1, 0, 0, 0)),
         Ok(at(2026, 12, 30, 22, 0, 0))
@@ -367,8 +374,9 @@ fn mnd_raw(id: &str, region: &str, sid: &str, t: Time, published: Time, p: Value
     }
 }
 
+/// Official series median and indicator.
 #[test]
-fn official_series_median_and_indicator() {
+fn official_median() {
     let _g = fresh("signals_official");
     let r = region("taiwan-strait");
     let src = mnd::sources(regions::all()).remove(0);
@@ -418,7 +426,7 @@ fn official_series_median_and_indicator() {
 
 /// A report that does not state the indicator's count is not a count of zero.
 #[test]
-fn an_unstated_official_count_is_no_data() {
+fn unstated_count() {
     let _g = fresh("signals_unstated");
     let r = region("taiwan-strait");
     let src = mnd::sources(regions::all()).remove(0);
@@ -450,8 +458,9 @@ fn an_unstated_official_count_is_no_data() {
 
 // IODA ------------------------------------------------------------------------------
 
+/// Ioda events observations and linking.
 #[test]
-fn ioda_events_observations_and_linking() {
+fn ioda_events() {
     let _g = fresh("signals_ioda");
     let S: Vec<Source> = ioda::sources(regions::all())
         .into_iter()
@@ -525,8 +534,9 @@ fn ucdp_body(have: Value) -> Value {
            "csv": text("ucdp_candidate_v26_0_9_sample.csv"), "have": have})
 }
 
+/// Ucdp parse keeps region events with version.
 #[test]
-fn ucdp_parse_keeps_region_events_with_version() {
+fn ucdp_version() {
     let _g = fresh("signals_ucdp");
     let src = src_of(ucdp::sources(regions::all()), "south-asia");
     let d = ucdp_body(json!([]));
@@ -572,7 +582,7 @@ fn ucdp_parse_keeps_region_events_with_version() {
 /// A poll of one region must not keep the version from the others: the regions that
 /// store the version take nothing from it, the others take all of it.
 #[test]
-fn ucdp_version_skipped_only_by_regions_that_store_it() {
+fn version_skip() {
     let S = ucdp::sources(regions::all());
     let sa = src_of(S, "south-asia");
     let all = ucdp::parse(ucdp_body(json!([])).to_string().as_bytes(), &sa)
@@ -592,8 +602,9 @@ fn ucdp_version_skipped_only_by_regions_that_store_it() {
     assert_eq!(n, all);
 }
 
+/// Recall windows distance and eligibility.
 #[test]
-fn recall_windows_distance_and_eligibility() {
+fn recall_windows() {
     let u = json!({"date_start": "2026-10-22", "date_prec": 1, "where_prec": 1, "latitude": 30.0, "longitude": 70.0});
     let with = |k: &str, v: i64| {
         let mut x = u.clone();
@@ -626,8 +637,9 @@ fn recall_windows_distance_and_eligibility() {
 
 // View ------------------------------------------------------------------------------
 
+/// Signals endpoint and board.
 #[test]
-fn signals_endpoint_and_board() {
+fn signals_endpoint() {
     let _g = fresh("signals_view");
     let d = api_json("/api/signals?region=taiwan-strait");
     for k in ["gnss", "official", "outages", "reference", "sources"] {

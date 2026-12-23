@@ -10,7 +10,8 @@ const deferred = () => {
 
 const noSchedule = () => () => {};
 
-test('feed forwards an empty successful response so it clears prior data', async () => {
+// Feed forwards an empty successful response so it clears prior data.
+test('empty response', async () => {
   const received = [];
   const feed = startFeed('/api/items', 1000, (value, time) => received.push([value, time]), () => {},
     async () => ({ ok: true, json: async () => [] }), noSchedule);
@@ -20,7 +21,8 @@ test('feed forwards an empty successful response so it clears prior data', async
   assert.ok(received[0][1] instanceof Date);
 });
 
-test('feed does not overlap a slow poll', async () => {
+// Feed does not overlap a slow poll.
+test('overlap', async () => {
   const response = deferred();
   let calls = 0;
   const feed = startFeed('/api/items', 1000, () => {}, () => {}, () => {
@@ -36,7 +38,8 @@ test('feed does not overlap a slow poll', async () => {
   feed.stop();
 });
 
-test('stopped URL lifecycle aborts and ignores its late response', async () => {
+// Stopped URL lifecycle aborts and ignores its late response.
+test('stopped feed', async () => {
   const oldResponse = deferred();
   const oldValues = [];
   let oldSignal;
@@ -60,7 +63,8 @@ test('stopped URL lifecycle aborts and ignores its late response', async () => {
   assert.deepEqual(currentValues, [['new']]);
 });
 
-test('a URL switch hides the previous region data synchronously', () => {
+// A URL switch hides the previous region data synchronously.
+test('url switch', () => {
   const previous = {
     url: '/api/items?conflict=old', data: ['old'], loading: false,
     error: null, lastUpdated: new Date(0),
@@ -71,7 +75,8 @@ test('a URL switch hides the previous region data synchronously', () => {
   });
 });
 
-test('a failed first request for a new URL exposes its error and clears old data', () => {
+// A failed first request for a new URL exposes its error and clears old data.
+test('failed first request', () => {
   const previous = {
     url: '/api/items?conflict=old', data: ['old'], loading: false,
     error: null, lastUpdated: new Date(0),
@@ -82,7 +87,8 @@ test('a failed first request for a new URL exposes its error and clears old data
   });
 });
 
-test('success stamps the snapshot time and same-URL failure preserves displayed data', () => {
+// Success stamps the snapshot time and same-URL failure preserves displayed data.
+test('success stamp', () => {
   const time = new Date(1234);
   const success = feedSuccess('/api/items', ['current'], time);
   assert.equal(success.lastUpdated, time);

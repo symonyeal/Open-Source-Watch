@@ -29,7 +29,7 @@ fn num(v: &Value) -> f64 {
 
 /// Public responses captured 2026-10-24; provenance in docs/REVIEW-LOG.md.
 #[test]
-fn recorded_provider_responses() {
+fn recorded_responses() {
     for (file, code) in [
         ("fred_brent.csv", "DCOILBRENTEU"),
         ("wb_energy_imports.json", "EG.IMP.CONS.ZS"),
@@ -46,8 +46,9 @@ fn recorded_provider_responses() {
     assert!(e.is_some_and(|e| e.contains("incomplete page")));
 }
 
+/// Fred keeps missing and negative prices.
 #[test]
-fn fred_keeps_missing_and_negative_prices() {
+fn fred_negative() {
     let src = source("DCOILWTICO");
     let X = feeds::parse(
         b"observation_date,DCOILWTICO\n2026-10-19,-2.5\n2026-10-20,.\n",
@@ -63,8 +64,9 @@ fn fred_keeps_missing_and_negative_prices() {
     assert_eq!(X[0].payload["unit"], "USD/bbl");
 }
 
+/// Provider errors and truncation are collection failures.
 #[test]
-fn provider_errors_and_truncation_are_collection_failures() {
+fn provider_errors() {
     let src = source("port241");
     for (body, status) in [
         (&br#"{"error":{"code":400}}"#[..], "parse_error"),
@@ -91,8 +93,9 @@ fn provider_errors_and_truncation_are_collection_failures() {
     }
 }
 
+/// Portwatch accepts current and legacy dates.
 #[test]
-fn portwatch_accepts_current_and_legacy_dates() {
+fn portwatch_dates() {
     let src = source("port241");
     let page = |date: Value| {
         json!({"features": [{"attributes": {"date": date, "portid": "port241",
@@ -106,8 +109,9 @@ fn portwatch_accepts_current_and_legacy_dates() {
     }
 }
 
+/// Centered seven day mean requires calendar coverage.
 #[test]
-fn centered_seven_day_mean_requires_calendar_coverage() {
+fn centered_coverage() {
     let P: Vec<Value> = (1..=7)
         .rev()
         .map(|k| json!({"date": (T().date_naive() - Duration::days(k)).to_string(), "value": 5}))
@@ -131,8 +135,9 @@ fn centered_seven_day_mean_requires_calendar_coverage() {
     assert_eq!(num(&context::mean7(&zero, "value")["mean"]), 0.0);
 }
 
+/// Wdi uses country specific years and preserves exporters.
 #[test]
-fn wdi_uses_country_specific_years_and_preserves_exporters() {
+fn wdi_years() {
     let src = Source {
         kind: "wdi".into(),
         code: "EG.IMP.CONS.ZS".into(),
@@ -165,8 +170,9 @@ fn raw(id: String, sid: String, fetched: Time, payload: &Value) -> Raw {
     }
 }
 
+/// Context api selects latest release and aligns spread dates.
 #[test]
-fn context_api_selects_latest_release_and_aligns_spread_dates() {
+fn context_release() {
     let _g = fresh("context_api");
     for (code, first, second) in [
         ("DCOILBRENTEU", 100, json!(105)),
@@ -218,8 +224,9 @@ fn context_api_selects_latest_release_and_aligns_spread_dates() {
     assert_eq!(res["countries"].as_array().unwrap().len(), 8);
 }
 
+/// Provider acceptance rejects ambiguous keys and invalid counts.
 #[test]
-fn provider_acceptance_rejects_ambiguous_keys_and_invalid_counts() {
+fn provider_rejects() {
     let src = source("DCOILWTICO");
     assert!(
         feeds::parse(
@@ -235,8 +242,9 @@ fn provider_acceptance_rejects_ambiguous_keys_and_invalid_counts() {
     }
 }
 
+/// Shipping comparison adapts only to complete prior weeks.
 #[test]
-fn shipping_comparison_adapts_only_to_complete_prior_weeks() {
+fn shipping_baseline() {
     let mut points: Vec<Value> = (1..=35)
         .map(|k| {
             json!({
@@ -262,8 +270,9 @@ fn shipping_comparison_adapts_only_to_complete_prior_weeks() {
     assert!(c["change_pct"].is_null());
 }
 
+// Context collection reaches recorded view.
 #[test]
-fn context_collection_reaches_recorded_view() {
+fn recorded_context_view() {
     let _g = fresh("context_collection");
     let src = cycle::sources(&[], &["context".to_string()], false)
         .into_iter()
@@ -282,16 +291,18 @@ fn context_collection_reaches_recorded_view() {
     assert_eq!(S[0]["health"], "ok");
 }
 
+/// Future and missing values do not become current prices.
 #[test]
-fn future_and_missing_values_do_not_become_current_prices() {
+fn future_missing() {
     let payload = json!({"kind": "fred", "code": "x", "points": [
         {"date": "2026-10-25", "value": 9}, {"date": "2026-10-23", "value": null}]});
     let s = context::series(&payload, T(), "ok", T());
     assert!(s["latest"].is_null() && s["age_days"].is_null());
 }
 
+/// Bulk import is atomic and retains missing tankers.
 #[test]
-fn bulk_import_is_atomic_and_retains_missing_tankers() {
+fn bulk_import() {
     let _g = fresh("context_bulk");
     let region = regions::get("south-asia").unwrap();
     let mut csv = String::from("date,portid,portname,n_total,n_tanker\n");
@@ -320,8 +331,9 @@ fn bulk_import_is_atomic_and_retains_missing_tankers() {
     }
 }
 
+/// Replay weeks keep vintages and measures separate.
 #[test]
-fn replay_weeks_keep_vintages_and_measures_separate() {
+fn replay_vintages() {
     let _g = fresh("context_replay");
     let region = regions::get("south-asia").unwrap();
     let base = source("chokepoint7");

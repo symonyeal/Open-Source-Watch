@@ -15,8 +15,9 @@ fn r(id: &str) -> &'static regions::Region {
     regions::get(id).unwrap()
 }
 
+/// Relevance rule of upstream.
 #[test]
-fn relevance_rule_of_upstream() {
+fn relevance_rule() {
     let K = r("iran-israel").regex("newsRelevanceKeywords");
     assert!(!news::relevant(
         "Iran fans celebrate World Cup win",
@@ -30,8 +31,9 @@ fn relevance_rule_of_upstream() {
     assert!(news::relevant("Statement", Some("Gaza"), false, &K)); // category
 }
 
+/// Classifier predicts a known kind.
 #[test]
-fn classifier_predicts_a_known_kind() {
+fn classifier_kind() {
     let k = osw::classifier::predict(&["Russian drones attack Kyiv, two killed".to_string()]);
     assert!(KINDS.contains(&k[0].as_str()), "{}", k[0]);
 }
@@ -40,7 +42,7 @@ fn classifier_predicts_a_known_kind() {
 /// LogisticRegression(C=4, class_weight="balanced", tol=1e-8) fitted on kinds-sample.jsonl
 /// (scikit-learn 1.9.1): the fixture holds its kind for each text of kinds-week2.jsonl.
 #[test]
-fn classifier_equals_scikit_learn_on_unseen_texts() {
+fn classifier_unseen() {
     let T: Vec<String> = std::fs::read_to_string(repo().join("docs/labels/kinds-week2.jsonl"))
         .unwrap()
         .lines()
@@ -62,7 +64,7 @@ fn classifier_equals_scikit_learn_on_unseen_texts() {
 
 /// GeoNames names match capitalised; 'Hit' (Iraq, under 500,000) is not a place.
 #[test]
-fn geonames_city_and_short_words() {
+fn geonames_short_words() {
     for (rid, s, place) in [
         (
             "iran-israel",
@@ -81,8 +83,9 @@ fn geonames_city_and_short_words() {
     }
 }
 
+// Geocode prefers the most specific place.
 #[test]
-fn geocode_prefers_the_most_specific_place() {
+fn geocode_specificity() {
     let II = r("iran-israel");
     let g = process::geocode(II, "Strike near Isfahan, Iran");
     assert_eq!(
@@ -100,7 +103,7 @@ fn geocode_prefers_the_most_specific_place() {
 /// Russia/Ukraine has every UA and RU place, oblast and raion (`[gazetteer]`); each
 /// case is a rule of process::place, from a reviewed miss (osw-intel plan).
 #[test]
-fn villages_oblasts_and_raions_roll_up() {
+fn villages_oblasts() {
     let RU = r("russia-ukraine");
     let g = |s: &str| process::geocode(RU, s);
     let unit = |s: &str| {
@@ -148,8 +151,9 @@ fn villages_oblasts_and_raions_roll_up() {
 }
 
 /// A town and a site word are a site (`process::place`, OSM sites); a bare town is not.
+// A town and a site word are a site.
 #[test]
-fn a_town_and_a_site_word_are_a_site() {
+fn town_site() {
     let RU = r("russia-ukraine");
     let site = |s: &str| {
         let x = process::geocode(RU, s);
@@ -186,8 +190,9 @@ fn a_town_and_a_site_word_are_a_site() {
     assert_eq!(site("Explosions heard in Engels").1, None);
 }
 
+/// A point takes the units of its nearest place.
 #[test]
-fn a_point_takes_the_units_of_its_nearest_place() {
+fn point_units() {
     let (a1, _) = process::units_at(r("russia-ukraine"), 50.45, 30.52);
     assert_eq!(a1.as_deref(), Some("Kyiv City"));
     assert_eq!(
@@ -204,8 +209,9 @@ fn single_observation_credibility() {
     assert_eq!(process::credibility_single(II, "rss:Unknown"), 6); // ungraded = F
 }
 
+/// Language by script.
 #[test]
-fn language_by_script() {
+fn language_script() {
     let L: Vec<&str> = ["hello", "שלום", "مرحبا", "привіт"]
         .map(process::lang)
         .to_vec();
@@ -213,8 +219,9 @@ fn language_by_script() {
 }
 
 /// A cached translation is served without a request; English text is returned as is.
+// Translation is cached.
 #[test]
-fn translation_is_cached() {
+fn translation_cache() {
     let _g = fresh("process_translation");
     let f = osw::store::data_dir().join("cache");
     std::fs::create_dir_all(&f).unwrap();
@@ -225,8 +232,9 @@ fn translation_is_cached() {
 
 /// A stored text is at most EXCERPT characters, its translation included: a
 /// 280-character original can translate longer.
+// A translation is an excerpt.
 #[test]
-fn a_translation_is_an_excerpt() {
+fn translation_excerpt() {
     let _g = fresh("process_excerpt");
     let s = "Привет ".repeat(40);
     let long = "hello ".repeat(100);

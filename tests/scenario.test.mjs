@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { defaults, defaultsFor, corridors, corridor, fields, scenarios, exported, imported } from '../src/lib/scenario.ts';
 
-test('every assumption has a labelled field with a unit', () => {
+// Every assumption has a labelled field with a unit.
+test('assumption fields', () => {
   for (const c of corridors) {
     const keys = fields(c).flatMap(g => g.items.map(f => f.key)).sort();
     assert.deepEqual(keys, Object.keys(defaults).sort(), c.id);
@@ -13,7 +14,8 @@ test('every assumption has a labelled field with a unit', () => {
   }
 });
 
-test('defaults give the four responses with each tonne counted once', () => {
+// Defaults give the four responses with each tonne counted once.
+test('default responses', () => {
   const all = scenarios(defaults, 'R1');
   const shipped = defaults.shipment * defaults.horizon;
   for (const [name, r] of Object.entries(all)) {
@@ -25,7 +27,8 @@ test('defaults give the four responses with each tonne counted once', () => {
   assert.equal(all.wait.settings.legs.find(l => l.id === 'alt').transitDays, 2 + defaults.altExtraDays);
 });
 
-test('blank stock or demand suppresses shortage outputs', () => {
+// Blank stock or demand suppresses shortage outputs.
+test('blank inputs', () => {
   for (const over of [{ openingStock: null }, { demand: null }]) {
     const r = scenarios({ ...defaults, ...over }).wait;
     assert.equal(r.firstUnmetDay, null);
@@ -33,7 +36,8 @@ test('blank stock or demand suppresses shortage outputs', () => {
   }
 });
 
-test('exported assumptions replay to the same results', () => {
+// Exported assumptions replay to the same results.
+test('exported', () => {
   const a = { ...defaults, shockDays: 21, openingStock: null };
   const c = corridor('panama');
   const file = JSON.stringify(exported(a, 'R2', c));
@@ -44,13 +48,15 @@ test('exported assumptions replay to the same results', () => {
   assert.equal(JSON.stringify(scenarios(back.assumptions, 'R2', c)), JSON.stringify(scenarios(a, 'R2', c)));
 });
 
-test('a damaged file is refused', () => {
+// A damaged file is refused.
+test('damaged', () => {
   assert.throws(() => imported('{}'), /No assumptions/);
   assert.throws(() => imported(JSON.stringify({ assumptions: { demand: 'lots' } })), /not a number/);
   assert.throws(() => imported('not json'));
 });
 
-test('cargo booked via the Cape is never late and keeps every tonne once', async () => {
+// Cargo booked via the Cape is never late and keeps every tonne once.
+test('cape cargo', async () => {
   const { scenarios: run, defaults: d } = await import('../src/lib/scenario.ts');
   const none = run({ ...d, mainShare: 0 });
   assert.equal(none.wait.lateTonnes, 0);
@@ -59,7 +65,8 @@ test('cargo booked via the Cape is never late and keeps every tonne once', async
   for (const r of Object.values(half)) assert.ok(Math.abs(r.delivered + r.inTransit + r.queued - d.shipment * d.horizon) < 1e-6);
 });
 
-test('ranking holds ties together and flags real changes only', async () => {
+// Ranking holds ties together and flags real changes only.
+test('ranking', async () => {
   const { sensitivity, ranking, scenarios: run, defaults: d } = await import('../src/lib/scenario.ts');
   assert.deepEqual(ranking(run(d)), [['substitute'], ['wait'], ['divert']]);
   const s = sensitivity(d, 50);
@@ -72,14 +79,16 @@ test('ranking holds ties together and flags real changes only', async () => {
   assert.equal(JSON.stringify(sensitivity(d, 50)), JSON.stringify(s), 'deterministic');
 });
 
-test('ranking uses late tonnes when shortages are hidden', async () => {
+// Ranking uses late tonnes when shortages are hidden.
+test('late tonnes', async () => {
   const { sensitivity, defaults: d } = await import('../src/lib/scenario.ts');
   const s = sensitivity({ ...d, demand: null }, 50);
   assert.match(s.basis, /late tonnes/);
   assert.ok(s.rows.every(r => Object.values(r.unmet).every(v => v === null)));
 });
 
-test('a stress-1 Red Sea file loads under the new names and gives the stress-1 results', () => {
+// A stress-1 Red Sea file loads under the new names and gives the stress-1 results.
+test('stress-1 import', () => {
   const old = { model: 'stress-1', release: null, assumptions: { ...defaults, redSeaShare: 100, redSeaCapacity: 40, capeCapacity: 25, capeExtraDays: 10 } };
   for (const k of ['mainShare', 'mainCapacity', 'altCapacity', 'altExtraDays']) delete old.assumptions[k];
   const { corridor: c, assumptions: a } = imported(JSON.stringify(old));
@@ -93,7 +102,8 @@ test('a stress-1 Red Sea file loads under the new names and gives the stress-1 r
   assert.equal(r.substitute.cumulativeUnmet, 0);
 });
 
-test('every corridor counts each tonne once, substitute cargo included', () => {
+// Every corridor counts each tonne once, substitute cargo included.
+test('corridor tonnes', () => {
   for (const c of corridors) for (const exposed of [0, 40, 100]) {
     const a = { ...defaultsFor(c), substituteExposed: exposed };
     const all = scenarios(a, null, c);
@@ -105,7 +115,8 @@ test('every corridor counts each tonne once, substitute cargo included', () => {
   }
 });
 
-test('a substitute sharing the crossing arrives on time without a shock and never helps with one', () => {
+// A substitute sharing the crossing arrives on time without a shock and never helps with one.
+test('substitute', () => {
   for (const c of corridors) {
     const a = defaultsFor(c);
     const calm = { ...a, retainedPct: 100 };
@@ -118,7 +129,8 @@ test('a substitute sharing the crossing arrives on time without a shock and neve
   assert.ok(r.cumulativeUnmet > 0, 'Red Sea: a fully exposed substitute leaves a shortfall');
 });
 
-test('extra reserve equal to the unmet demand of waiting removes the shortfall, and no less does', () => {
+// Extra reserve equal to the unmet demand of waiting removes the shortfall, and no less does.
+test('waiting reserve', () => {
   for (const c of corridors) {
     const a = defaultsFor(c);
     const U = scenarios(a, null, c).wait.cumulativeUnmet;

@@ -1,1 +1,1 @@
-{"total":0,"military":1,"flights":[{"icao24":"ae4f12","callsign":"RCH641","origin":"United States","lat":47.08064,"lon":19.875952,"altitude":31000,"heading":134,"speed":527,"type":"Strategic Airlift (C-17)","aircraftType":"C17","registration":"10-0218","description":"","squawk":"7705","isMilitary":true,"isInteresting":false}],"source":"adsb.lol","updated":"2026-12-29T18:51:51.696Z"}
+{"total":0,"military":0,"flights":[],"source":"adsb.lol","updated":"2026-12-29T19:28:21.211Z"}

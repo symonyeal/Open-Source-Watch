@@ -14,6 +14,7 @@ PROFILE = "release" if "--full" in sys.argv[1:] else "gate"
 STEPS = [
     ["node", "node_modules/eslint/bin/eslint.js", "."],
     ["node", "--test", "tests/*.test.mjs"],
+    [sys.executable, "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"],
     ["node", "node_modules/next/dist/bin/next", "build"],
     ["cargo", "fmt", "--check", "--manifest-path", MANIFEST],
     ["cargo", "clippy", "--profile", PROFILE, "--manifest-path", MANIFEST, "--all-targets", "--", "-D", "warnings"],

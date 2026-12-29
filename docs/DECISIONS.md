@@ -4,6 +4,15 @@ Each entry: the decision, the alternatives considered, the evidence, the date.
 
 ## Taken
 
+- **Daily refresh, weekly summary and an empty store each week** (2026-12-29). Owner's request. `scripts/daily.py`
+  runs from Windows Task Scheduler on the owner's machine; GitHub Actions stay off by the owner's rule. Pages serves
+  a `gh-pages` branch (legacy build), which deployed with Actions disabled (deployment for 1472a83, live files
+  identical to the export). The week closes on the first run of a new ISO week (UTC): summary from that week's
+  daily previews, then the store and previews are zipped and verified before removal, so "empty the cache" archives
+  raw reports rather than deleting them. Rejected: deleting the store (breaks the immutable raw-report record);
+  carrying 72 hours into the new store (the request was a clean start; feeds re-supply recent items and crossing
+  history is reimported daily). The summary is counts and verbatim items only, no generated prose.
+
 - **Map-first shell** (2026-12-29). The map takes the full width; analysis opens in a drawer with tabs (Events,
   Reports, Sensors, Signals, Energy & trade, Sources) instead of a fixed panel grid. Modelled on the SCN Global Flow
   Monitor's use of space and compared with Liveuamap, CFR's Conflict Tracker, UCDP, NASA FIRMS, IODA, ACLED,

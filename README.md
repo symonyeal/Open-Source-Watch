@@ -195,20 +195,44 @@ On failure, inspect the staging manifest under `build/previews`. Run
 To roll back, put a previous accepted folder name in `build/previews/current.txt`
 and restart. Links to the retired views (`?view=context`, `signals`, `reports`) open the
 matching drawer tab.
-Retain raw files and manifests. No scheduled job is installed.
-
-## Publishing
-
-The Pages site is a static export of an accepted preview. Copy the front end without
-`src/app/api` into a scratch folder inside the repository (so `node_modules` resolves), put the
-preview's `site/api` at `public/api`, then run `next build --webpack` with
-`NEXT_PUBLIC_SNAPSHOT` set to the manifest's `fetched_at` and `NEXT_PUBLIC_BASE_PATH=/Open-Source-Watch`.
-Add an empty `.nojekyll` to `out/` and commit `out/` as the only content of the `gh-pages`
-branch. Pages serves that branch from `/` (legacy build). No GitHub Actions workflow is used.
+Retain raw files and manifests.
 
 Compaction groups past partitions while preserving older generations for recovery.
 Earlier storage benchmarks in [Validation](docs/VALIDATION.md) predate this commit
 protocol; its performance has not been measured.
+
+## Daily updates and weekly summaries
+
+`python scripts/daily.py <gh-pages checkout>` collects every region, imports the PortWatch
+Hub export (or the newest stored one when the Hub refuses), stages a preview, exports it for
+Pages and publishes it. Windows Task Scheduler runs it once a day on the owner's machine
+(`pythonw.exe`, so it relaunches itself without a window and logs to `data/logs/`); each run
+appends a line to `data/daily-runs.jsonl`. It refuses to run while `src/`, `public/`,
+`regions/` or `scripts/` have uncommitted changes, since the export is built from the working tree.
+
+The live store is `data/live`. The first run of each ISO week (UTC) closes the past week:
+- it condenses that week's daily previews into `data/weekly/<week>.json`, published as
+  [Weekly summaries](https://symonyeal.github.io/Open-Source-Watch/weekly/): distinct stories,
+  strike, conflict and Telegram reports per region, each PIR's status by day, source failures,
+  the latest strike reports verbatim and the latest PortWatch crossings;
+- it zips the week's store and previews into `data/archive/<week>.zip`, reads the zip back,
+  and only then removes the originals, so raw reports are archived, not deleted;
+- the new week starts with an empty store.
+
+Windows that look back 48 to 72 hours read only the new week's store, so on Monday they hold
+what that day's collection fetched (feeds still carry recent items). Crossing history comes
+from the full Hub export each day and is unaffected.
+
+## Publishing
+
+`scripts/daily.py` builds the Pages export from the accepted preview: the front end without
+`src/app/api`, the preview's `site/api` at `public/api`, `next build --webpack` with
+`NEXT_PUBLIC_SNAPSHOT` set to the manifest's `fetched_at` and
+`NEXT_PUBLIC_BASE_PATH=/Open-Source-Watch`, plus `.nojekyll` and the weekly pages. It commits
+the export as the next commit of a `gh-pages` checkout, pushes it, waits for Pages to serve
+the new manifest and compares every recorded file's SHA-256 with the export. Pages serves
+`gh-pages` from `/` (legacy build). No GitHub Actions workflow is used. `--no-push` stops
+after the export, in `build/pages-site`.
 
 ## Limits
 

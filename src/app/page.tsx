@@ -127,6 +127,7 @@ export default function Dashboard() {
           {s.view === 'monitor' ? <Timeline /> : <span>{s.view === 'corridors' ? 'Observed crossings; vessel counts are not cargo volume.' : 'Scenario: assumptions you set, not a forecast.'}</span>}
           <span className="ml-auto flex flex-wrap items-center gap-x-4">
             <SourceTally onOpen={() => tab('sources')} />
+            {SNAPSHOT && <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/weekly/`} className="text-[var(--cyan)] hover:underline">Weekly summaries</a>}
             <a href="https://github.com/symonyeal/Open-Source-Watch/blob/main/docs/DATA-CONTEXT.md" className="text-[var(--cyan)] hover:underline">Sources &amp; methods</a>
           </span>
         </footer>

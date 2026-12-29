@@ -35,13 +35,13 @@ export default function EventList() {
                 onMouseEnter={() => select(e.key)} onFocus={() => select(e.key)}
                 aria-current={selected === e.key ? 'true' : undefined}
                 className={`block px-3 py-2 border-b border-[var(--border-color)] hover:bg-[rgba(0,212,255,0.05)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--cyan)] ${selected === e.key ? 'bg-[rgba(0,212,255,0.08)]' : ''}`}>
-                <div className="flex items-center gap-2 text-[10px]">
+                <div className="flex items-center gap-2 text-xs">
                   {e.tags.map(t => <span key={t} style={{ color: tagStyle(t).color }}>{tagStyle(t).icon} {t.toLowerCase()}</span>)}
                   {e.severity && <span style={{ color: SEVERITY[e.severity] }}>{e.severity}</span>}
                   <span className="ml-auto num text-[var(--text-secondary)]" title={new Date(e.t).toISOString()}>{timeAgo(new Date(e.t))}</span>
                 </div>
                 <div className="mt-0.5 text-[13px] leading-snug text-[var(--text-primary)]">{e.title}</div>
-                <div className="mt-0.5 text-[10px] text-[var(--text-secondary)]">
+                <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
                   {[e.place, e.sources.join(', ')].filter(Boolean).join(' · ')}
                   {e.sources.length > 1 && <span> · {e.sources.length} outlets (not independent confirmation)</span>}
                 </div>

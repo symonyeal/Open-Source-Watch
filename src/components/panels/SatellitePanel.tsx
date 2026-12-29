@@ -50,7 +50,7 @@ export default function SatellitePanel() {
       <div className="panel-header">
         <span className="status-dot" style={{ background: '#ff6600' }} />
         SAT THERMAL DETECT
-        <span className="ml-auto text-[9px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
+        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
           NASA FIRMS
         </span>
       </div>
@@ -96,14 +96,14 @@ export default function SatellitePanel() {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-medium">{region}</span>
+                    <span className="text-[11px] font-medium">{region}</span>
                     {event.possibleExplosion && (
                       <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-red-900/30 text-[var(--red)]">
                         FLAGGED
                       </span>
                     )}
                   </div>
-                  <div className="text-[9px] text-[var(--text-secondary)]">
+                  <div className="text-[11px] text-[var(--text-secondary)]">
                     FRP: {event.frp} MW | {event.brightness}K |{' '}
                     {event.lat.toFixed(2)}, {event.lon.toFixed(2)} |{' '}
                     {new Date(event.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

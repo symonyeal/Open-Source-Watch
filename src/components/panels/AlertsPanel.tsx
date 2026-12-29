@@ -106,7 +106,7 @@ export default function AlertsPanel() {
                 playAlertSound('ping'); // Preview sound when enabling
               }
             }}
-            className="text-[9px] px-1.5 py-0.5 rounded border transition-colors"
+            className="text-[11px] px-1.5 py-0.5 rounded border transition-colors"
             style={{
               color: soundEnabled ? 'var(--cyan)' : 'var(--text-secondary)',
               borderColor: soundEnabled ? 'var(--cyan)' : 'var(--border-color)',
@@ -116,7 +116,7 @@ export default function AlertsPanel() {
           >
             {soundEnabled ? '🔔' : '🔕'}
           </button>}
-          <span className="text-[9px] font-normal normal-case tracking-normal"
+          <span className="text-[11px] font-normal normal-case tracking-normal"
             style={{ color: stateColor }}
           >
             {stateLabel}
@@ -127,14 +127,14 @@ export default function AlertsPanel() {
       <div className="flex-1 overflow-y-auto">
         {drones.length > 0 && (
           <div className="border-b border-[var(--border-color)]">
-            <div className="px-3 py-1 text-[9px] tracking-widest text-[var(--text-secondary)] bg-[var(--bg-panel-header)]">
+            <div className="px-3 py-1 text-[11px] tracking-widest text-[var(--text-secondary)] bg-[var(--bg-panel-header)]">
               LIVE TRACKS // {drones.length} INBOUND
             </div>
             {drones.slice(0, 12).map(d => (
               <div key={d.id} className="data-row flex items-center gap-2">
                 <span className="text-sm" style={{ color: d.color, transform: `rotate(${d.heading}deg)` }}>▲</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[10px] font-bold" style={{ color: d.color }}>
+                  <div className="text-[11px] font-bold" style={{ color: d.color }}>
                     {d.label}{d.count > 1 ? ` ×${d.count}` : ''}
                     {d.place ? <span className="text-[var(--text-primary)] font-normal"> → {d.place}</span> : null}
                   </div>
@@ -153,7 +153,7 @@ export default function AlertsPanel() {
         ) : isUnknown ? (
           <div className="p-3 text-[var(--text-secondary)]">
             <div className="text-xs font-bold mb-1">ALERT STATUS UNKNOWN</div>
-            <div className="text-[9px]">
+            <div className="text-[11px]">
               {error ? 'The latest provider check failed.' : 'The provider response could not be confirmed.'}
               {drones.length ? ` ${drones.length} threat track(s) are shown above.` : ''}
             </div>
@@ -162,7 +162,7 @@ export default function AlertsPanel() {
             )}
           </div>
         ) : isUnavailable ? (
-          <div className="p-3 text-[9px] text-[var(--text-secondary)]">
+          <div className="p-3 text-[11px] text-[var(--text-secondary)]">
             <div className="text-xs font-bold mb-1">ALERT FEED UNAVAILABLE</div>
             No alert provider is configured for {alertSystemName}.
             {drones.length ? ` ${drones.length} threat track(s) are shown above.` : ''}
@@ -177,7 +177,7 @@ export default function AlertsPanel() {
                   <div className="text-xs font-bold text-[var(--red)]">
                     INCOMING THREAT DETECTED
                   </div>
-                  <div className="text-[9px] text-[var(--text-secondary)]">
+                  <div className="text-[11px] text-[var(--text-secondary)]">
                     {alertSystemName} sirens activated
                   </div>
                 </div>
@@ -188,7 +188,7 @@ export default function AlertsPanel() {
           </>
         ) : drones.length > 0 ? (
           // Drones inbound but no oblast siren active — the LIVE TRACKS section above covers it
-          <div className="px-3 py-2 text-[9px] text-[var(--text-secondary)]">
+          <div className="px-3 py-2 text-[11px] text-[var(--text-secondary)]">
             {isClear
               ? `No oblast air-raid sirens active · tracking ${drones.length} inbound threat${drones.length > 1 ? 's' : ''} above`
               : `Alert status is ${isUnavailable ? 'unavailable' : 'unknown'} · tracking ${drones.length} inbound threat${drones.length > 1 ? 's' : ''} above`}
@@ -209,7 +209,7 @@ export default function AlertsPanel() {
               </svg>
             </div>
             <div className="text-sm font-bold text-[var(--green)] mb-1">ALL CLEAR</div>
-            <div className="text-[9px] text-[var(--text-secondary)] text-center">
+            <div className="text-[11px] text-[var(--text-secondary)] text-center">
               No active alerts from {alertSystemName}
             </div>
             {!!data.alerts.length && <AlertRows alerts={data.alerts} label="Recently ended" />}
@@ -221,7 +221,7 @@ export default function AlertsPanel() {
             </div>
           </div>
         ) : (
-          <div className="p-3 text-[9px] text-[var(--text-secondary)]">Alert status unknown.</div>
+          <div className="p-3 text-[11px] text-[var(--text-secondary)]">Alert status unknown.</div>
         )}
       </div>
     </div>
@@ -235,15 +235,15 @@ function AlertRows({ alerts, label }: { alerts: AlertData['alerts']; label?: str
       <div key={i} className="data-row">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-sm">{TYPE_ICONS[alert.type] || '🔴'}</span>
-          <span className={`text-[10px] font-bold ${alert.active ? 'text-[var(--red)]' : 'text-[var(--text-secondary)]'}`}>
+          <span className={`text-[11px] font-bold ${alert.active ? 'text-[var(--red)]' : 'text-[var(--text-secondary)]'}`}>
             {alert.type}{!alert.active ? ' · ENDED' : ''}
           </span>
-          <span className="text-[9px] text-[var(--text-secondary)]">
+          <span className="text-[11px] text-[var(--text-secondary)]">
             {new Date(alert.time).toLocaleTimeString()}
           </span>
         </div>
         <div className="text-[11px] text-[var(--text-primary)]">{alert.threat}</div>
-        <div className="text-[9px] text-[var(--text-secondary)] mt-0.5">{alert.locations.join(', ')}</div>
+        <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">{alert.locations.join(', ')}</div>
       </div>
     ))}
   </div>;

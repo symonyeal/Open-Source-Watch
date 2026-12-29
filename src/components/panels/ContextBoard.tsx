@@ -86,6 +86,43 @@ const COUNTRY_NAMES: Record<string, string> = {
   NPL: 'Nepal',
   BTN: 'Bhutan',
   MDV: 'Maldives',
+  CUB: 'Cuba',
+  JAM: 'Jamaica',
+  DOM: 'Dominican Republic',
+  HTI: 'Haiti',
+  BHS: 'Bahamas',
+};
+
+// A series is observed when it has a reading to show: a latest point, a seven-day
+// mean, or (World Bank) a country value. Daily PortWatch series that only carry
+// the bulk export's weekly history count as not collected here.
+const observed = (s?: ContextSeries) => !!s && (s.latest != null || s.mean7 != null
+  || (s.kind === 'wdi' && Object.keys(s.countries ?? {}).length > 0));
+
+const STATUS_WORD: Record<string, string> = {
+  http_error: 'request failed', blocked: 'refused or rate-limited', empty: 'returned no rows',
+  parse_error: 'unreadable response', unknown: 'not run',
+};
+
+/** Context sources with nothing to show, grouped by provider and last status. */
+function gaps(series: ContextSeries[], sources: ContextSource[]) {
+  const out = new Map<string, { provider: string; status: string; n: number }>();
+  for (const src of sources) {
+    const [name, code] = src.id.replace(/^context:/, '').split('#');
+    if (observed(series.find(s => s.code === code))) continue;
+    const status = STATUS_WORD[src.last_status ?? 'unknown'] ?? src.last_status ?? 'not run';
+    const key = name + '|' + status;
+    const g = out.get(key) ?? { provider: name, status, n: 0 };
+    g.n += 1;
+    out.set(key, g);
+  }
+  return [...out.values()];
+}
+
+// Names for sources whose series is absent from the response.
+const SERIES_NAMES: Record<string, string> = {
+  'context:FRED#DCOILBRENTEU': 'Brent spot (FRED)',
+  'context:FRED#DCOILWTICO': 'WTI spot (FRED)',
 };
 
 const WDI_SERIES = [
@@ -108,6 +145,11 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
   const netEnergy = series.find(item => item.kind === 'wdi' && item.code === WDI_SERIES[0].code);
   const fuelImports = series.find(item => item.kind === 'wdi' && item.code === WDI_SERIES[1].code);
   const healthSources = data?.sources ?? [];
+  const missing = gaps(series, healthSources);
+  const shipping = portWatch.filter(observed);
+  const history = portWatch.filter(item => !observed(item));
+  const prices = [brent, wti].some(observed);
+  const when = SNAPSHOT ? 'in this snapshot' : 'in the latest collection';
 
   return (
     <section className="panel flex h-full min-h-0 flex-col" aria-labelledby="context-board-title">
@@ -141,6 +183,13 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
           </div>
         ) : (
           <>
+            {missing.length > 0 && (
+              <p className="rounded border border-[rgba(255,170,0,0.45)] bg-[rgba(255,170,0,0.06)] px-3 py-2 text-xs leading-relaxed text-[var(--text-primary)]" role="status">
+                Not collected {when}: {missing.map(g => `${g.provider} (${g.n} series, ${g.status})`).join('; ')}.
+                {history.length > 0 && ' Weekly crossing history from the PortWatch bulk export is still shown below.'}
+                {' '}Collection health at the bottom lists each source.
+              </p>
+            )}
             <div className={PANEL_GRID}>
               <div className="space-y-4">
               <section className={SECTION} aria-labelledby="context-energy-title">
@@ -148,6 +197,7 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
                 <p className={`${LABEL} mb-4`}>
                   Crude benchmarks · U.S. EIA data via FRED · USD per barrel
                 </p>
+                {!prices ? <p className={LABEL}>Brent and WTI spot: not collected {when}.</p> : <>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <PriceCard label="Brent spot" item={brent} />
                   <PriceCard label="WTI spot" item={wti} />
@@ -163,9 +213,10 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
                     {data.spread ? `Both benchmarks dated ${formatDate(data.spread.date)}.` : 'Unavailable until both spot series share an observation date.'}
                   </p>
                 </div>
+                </>}
               </section>
 
-              <section className={SECTION} aria-labelledby="context-country-title">
+              {(data.countries ?? []).length > 0 && <section className={SECTION} aria-labelledby="context-country-title">
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <h3 id="context-country-title" className={SECTION_TITLE}>Country energy import context</h3>
                   <a className="text-xs text-[var(--cyan)] underline underline-offset-2" href="https://data.worldbank.org/" target="_blank" rel="noreferrer">
@@ -195,17 +246,12 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
                           <CountryValue point={fuelImports?.countries?.[code]} />
                         </tr>
                       ))}
-                      {(data.countries ?? []).length === 0 && (
-                        <tr>
-                          <td colSpan={3} className="px-2 py-4 text-[var(--text-secondary)]">Country coverage is not available.</td>
-                        </tr>
-                      )}
                     </tbody>
                   </table>
                 </div>
                 {netEnergy && <SourceDetails item={netEnergy} label="Net energy imports: source and release changes" />}
                 {fuelImports && <SourceDetails item={fuelImports} label="Fuel imports: source and release changes" />}
-              </section>
+              </section>}
               </div>
               <section className={SECTION} aria-labelledby="context-shipping-title">
                 <h3 id="context-shipping-title" className={SECTION_TITLE}>Shipping activity</h3>
@@ -215,13 +261,27 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
                 <p className={`${LABEL} mb-3`}>
                   Compare the latest week with the median of its four preceding weeks. The reference moves with activity; a change alone does not establish a disruption or its cause.
                 </p>
-                {portWatch.length === 0 ? (
-                  <p className="rounded border border-[var(--border-color)] px-3 py-4 text-sm text-[var(--text-secondary)]">
-                    No PortWatch observations are available yet.
-                  </p>
-                ) : (
+                {portWatch.length === 0 && <p className={LABEL}>No PortWatch series are configured for this region.</p>}
+                {shipping.length > 0 && (
                   <div className="max-h-[65vh] space-y-3 overflow-y-auto pr-1">
-                    {portWatch.map(item => <ShippingCard inspect={() => onInspect(item.code)} key={`${item.kind}:${item.code}`} item={item} />)}
+                    {shipping.map(item => <ShippingCard inspect={() => onInspect(item.code)} key={`${item.kind}:${item.code}`} item={item} />)}
+                  </div>
+                )}
+                {history.length > 0 && (
+                  <div className="mt-2">
+                    <p className={LABEL}>
+                      Daily readings not collected {when}. Weekly history (bulk export) opens in Shipping corridors:
+                    </p>
+                    <ul className="mt-2 flex flex-wrap gap-1.5">
+                      {history.map(item => (
+                        <li key={`${item.kind}:${item.code}`}>
+                          <button onClick={() => onInspect(item.code)}
+                            className="rounded border border-[var(--border-color)] px-2 py-1 text-xs text-[var(--cyan)] hover:bg-[rgba(0,212,255,0.06)]">
+                            {item.name}{item.archive_only ? '' : ' (no history)'}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
                 <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -249,15 +309,17 @@ export default function ContextBoard({ onInspect, cutoff }: { onInspect: (code: 
                   {healthSources.map(source => {
                     const item = series.find(s => source.id.endsWith('#' + s.code));
                     return (
-                    <li key={`${source.region}:${source.id}`} className="flex min-w-0 items-center justify-between gap-3 rounded border border-[rgba(30,58,95,0.55)] px-3 py-2 text-xs">
-                      <span className="min-w-0 truncate text-[var(--text-primary)]" title={source.id}>{source.id.replace(/^context:/, '')}</span>
-                      <span className="text-right">
-                        {!item ? 'Series omitted' : item.archive_only ? 'Rolling series omitted · Reconstruction available' : <>
+                    <li key={`${source.region}:${source.id}`} className="min-w-0 rounded border border-[rgba(30,58,95,0.55)] px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="min-w-0 truncate text-[var(--text-primary)]" title={source.id}>{item?.name ?? SERIES_NAMES[source.id] ?? source.id.replace(/^context:/, '')}</span>
+                        <span className="shrink-0">{source.last_status} <HealthBadge health={source.health} /></span>
+                      </div>
+                      <div className="mt-1 text-[var(--text-secondary)]">
+                        {!item ? 'No series in this response' : item.archive_only ? 'Daily series not collected · weekly history available' : <>
                           Last success {item.fetched_at.slice(0, 16)} UTC · {ageLabel(item.fetched_at, source.cadence_s)}
                           <br />{item.revision ? item.revision.changed_measures ? 'Revised' : 'Shared values unchanged' : 'No comparison'}
                         </>}
-                      </span>
-                      <span>{source.last_status} <HealthBadge health={source.health} /></span>
+                      </div>
                     </li>
                   ); })}
                 </ul>

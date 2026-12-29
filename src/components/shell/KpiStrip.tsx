@@ -83,10 +83,10 @@ export default function KpiStrip() {
           <button key={p.pir} onClick={() => setOpen(open === p.pir ? null : p.pir)} aria-expanded={open === p.pir} aria-haspopup="dialog"
             className={`text-left shrink-0 w-56 px-2.5 py-1 rounded border-l-2 bg-[var(--bg-panel)] hover:bg-[var(--bg-panel-header)] ${open === p.pir ? 'ring-1 ring-[var(--cyan)]' : ''}`}
             style={{ borderLeftColor: COLOR[w] }}>
-            <div className="flex items-baseline gap-2 text-[10px]">
+            <div className="flex items-baseline gap-2 text-[11px]">
               <span className="num text-[var(--text-secondary)]">{p.pir}</span>
               <span style={{ color: COLOR[w] }}>{WORD[w]}</span>
-              {i?.count !== null && i?.count !== undefined && <span className="ml-auto num text-[13px] text-[var(--text-primary)]">{i.count}{i.window_h ? <span className="text-[10px] text-[var(--text-secondary)]"> / {i.window_h} h</span> : null}</span>}
+              {i?.count !== null && i?.count !== undefined && <span className="ml-auto num text-[13px] text-[var(--text-primary)]">{i.count}{i.window_h ? <span className="text-[11px] text-[var(--text-secondary)]"> / {i.window_h} h</span> : null}</span>}
             </div>
             <div className="text-[11px] leading-tight text-[var(--text-primary)] line-clamp-2" title={p.question}>{p.question}</div>
           </button>

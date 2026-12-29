@@ -47,7 +47,7 @@ export default function Sources() {
                 <td className="px-3 py-1">
                   <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[var(--text-primary)] hover:underline break-all">{s.id}</a>
                   {notes.length > 0 && <span className="text-[var(--purple)]" title={notes.map(n => n.text).join(' ')}> †</span>}
-                  {s.last_status && w !== 'ok' && <div className="text-[10px] text-[var(--text-secondary)]">{s.last_status}</div>}
+                  {s.last_status && w !== 'ok' && <div className="text-[11px] text-[var(--text-secondary)]">{s.last_status}</div>}
                 </td>
                 <td className="px-1 py-1 num">{s.reliability}</td>
                 <td className="px-1 py-1 whitespace-nowrap" style={{ color: STATUS_COLOR[w] }}>{w}</td>

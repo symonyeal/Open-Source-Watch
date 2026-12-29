@@ -42,14 +42,14 @@ export default function NavalPanel() {
       <div className="panel-header">
         <span className="status-dot" style={{ background: 'var(--blue)' }} />
         NAVAL TRACKER
-        <span className="ml-auto text-[9px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
+        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
           {data?.totalTracked ?? 0} dated positions
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         {!loading && !data?.ships.length && (
-          <div className="p-3 text-[9px] text-[var(--text-secondary)]">{data?.note}</div>
+          <div className="p-3 text-[11px] text-[var(--text-secondary)]">{data?.note}</div>
         )}
         {loading ? (
           <div className="space-y-2 p-3">
@@ -61,7 +61,7 @@ export default function NavalPanel() {
           sortedNavies.map(navy => (
             <div key={navy}>
               <div className="px-3 pt-2 pb-1">
-                <span className="text-[9px] tracking-widest font-bold" style={{ color: NAVY_COLORS[navy] || 'var(--text-secondary)' }}>
+                <span className="text-[11px] tracking-widest font-bold" style={{ color: NAVY_COLORS[navy] || 'var(--text-secondary)' }}>
                   {navy.toUpperCase()} ({byNavy[navy].length})
                 </span>
               </div>
@@ -78,7 +78,7 @@ export default function NavalPanel() {
                   <div className="flex items-center justify-between mb-0.5">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs">{TYPE_ICONS[ship.type] || '🛥'}</span>
-                      <span className="text-[10px] font-medium">{ship.name}</span>
+                      <span className="text-[11px] font-medium">{ship.name}</span>
                       <span className="text-[8px] text-[var(--text-secondary)] font-mono">{ship.hull}</span>
                     </div>
                     <div className="flex items-center gap-1">

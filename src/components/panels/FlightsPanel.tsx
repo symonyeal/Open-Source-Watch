@@ -50,7 +50,7 @@ export default function FlightsPanel() {
       <div className="panel-header">
         <span className="status-dot" style={{ background: 'var(--cyan)' }} />
         MIL AIRSPACE
-        <span className="ml-auto text-[9px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
+        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
           {data?.military || 0} mil / {data?.total || 0} total // adsb.lol
         </span>
       </div>
@@ -86,13 +86,13 @@ export default function FlightsPanel() {
               >
                 <div className="flex items-center justify-between mb-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold" style={{ color: TYPE_COLORS[f.type] || 'var(--cyan)' }}>
+                    <span className="text-[11px] font-mono font-bold" style={{ color: TYPE_COLORS[f.type] || 'var(--cyan)' }}>
                       {f.callsign || f.icao24}
                     </span>
                     {f.aircraftType && (
                       <span className="text-[8px] text-[var(--text-secondary)] font-mono">{f.aircraftType}</span>
                     )}
-                    <span className="text-[9px] text-[var(--text-secondary)]">{f.origin}</span>
+                    <span className="text-[11px] text-[var(--text-secondary)]">{f.origin}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     {f.squawk === '7700' && (
@@ -108,11 +108,11 @@ export default function FlightsPanel() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[9px]" style={{ color: TYPE_COLORS[f.type] || 'var(--text-secondary)' }}>
+                  <span className="text-[11px]" style={{ color: TYPE_COLORS[f.type] || 'var(--text-secondary)' }}>
                     {f.type}
                     {f.registration ? ` (${f.registration})` : ''}
                   </span>
-                  <span className="text-[9px] text-[var(--text-secondary)] font-mono">
+                  <span className="text-[11px] text-[var(--text-secondary)] font-mono">
                     {f.altitude.toLocaleString()}ft {f.speed}kts {f.heading}°
                   </span>
                 </div>

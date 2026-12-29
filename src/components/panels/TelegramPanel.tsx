@@ -11,7 +11,7 @@ export default function TelegramPanel() {
       <div className="panel-header">
         <span className="status-dot" style={{ background: 'var(--cyan)' }} />
         TELEGRAM OSINT (UNVERIFIED)
-        <span className="ml-auto text-[9px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
+        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
           {data?.posts.length || 0} posts · {data?.channels.length || 0} channels
         </span>
       </div>
@@ -37,7 +37,7 @@ export default function TelegramPanel() {
             >
               <div className="flex items-center gap-2 mb-0.5">
                 <span
-                  className="text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0"
+                  className="text-[11px] font-bold px-1.5 py-0.5 rounded shrink-0"
                   style={{
                     color: post.color,
                     backgroundColor: `${post.color}15`,

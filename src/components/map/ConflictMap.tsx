@@ -226,6 +226,9 @@ export default function ConflictMap({ className }: MapProps) {
     droneLayerRef.current = L.layerGroup().addTo(map);
     measureLayerRef.current = L.layerGroup().addTo(map);
 
+    // Keep the regional view clear of the Layers card (w-52 at the top left) when it starts open.
+    if (window.innerWidth >= 640) map.panBy([-108, 0], { animate: false });
+
     mapRef.current = map;
 
     return () => {
@@ -384,6 +387,34 @@ export default function ConflictMap({ className }: MapProps) {
     });
     citiesDrawnRef.current = true;
   }, [mounted]);
+
+  // Permanent city labels, in config order: each takes the right side, else the left;
+  // a label that collides on both sides is hidden (the marker and its popup remain).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!L || !map) return;
+    const place = () => {
+      const kept: DOMRect[] = [];
+      const hit = (r: DOMRect) => kept.some(k => r.left < k.right + 2 && r.right + 2 > k.left && r.top < k.bottom && r.bottom > k.top);
+      cityMarkersRef.current.forEach(marker => {
+        const t = marker.getTooltip();
+        const el = t?.getElement();
+        if (!t || !el || !t.options.permanent) return;
+        el.style.visibility = '';
+        for (const [direction, dx] of [['right', 8], ['left', -8]] as const) {
+          t.options.direction = direction;
+          t.options.offset = L!.point(dx, 0);
+          t.update();
+          const r = el.getBoundingClientRect();
+          if (!hit(r)) { kept.push(r); return; }
+        }
+        el.style.visibility = 'hidden';
+      });
+    };
+    const id = window.setTimeout(place, 0);
+    map.on('zoomend moveend', place);
+    return () => { window.clearTimeout(id); map.off('zoomend moveend', place); };
+  }, [mounted, showCities]);
 
   // Update city popups when conflict/alert data changes
   useEffect(() => {
@@ -832,7 +863,7 @@ export default function ConflictMap({ className }: MapProps) {
       {!mounted ? <div className="loading-shimmer w-full h-full" /> : <div id="conflict-map" className="w-full h-full" role="region" aria-label="Theater map. The Events tab lists the same stories as text." />}
       <div className="absolute top-2 left-2 z-[1000] w-52 max-h-[calc(100%-1rem)] overflow-y-auto rounded-md border border-[var(--border-color)] bg-[rgba(17,24,39,0.92)] shadow-xl">
         <button onClick={() => setCardOpen(!cardOpen)} aria-expanded={cardOpen}
-          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-[10px] tracking-[1.5px] text-[var(--text-secondary)] uppercase">
+          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-[11px] tracking-[1.5px] text-[var(--text-secondary)] uppercase">
           Layers <span className="ml-auto">{cardOpen ? '▾' : '▸'}</span>
         </button>
         {cardOpen && <div className="px-1 pb-2">
@@ -859,15 +890,15 @@ export default function ConflictMap({ className }: MapProps) {
             aria-pressed={measureMode} className={toggle(measureMode)}>
             {swatch(measureMode, '#ffaa00')} Measure distance
           </button>
-          {!!used.length && <div className="mt-2 px-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px]">
+          {!!used.length && <div className="mt-2 px-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px]">
             {used.map(t => <span key={t} style={{ color: TAG_STYLE[t].color }}>{TAG_STYLE[t].icon} {t.toLowerCase()}</span>)}
           </div>}
-          <p className="mt-2 px-2 text-[10px] leading-snug text-[var(--text-secondary)]">
+          <p className="mt-2 px-2 text-[11px] leading-snug text-[var(--text-secondary)]">
             Stories {day ? `on ${day}` : `of the past ${hours} h`} that name a known place. Pins sit at the place named, not the impact point.
           </p>
           {!!empty.length && <div className="mt-2 px-2" aria-label="No data">
-            <div className="text-[10px] uppercase tracking-[1.5px] text-[var(--text-secondary)] mb-1">No data</div>
-            {empty.map(x => <div key={x.id} className="text-[10px] text-[var(--text-secondary)]">{x.label}: {x.empty}</div>)}
+            <div className="text-[11px] uppercase tracking-[1.5px] text-[var(--text-secondary)] mb-1">No data</div>
+            {empty.map(x => <div key={x.id} className="text-[11px] text-[var(--text-secondary)]">{x.label}: {x.empty}</div>)}
           </div>}
         </div>}
       </div>
@@ -881,9 +912,9 @@ export default function ConflictMap({ className }: MapProps) {
         .city-label, .aircraft-label, .naval-label, .drone-label {
           background: rgba(10, 14, 23, 0.9) !important;
           border: 1px solid rgba(30, 58, 95, 0.5) !important;
-          color: #94a3b8 !important;
+          color: #cbd5e1 !important;
           font-family: 'JetBrains Mono', monospace !important;
-          font-size: 9px !important;
+          font-size: 11px !important;
           padding: 1px 4px !important;
           border-radius: 2px !important;
           box-shadow: none !important;

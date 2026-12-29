@@ -14,7 +14,7 @@ export default function NewsFeed() {
     <div className="panel h-full flex flex-col">
       <div className="panel-header">
         News reports
-        <span className="ml-auto text-[9px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
+        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
           {news?.length || 0} items{news?.some(item => item.raw_id) ? ' · recorded reports' : ' · recording not established'}
         </span>
       </div>
@@ -35,7 +35,7 @@ export default function NewsFeed() {
               className="data-row flex items-start gap-2 hover:cursor-pointer block"
             >
               <span
-                className="text-[9px] font-bold px-1.5 py-0.5 rounded mt-0.5 shrink-0"
+                className="text-[11px] font-bold px-1.5 py-0.5 rounded mt-0.5 shrink-0"
                 style={{
                   backgroundColor: SOURCE_COLORS[item.source] || '#555',
                   color: '#fff',
@@ -47,7 +47,7 @@ export default function NewsFeed() {
                 <p className="text-sm leading-snug text-[var(--text-primary)]">
                   {item.title}
                 </p>
-                <span className="text-[9px] text-[var(--text-secondary)]">
+                <span className="text-[11px] text-[var(--text-secondary)]">
                   {item.pubDate ? `Published ${timeAgo(item.pubDate)}` : item.fetched_at ? `Collected ${new Date(item.fetched_at).toISOString()} · publication time not qualified` : 'Publication time unavailable'}
                 </span>
               </div>

@@ -99,7 +99,13 @@ fn google(s: &str) -> Option<String> {
 /// English text of s, at most EXCERPT characters like every stored text (a 280-character
 /// original can translate longer); s itself if the endpoint fails. Cached on disk.
 pub fn translate(s: &str) -> String {
-    if lang(s) == "en" {
+    translate_from(s, None)
+}
+
+/// As [`translate`], where `hint` is the language the source declares; without one
+/// the script decides ([`lang`]).
+pub fn translate_from(s: &str, hint: Option<&str>) -> String {
+    if hint.unwrap_or_else(|| lang(s)) == "en" {
         return s.to_string();
     }
     {
@@ -246,7 +252,10 @@ const VIOLENT: [&str; 3] = [
 /// translated, geocoded, classified, graded, with the event time it states and, in a
 /// region with a gazetteer, its incident detail (spec § Processing).
 pub fn observations(Y: &[(&Region, &Report, String)]) -> Vec<Obs> {
-    let E: Vec<String> = Y.iter().map(|(_, _, s)| translate(s)).collect();
+    let E: Vec<String> = Y
+        .iter()
+        .map(|(r, x, s)| translate_from(s, r.lang_of(&x.source_id)))
+        .collect();
     let K = classifier::predict(&E);
     Y.iter()
         .zip(E)
@@ -278,7 +287,7 @@ pub fn observations(Y: &[(&Region, &Report, String)]) -> Vec<Obs> {
                 kind,
                 t_event: when::event_time(&en, t, &r.timezone),
                 text_en: en,
-                lang: lang(text).into(),
+                lang: r.lang_of(&x.source_id).unwrap_or_else(|| lang(text)).into(),
                 credibility: credibility_single(r, &x.source_id),
                 names: g.names,
                 admin1: g.admin1,

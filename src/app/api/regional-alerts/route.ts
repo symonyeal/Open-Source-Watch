@@ -41,7 +41,9 @@ function scoreSeverity(title: string): 'critical' | 'high' | 'medium' | 'low' {
   return 'low';
 }
 
-function getAlertLevel(events: { severity: string; hoursAgo: number }[]): 'CLEAR' | 'MONITORING' | 'ALERT' | 'CRITICAL' {
+// A failed search is NO DATA, never CLEAR (after IRONSIGHT c4bad2c3, MIT).
+function getAlertLevel(events: { severity: string; hoursAgo: number }[] | null): 'NO DATA' | 'CLEAR' | 'MONITORING' | 'ALERT' | 'CRITICAL' {
+  if (!events) return 'NO DATA';
   // Only consider events from last 12 hours for alert level
   const recent = events.filter(e => e.hoursAgo < 12);
   if (recent.some(e => e.severity === 'critical')) return 'CRITICAL';
@@ -57,7 +59,7 @@ export async function GET(req: Request) {
   const countryQueries = server.countryQueries.map(c => ({ name: c.country, flag: c.flag, query: c.query }));
 
   // Fetch 3 countries at a time to avoid rate limiting Google
-  const results: { name: string; flag: string; events: CountryEvent[]; level: string }[] = [];
+  const results: { name: string; flag: string; events: CountryEvent[]; level: string; error?: string }[] = [];
 
   // Process in batches of 3
   for (let i = 0; i < countryQueries.length; i += 3) {
@@ -70,10 +72,12 @@ export async function GET(req: Request) {
             timeout: 8000,
             headers: { 'User-Agent': 'IronSight/1.0', 'Accept': 'application/rss+xml, text/xml, */*' },
           });
-          if (!res.ok) return { ...country, events: [] };
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
           const text = await res.text();
           const doc = parseXML(text);
+          // A consent or "unusual traffic" page also answers 200, but it is not a feed.
+          if (doc.getElementsByTagName('channel').length === 0) throw new Error('not an RSS feed');
           const items = doc.getElementsByTagName('item');
           const events: CountryEvent[] = [];
           const now = Date.now();
@@ -104,8 +108,8 @@ export async function GET(req: Request) {
           }
 
           return { ...country, events };
-        } catch {
-          return { ...country, events: [] };
+        } catch (err) {
+          return { ...country, events: null, error: err instanceof Error ? err.message : String(err) };
         }
       })
     );
@@ -116,15 +120,16 @@ export async function GET(req: Request) {
         results.push({
           name: c.name,
           flag: c.flag,
-          events: c.events,
+          events: c.events ?? [],
           level: getAlertLevel(c.events),
+          ...('error' in c && c.error ? { error: c.error } : {}),
         });
       }
     }
   }
 
   // Sort: most active first
-  const levelOrder: Record<string, number> = { CRITICAL: 0, ALERT: 1, MONITORING: 2, CLEAR: 3 };
+  const levelOrder: Record<string, number> = { CRITICAL: 0, ALERT: 1, MONITORING: 2, 'NO DATA': 3, CLEAR: 4 };
   results.sort((a, b) => (levelOrder[a.level] ?? 3) - (levelOrder[b.level] ?? 3));
 
   return NextResponse.json({

@@ -16,10 +16,11 @@ fn T() -> Time {
     at(2026, 10, 24, 0, 0, 0)
 }
 
+/// The fixtures are South Asian, so a regional code resolves to that region.
 fn source(code: &str) -> Source {
     feeds::sources(regions::all())
         .into_iter()
-        .find(|s| s.code == code)
+        .find(|s| s.code == code && ["global", "south-asia"].contains(&s.region.as_str()))
         .unwrap_or_else(|| panic!("no source {code}"))
 }
 
@@ -312,9 +313,12 @@ fn bulk_import() {
     let invalid = csv.replace("Cape of Good Hope", "Unverified location");
     assert!(cycle::import_portwatch(invalid.into_bytes()).is_err());
     assert_eq!(context::view(region, collect::now())["series"], json!([]));
-    assert_eq!(cycle::import_portwatch(csv.into_bytes()).unwrap(), 7);
+    // One series per crossing in the Hub layer; every region shows them all.
+    let n = feeds::bulk_sources().len();
+    assert_eq!(n, 9);
+    assert_eq!(cycle::import_portwatch(csv.into_bytes()).unwrap(), n);
     let regional = context::view(region, collect::now());
-    assert_eq!(regional["series"].as_array().unwrap().len(), 7);
+    assert_eq!(regional["series"].as_array().unwrap().len(), n);
     assert!(
         regional["series"][0]["weeks"]
             .as_array()
@@ -323,7 +327,7 @@ fn bulk_import() {
     );
     let result = context::corridors(collect::now());
     let series = result["series"].as_array().unwrap();
-    assert_eq!(series.len(), 7);
+    assert_eq!(series.len(), n);
     for s in series {
         assert_eq!(s["archive_only"], true);
         assert_eq!(s["weeks"][0]["end"], "2024-01-07");

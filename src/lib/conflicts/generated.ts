@@ -341,6 +341,795 @@ const RAW: Raw[] = [
     }
   },
   {
+    "key": "caribbean",
+    "label": "CUBA / CARIBBEAN",
+    "theater": "OSINT COMMAND CENTER // UNCLASSIFIED",
+    "client": {
+      "mapZoom": 6,
+      "cities": [
+        {
+          "name": "Havana",
+          "lat": 23.1136,
+          "lon": -82.3666,
+          "country": "Cuba",
+          "capital": true
+        },
+        {
+          "name": "Pinar del Río",
+          "lat": 22.4175,
+          "lon": -83.6981,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Mariel",
+          "lat": 22.9936,
+          "lon": -82.7539,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Matanzas",
+          "lat": 23.0411,
+          "lon": -81.5775,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Cienfuegos",
+          "lat": 22.1461,
+          "lon": -80.4356,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Santa Clara",
+          "lat": 22.4069,
+          "lon": -79.9649,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Camagüey",
+          "lat": 21.3808,
+          "lon": -77.9169,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Holguín",
+          "lat": 20.8872,
+          "lon": -76.2631,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Santiago de Cuba",
+          "lat": 20.0247,
+          "lon": -75.8219,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Guantánamo",
+          "lat": 20.1444,
+          "lon": -75.2092,
+          "country": "Cuba",
+          "capital": false
+        },
+        {
+          "name": "Guantanamo Bay (US base)",
+          "lat": 19.906,
+          "lon": -75.134,
+          "country": "United States",
+          "capital": false
+        },
+        {
+          "name": "Miami",
+          "lat": 25.7617,
+          "lon": -80.1918,
+          "country": "United States",
+          "capital": false
+        },
+        {
+          "name": "Key West",
+          "lat": 24.5551,
+          "lon": -81.78,
+          "country": "United States",
+          "capital": false
+        },
+        {
+          "name": "Nassau",
+          "lat": 25.0443,
+          "lon": -77.3504,
+          "country": "Bahamas",
+          "capital": true
+        },
+        {
+          "name": "Kingston",
+          "lat": 17.9712,
+          "lon": -76.7936,
+          "country": "Jamaica",
+          "capital": true
+        },
+        {
+          "name": "Port-au-Prince",
+          "lat": 18.5944,
+          "lon": -72.3074,
+          "country": "Haiti",
+          "capital": true
+        },
+        {
+          "name": "Cancún",
+          "lat": 21.1619,
+          "lon": -86.8515,
+          "country": "Mexico",
+          "capital": false
+        }
+      ],
+      "cityColors": {
+        "Cuba": "#ff6666",
+        "United States": "#66ccff",
+        "default": "#999999"
+      },
+      "launchSites": [],
+      "strikeLocations": {
+        "havana": [
+          23.11,
+          -82.37
+        ],
+        "la habana": [
+          23.11,
+          -82.37
+        ],
+        "san antonio de los ba": [
+          22.87,
+          -82.51
+        ],
+        "mariel": [
+          22.99,
+          -82.75
+        ],
+        "bejucal": [
+          22.93,
+          -82.39
+        ],
+        "pinar del r": [
+          22.42,
+          -83.7
+        ],
+        "artemisa": [
+          22.81,
+          -82.76
+        ],
+        "matanzas": [
+          23.04,
+          -81.58
+        ],
+        "varadero": [
+          23.16,
+          -81.25
+        ],
+        "cienfuegos": [
+          22.15,
+          -80.44
+        ],
+        "santa clara": [
+          22.41,
+          -79.96
+        ],
+        "villa clara": [
+          22.41,
+          -79.96
+        ],
+        "sancti sp": [
+          21.93,
+          -79.44
+        ],
+        "ciego de": [
+          21.84,
+          -78.76
+        ],
+        "camagüey": [
+          21.38,
+          -77.92
+        ],
+        "camaguey": [
+          21.38,
+          -77.92
+        ],
+        "las tunas": [
+          20.96,
+          -76.95
+        ],
+        "holguín": [
+          20.89,
+          -76.26
+        ],
+        "holguin": [
+          20.89,
+          -76.26
+        ],
+        "bayamo": [
+          20.38,
+          -76.64
+        ],
+        "santiago de cuba": [
+          20.02,
+          -75.82
+        ],
+        "isla de la juventud": [
+          21.75,
+          -82.85
+        ],
+        "isle of youth": [
+          21.75,
+          -82.85
+        ],
+        "guantanamo bay": [
+          19.91,
+          -75.13
+        ],
+        "guantánamo bay": [
+          19.91,
+          -75.13
+        ],
+        "guantanamo naval": [
+          19.91,
+          -75.13
+        ],
+        "guantánamo": [
+          20.14,
+          -75.21
+        ],
+        "guantanamo": [
+          20.14,
+          -75.21
+        ],
+        "key west": [
+          24.56,
+          -81.78
+        ],
+        "florida straits": [
+          24.0,
+          -81.0
+        ],
+        "windward passage": [
+          20.0,
+          -73.8
+        ]
+      },
+      "strikeTargets": [
+        [
+          "havana",
+          "Havana"
+        ],
+        [
+          "la habana",
+          "Havana"
+        ],
+        [
+          "san antonio de los ba",
+          "San Antonio de los Baños"
+        ],
+        [
+          "mariel",
+          "Mariel"
+        ],
+        [
+          "bejucal",
+          "Bejucal"
+        ],
+        [
+          "pinar del r",
+          "Pinar del Río"
+        ],
+        [
+          "artemisa",
+          "Artemisa"
+        ],
+        [
+          "matanzas",
+          "Matanzas"
+        ],
+        [
+          "varadero",
+          "Varadero"
+        ],
+        [
+          "cienfuegos",
+          "Cienfuegos"
+        ],
+        [
+          "santa clara",
+          "Santa Clara"
+        ],
+        [
+          "villa clara",
+          "Villa Clara"
+        ],
+        [
+          "sancti sp",
+          "Sancti Spíritus"
+        ],
+        [
+          "ciego de",
+          "Ciego de Ávila"
+        ],
+        [
+          "camagüey",
+          "Camagüey"
+        ],
+        [
+          "camaguey",
+          "Camagüey"
+        ],
+        [
+          "las tunas",
+          "Las Tunas"
+        ],
+        [
+          "holguín",
+          "Holguín"
+        ],
+        [
+          "holguin",
+          "Holguín"
+        ],
+        [
+          "bayamo",
+          "Bayamo"
+        ],
+        [
+          "santiago de cuba",
+          "Santiago de Cuba"
+        ],
+        [
+          "isla de la juventud",
+          "Isle of Youth"
+        ],
+        [
+          "isle of youth",
+          "Isle of Youth"
+        ],
+        [
+          "guantanamo bay",
+          "Guantanamo Bay (US base)"
+        ],
+        [
+          "guantánamo bay",
+          "Guantanamo Bay (US base)"
+        ],
+        [
+          "guantanamo naval",
+          "Guantanamo Bay (US base)"
+        ],
+        [
+          "guantánamo",
+          "Guantánamo"
+        ],
+        [
+          "guantanamo",
+          "Guantánamo"
+        ],
+        [
+          "key west",
+          "Key West"
+        ],
+        [
+          "florida straits",
+          "Florida Straits"
+        ],
+        [
+          "windward passage",
+          "Windward Passage"
+        ]
+      ],
+      "alertCities": {},
+      "missileOrigins": [],
+      "flightColors": [],
+      "navyColors": {},
+      "timeZones": [
+        {
+          "label": "HAV",
+          "zone": "America/Havana",
+          "flag": "🇨🇺"
+        },
+        {
+          "label": "DC",
+          "zone": "America/New_York",
+          "flag": "🇺🇸"
+        },
+        {
+          "label": "UTC",
+          "zone": "UTC",
+          "flag": "🌐"
+        }
+      ],
+      "sourceColors": {},
+      "navyOrder": [],
+      "countryColors": {},
+      "regionBoxes": [
+        {
+          "name": "Guantánamo",
+          "latMin": 19.8,
+          "latMax": 20.6,
+          "lonMin": -75.6,
+          "lonMax": -74.1
+        },
+        {
+          "name": "Isle of Youth",
+          "latMin": 21.4,
+          "latMax": 22.0,
+          "lonMin": -83.2,
+          "lonMax": -82.5
+        },
+        {
+          "name": "Western Cuba",
+          "latMin": 21.7,
+          "latMax": 23.4,
+          "lonMin": -85.1,
+          "lonMax": -81.0
+        },
+        {
+          "name": "Central Cuba",
+          "latMin": 20.6,
+          "latMax": 23.3,
+          "lonMin": -81.0,
+          "lonMax": -77.6
+        },
+        {
+          "name": "Eastern Cuba",
+          "latMin": 19.7,
+          "latMax": 21.8,
+          "lonMin": -77.8,
+          "lonMax": -74.0
+        }
+      ],
+      "alertSystemName": "no public siren feed",
+      "alertStatusTitle": "CUBA ALERT STATUS",
+      "hasDroneTracker": false,
+      "alertFallbackCenter": [
+        21.8,
+        -79.5
+      ],
+      "defaultMissileOrigin": [
+        21.8,
+        -79.5
+      ],
+      "defaultRegion": "Cuba area",
+      "mapCenter": [
+        21.8,
+        -79.5
+      ],
+      "layerNotes": {
+        "fires": "Cane fields are burned from about December to April, so heat inland is often farming, not fighting."
+      }
+    },
+    "server": {
+      "strikeQueries": [
+        "Cuba+airstrike+OR+\"military+strike\"+OR+missile+OR+drone+-\"missile+crisis\"+when:7d",
+        "Havana+OR+Guantanamo+attack+OR+explosion+OR+strike+military+when:7d"
+      ],
+      "countryAttribution": [
+        {
+          "match": [
+            "guantanamo bay",
+            "guantánamo bay",
+            "florida",
+            "miami",
+            "key west"
+          ],
+          "country": "United States"
+        },
+        {
+          "match": [
+            "venezuela",
+            "caracas"
+          ],
+          "country": "Venezuela"
+        },
+        {
+          "match": [
+            "cuba",
+            "havana",
+            "guant"
+          ],
+          "country": "Cuba"
+        }
+      ],
+      "defaultCountry": "Caribbean",
+      "conflictQueries": [
+        "Cuba United States military warship OR troops OR strike OR blockade when:7d",
+        "Cuba Havana OR Guantanamo OR \"Southern Command\" military OR airspace OR explosion when:7d"
+      ],
+      "conflictLocations": [
+        {
+          "match": [
+            "guantanamo bay",
+            "guantánamo bay",
+            "guantanamo naval"
+          ],
+          "location": "Guantanamo Bay (US base)"
+        },
+        {
+          "match": [
+            "havana"
+          ],
+          "location": "Havana, Cuba"
+        },
+        {
+          "match": [
+            "mariel"
+          ],
+          "location": "Mariel, Cuba"
+        },
+        {
+          "match": [
+            "matanzas"
+          ],
+          "location": "Matanzas, Cuba"
+        },
+        {
+          "match": [
+            "cienfuegos"
+          ],
+          "location": "Cienfuegos, Cuba"
+        },
+        {
+          "match": [
+            "santiago de cuba"
+          ],
+          "location": "Santiago de Cuba, Cuba"
+        },
+        {
+          "match": [
+            "key west"
+          ],
+          "location": "Key West, Florida"
+        },
+        {
+          "match": [
+            "cuba"
+          ],
+          "location": "Cuba"
+        },
+        {
+          "match": [
+            "caribbean"
+          ],
+          "location": "Caribbean"
+        }
+      ],
+      "countryQueries": [
+        {
+          "country": "Cuba",
+          "flag": "🇨🇺",
+          "query": "Cuba+(military+OR+mobilization+OR+blackout+OR+explosion)+when:7d"
+        },
+        {
+          "country": "United States",
+          "flag": "🇺🇸",
+          "query": "Cuba+(Pentagon+OR+\"Southern+Command\"+OR+warship+OR+blockade)+when:7d"
+        },
+        {
+          "country": "Venezuela",
+          "flag": "🇻🇪",
+          "query": "Venezuela+Cuba+(military+OR+oil+OR+tanker)+when:7d"
+        },
+        {
+          "country": "Mexico",
+          "flag": "🇲🇽",
+          "query": "Mexico+Cuba+(oil+OR+tanker+OR+embassy)+when:7d"
+        },
+        {
+          "country": "Bahamas",
+          "flag": "🇧🇸",
+          "query": "Bahamas+Cuba+(migrants+OR+airspace+OR+warship)+when:7d"
+        },
+        {
+          "country": "Jamaica",
+          "flag": "🇯🇲",
+          "query": "Jamaica+Cuba+(airspace+OR+evacuation+OR+embassy)+when:7d"
+        },
+        {
+          "country": "Haiti",
+          "flag": "🇭🇹",
+          "query": "Haiti+Cuba+(migrants+OR+\"Windward+Passage\")+when:7d"
+        },
+        {
+          "country": "Russia",
+          "flag": "🇷🇺",
+          "query": "Russia+Cuba+(warship+OR+military+OR+oil)+when:7d"
+        }
+      ],
+      "telegramChannels": [
+        {
+          "name": "cibercuba",
+          "label": "CiberCuba",
+          "color": "#0077cc",
+          "lang": "es"
+        },
+        {
+          "name": "DirectorioCubano",
+          "label": "Directorio Cubano",
+          "color": "#e67e22",
+          "lang": "es"
+        },
+        {
+          "name": "cubacute",
+          "label": "Cuba Bajo Lupa",
+          "color": "#8e44ad",
+          "lang": "es"
+        },
+        {
+          "name": "periodicocubano",
+          "label": "Periódico Cubano",
+          "color": "#2a7fff",
+          "lang": "es"
+        },
+        {
+          "name": "oncubanews",
+          "label": "OnCuba",
+          "color": "#16a085",
+          "lang": "es"
+        },
+        {
+          "name": "CubaNoticias_360",
+          "label": "Cuba Noticias 360",
+          "color": "#2e8bc0",
+          "lang": "es"
+        },
+        {
+          "name": "MartiNoticiasOficial",
+          "label": "Martí Noticias (US-funded)",
+          "color": "#44aacc",
+          "lang": "es"
+        },
+        {
+          "name": "PresidenciaCuba",
+          "label": "Cuban Presidency (state)",
+          "color": "#c8102e",
+          "lang": "es"
+        },
+        {
+          "name": "cubadebate",
+          "label": "Cubadebate (state)",
+          "color": "#cc5544",
+          "lang": "es"
+        },
+        {
+          "name": "PeriodicoGranma",
+          "label": "Granma (state)",
+          "color": "#aa4444",
+          "lang": "es"
+        },
+        {
+          "name": "OSINTdefender",
+          "label": "OSINT Defender",
+          "color": "#00aaff"
+        }
+      ],
+      "alertProvider": "none",
+      "firesBBox": {
+        "latMin": 17.0,
+        "latMax": 27.5,
+        "lonMin": -87.5,
+        "lonMax": -72.0
+      },
+      "flightsBBox": {
+        "latMin": 17.0,
+        "latMax": 27.5,
+        "lonMin": -87.5,
+        "lonMax": -72.0
+      },
+      "flightsCenter": {
+        "lat": 21.8,
+        "lon": -79.5,
+        "dist": 988
+      },
+      "newsFeeds": [
+        {
+          "url": "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
+          "name": "BBC"
+        },
+        {
+          "url": "https://rss.nytimes.com/services/xml/rss/nyt/Americas.xml",
+          "name": "NYT"
+        },
+        {
+          "url": "https://www.aljazeera.com/xml/rss/all.xml",
+          "name": "Al Jazeera"
+        },
+        {
+          "url": "https://www.theguardian.com/world/cuba/rss",
+          "name": "Guardian",
+          "unfiltered": true
+        },
+        {
+          "url": "https://moxie.foxnews.com/google-publisher/world.xml",
+          "name": "Fox News"
+        },
+        {
+          "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
+          "name": "WSJ"
+        },
+        {
+          "url": "https://havanatimes.org/feed/",
+          "name": "Havana Times",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.14ymedio.com/rss/",
+          "name": "14ymedio",
+          "unfiltered": true,
+          "lang": "es"
+        },
+        {
+          "url": "https://www.cubanet.org/feed/",
+          "name": "CubaNet",
+          "unfiltered": true,
+          "lang": "es"
+        },
+        {
+          "url": "https://www.diariodecuba.com/rss.xml",
+          "name": "Diario de Cuba",
+          "unfiltered": true,
+          "lang": "es"
+        },
+        {
+          "url": "https://oncubanews.com/feed/",
+          "name": "OnCuba",
+          "unfiltered": true,
+          "lang": "es"
+        },
+        {
+          "url": "https://www.cubanews.acn.cu/?format=feed",
+          "name": "ACN (state)",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Cuba+US+military&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Cuba+warship+OR+strike+OR+blockade+-%22missile+crisis%22&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.usni.org/feed",
+          "name": "USNI News"
+        },
+        {
+          "url": "https://breakingdefense.com/feed/",
+          "name": "Breaking Def"
+        },
+        {
+          "url": "https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml",
+          "name": "Mil Times"
+        },
+        {
+          "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10",
+          "name": "DoD"
+        }
+      ],
+      "newsRelevanceKeywords": {
+        "regex": "\\bcuba\\b|\\bcubans\\b|\\bcuban (?:government|military|navy|army|forces|officials?|president|leaders?|exiles?|migrants?|coast|waters|airspace|grid|people)|havana|guant[aá]namo|d[ií]az-?canel|southern command|southcom|caribbean|florida straits|windward passage",
+        "flags": "i"
+      },
+      "polymarketKeywords": {
+        "regex": "\\bcuba\\b|\\bcubans\\b|havana|d[ií]az-?canel|guant[aá]namo",
+        "flags": "i"
+      },
+      "polymarketExclude": {
+        "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|baseball|boxing|oscar|grammy|crypto|bitcoin",
+        "flags": "i"
+      }
+    }
+  },
+  {
     "key": "hormuz",
     "label": "HORMUZ",
     "theater": "OSINT COMMAND CENTER // UNCLASSIFIED",

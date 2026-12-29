@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useConflictFeed } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
 import { playAlertSound } from '@/lib/generateAlert';
+import { SNAPSHOT } from '@/lib/snapshot';
 import type { AlertData, DroneData } from '@/lib/types/api';
 
 const TYPE_ICONS: Record<string, string> = {
@@ -44,7 +45,7 @@ export default function AlertsPanel() {
   useEffect(() => {
     if (!data) return;
 
-    if (data.status === 'ACTIVE' && prevStatus.current !== 'ACTIVE' && soundEnabled && hasInteracted) {
+    if (!SNAPSHOT && data.status === 'ACTIVE' && prevStatus.current !== 'ACTIVE' && soundEnabled && hasInteracted) {
       // Play urgent sound for new alerts
       playAlertSound('urgent');
 
@@ -63,7 +64,7 @@ export default function AlertsPanel() {
 
   // Request notification permission
   useEffect(() => {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    if (!SNAPSHOT && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       Notification.requestPermission();
     }
   }, []);
@@ -78,7 +79,7 @@ export default function AlertsPanel() {
   const stateLabel = isActive
     ? `${data.activeCount} ALERT${drones.length ? ` · ${drones.length} TRK` : ''}`
     : isClear
-      ? drones.length ? `${drones.length} TRK` : 'ALL CLEAR'
+      ? drones.length ? `${drones.length} TRK` : SNAPSHOT ? 'NONE AT SNAPSHOT' : 'ALL CLEAR'
       : isUnavailable ? 'UNAVAILABLE'
         : loading ? 'CHECKING' : `STATUS UNKNOWN${drones.length ? ` · ${drones.length} TRK` : ''}`;
 
@@ -97,8 +98,8 @@ export default function AlertsPanel() {
         />
         {config.client.alertStatusTitle}
         <div className="ml-auto flex items-center gap-2">
-          {/* Sound toggle */}
-          <button
+          {/* Sound toggle (live only) */}
+          {!SNAPSHOT && <button
             onClick={() => {
               setSoundEnabled(!soundEnabled);
               if (!soundEnabled && hasInteracted) {
@@ -114,7 +115,7 @@ export default function AlertsPanel() {
             title={soundEnabled ? 'Sound alerts ON' : 'Sound alerts OFF'}
           >
             {soundEnabled ? '🔔' : '🔕'}
-          </button>
+          </button>}
           <span className="text-[9px] font-normal normal-case tracking-normal"
             style={{ color: stateColor }}
           >
@@ -191,6 +192,13 @@ export default function AlertsPanel() {
             {isClear
               ? `No oblast air-raid sirens active · tracking ${drones.length} inbound threat${drones.length > 1 ? 's' : ''} above`
               : `Alert status is ${isUnavailable ? 'unavailable' : 'unknown'} · tracking ${drones.length} inbound threat${drones.length > 1 ? 's' : ''} above`}
+          </div>
+        ) : isClear && SNAPSHOT ? (
+          <div className="p-3 text-[11px] text-[var(--text-secondary)]">
+            No active alerts from {alertSystemName} when this snapshot was recorded
+            ({data?.lastChecked ? data.lastChecked.slice(0, 16).replace('T', ' ') + ' UTC' : 'time not stated'}).
+            A snapshot cannot show alerts raised since.
+            {!!data.alerts.length && <AlertRows alerts={data.alerts} label="Recently ended" />}
           </div>
         ) : isClear ? (
           <div className="flex flex-col items-center justify-center h-full p-4">

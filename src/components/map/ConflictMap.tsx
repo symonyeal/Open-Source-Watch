@@ -5,8 +5,9 @@ import { useConflictFeed } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
 import type { ColorMatchRule } from '@/lib/conflicts';
 import { esc } from '@/lib/escapeHtml';
-import type { FlightData, NavalData, AlertData, StrikeEvent as StrikeData, TelegramData, DroneData } from '@/lib/types/api';
-import type { ConflictEvent } from '@/types';
+import type { FlightData, NavalData, AlertData, DroneData } from '@/lib/types/api';
+import { useMonitor } from '@/components/shell/data';
+import { jitter, tagStyle, TAG_STYLE } from '@/lib/tags';
 import { useGnssLayer } from './gnssLayer';
 
 let L: typeof import('leaflet') | null = null;
@@ -179,9 +180,12 @@ export default function ConflictMap({ className }: MapProps) {
   const { data: flights } = useConflictFeed<FlightData>('/api/flights', 180000);
   const { data: naval } = useConflictFeed<NavalData>('/api/ships', 300000);
   const { data: alerts } = useConflictFeed<AlertData>('/api/alerts', 15000);
-  const { data: conflicts } = useConflictFeed<ConflictEvent[]>('/api/conflicts', 180000);
-  const { data: strikes } = useConflictFeed<StrikeData[]>('/api/strikes', 120000);
-  const { data: telegram } = useConflictFeed<TelegramData>('/api/telegram', 60000);
+  // Story markers come from the monitor's one event list, so map and drawer agree.
+  const { shown, selected, select, sensors, window: hours, day } = useMonitor();
+  const strikeMarkersRef = useRef<Map<string, L.Marker>>(new Map());
+  const [pins, setPins] = useState(0);
+  // Open on wide screens; on phones the card would cover most of the map.
+  const [cardOpen, setCardOpen] = useState(() => window.innerWidth >= 640);
   const { data: droneData } = useConflictFeed<DroneData>('/api/drones', 20000);
 
   const [showMilAir, setShowMilAir] = useState(true);
@@ -374,6 +378,8 @@ export default function ConflictMap({ className }: MapProps) {
       marker.bindTooltip(esc(city.name), { permanent: city.capital, direction: 'right', offset: [8, 0], className: 'city-label' });
       marker.bindPopup(''); // Will be set dynamically on click
       cityLayerRef.current!.addLayer(marker);
+      // A layer with a popup takes keyboard focus; give the focus stop a name.
+      marker.getElement()?.setAttribute('aria-label', `${city.name}: reports naming it`);
       cityMarkersRef.current.set(city.name, marker);
     });
     citiesDrawnRef.current = true;
@@ -390,9 +396,9 @@ export default function ConflictMap({ className }: MapProps) {
       // Find recent strikes mentioning this city/country
       const cityKey = city.name.toLowerCase();
       const countryKey = city.country.toLowerCase();
-      const recentStrikes = (conflicts || [])
+      const recentStrikes = shown
         .filter(e => {
-          const text = `${e.description} ${e.location}`.toLowerCase();
+          const text = `${e.title} ${e.place}`.toLowerCase();
           return text.includes(cityKey) || text.includes(countryKey);
         })
         .slice(0, 3);
@@ -425,24 +431,24 @@ export default function ConflictMap({ className }: MapProps) {
         html += `<div style="margin-top:6px;border-top:1px solid #ddd;padding-top:4px;">`;
         html += `<strong style="color:#ff6600;font-size:10px;">RECENT EVENTS</strong><br/>`;
         recentStrikes.forEach(s => {
-          const timeStr = new Date(s.date).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+          const timeStr = new Date(s.t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           html += `<div style="margin:2px 0;font-size:10px;">`;
-          html += `<span style="color:${s.type === 'STRIKE' ? '#ff3300' : s.type === 'DRONE' ? '#ff6600' : '#666'};font-weight:bold;">${esc(s.type)}</span> `;
-          html += `${esc(s.description.substring(0, 80))}${s.description.length > 80 ? '...' : ''}`;
-          html += `<br/><span style="color:#999;font-size:9px;">${esc(s.source)} • ${timeStr}</span>`;
+          html += `<span style="color:${tagStyle(s.tags[0]).color};font-weight:bold;">${esc(s.tags[0].toLowerCase())}</span> `;
+          html += `${esc(s.title.substring(0, 80))}${s.title.length > 80 ? '...' : ''}`;
+          html += `<br/><span style="color:#999;font-size:9px;">${esc(s.sources.join(', '))} • ${timeStr}</span>`;
           html += `</div>`;
         });
         html += `</div>`;
       }
 
       if (recentStrikes.length === 0 && activeAlerts.length === 0) {
-        html += `<div style="margin-top:4px;color:#999;font-size:10px;">No recent events reported</div>`;
+        html += `<div style="margin-top:4px;color:#999;font-size:10px;">No stories in the selected window</div>`;
       }
 
       html += `</div>`;
       marker.setPopupContent(html);
     });
-  }, [mounted, conflicts, alerts]);
+  }, [mounted, shown, alerts]);
 
   // City/air/naval visibility toggles
   useEffect(() => { if (mapRef.current && cityLayerRef.current) { showCities ? mapRef.current.addLayer(cityLayerRef.current) : mapRef.current.removeLayer(cityLayerRef.current); } }, [showCities]);
@@ -746,111 +752,46 @@ export default function ConflictMap({ className }: MapProps) {
     prevAlertStatusRef.current = alerts?.status || 'CLEAR';
   }, [mounted, alerts]);
 
-  // === STRIKE MARKERS from conflict feed, strikes API, AND Telegram ===
+  // === STORY MARKERS: stories in the window that name a known place ===
+  // The position is the named place (plus a fixed offset per story), not an impact point.
   useEffect(() => {
     if (!L || !strikeLayerRef.current || !mapRef.current) return;
-
     strikeLayerRef.current.clearLayers();
-
-    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
-    const plotted = new Set<string>(); // Dedup by title prefix
-    const plottedLocations = new Set<string>(); // Dedup Telegram by location
-
-    // Merge news data sources into a common format
-    const allStrikes: { title: string; date: string; source: string; type: string; fromTelegram?: boolean }[] = [];
-
-    // From conflicts API (priority — plotted first)
-    if (conflicts) {
-      conflicts.forEach(e => {
-        if (e.type === 'STRIKE' || e.type === 'DRONE') {
-          allStrikes.push({ title: e.description, date: e.date, source: e.source, type: e.type });
-        }
-      });
-    }
-
-    // From strikes API (priority — plotted first)
-    if (strikes) {
-      strikes.forEach(s => {
-        if (s.category === 'MISSILE' || s.category === 'STRIKE' || s.category === 'DRONE') {
-          allStrikes.push({ title: s.title, date: s.date, source: s.source, type: s.category });
-        }
-      });
-    }
-
-    // From Telegram posts (added last so they only fill gaps)
-    if (telegram?.posts) {
-      telegram.posts.forEach(post => {
-        const t = post.text.toLowerCase();
-        // Only include posts that mention strike-related keywords
-        const strikeWords = ['strike', 'struck', 'hit', 'attack', 'bomb', 'missile', 'rocket',
-          'drone', 'target', 'destroy', 'intercept', 'fire', 'launch', 'blast', 'explosion',
-          'airstrike', 'killed', 'impact', 'barrage'];
-        if (!strikeWords.some(w => t.includes(w))) return;
-
-        let type = 'STRIKE';
-        if (t.match(/missile|ballistic/)) type = 'MISSILE';
-        else if (t.match(/drone|uav|shahed/)) type = 'DRONE';
-        else if (t.match(/rocket/)) type = 'ROCKET';
-        else if (t.match(/airstrike|air strike/)) type = 'AIRSTRIKE';
-
-        allStrikes.push({
-          title: post.text.length > 200 ? post.text.substring(0, 200) + '...' : post.text,
-          date: post.date,
-          source: `Telegram: ${post.channelLabel}`,
-          type,
-          fromTelegram: true,
-        });
-      });
-    }
-
-    allStrikes.forEach(event => {
-      const t = new Date(event.date).getTime();
-      if (isNaN(t) || t < cutoff) return;
-
-      // Dedup by title
-      const key = event.title.toLowerCase().substring(0, 40);
-      if (plotted.has(key)) return;
-
-      const geo = geocodeStrike(event.title, '', cfg.strikeTargets, cfg.strikeLocations);
-      if (!geo) return;
-
-      // If this is from Telegram, skip if a news source already has a marker at this location
-      if (event.fromTelegram && plottedLocations.has(geo.place.toLowerCase())) return;
-
-      plotted.add(key);
-      plottedLocations.add(geo.place.toLowerCase());
-
-      const pos: [number, number] = [
-        geo.coords[0] + (Math.random() - 0.5) * 0.15,
-        geo.coords[1] + (Math.random() - 0.5) * 0.15,
-      ];
-
-      const timeStr = new Date(event.date).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const typeColor = event.type === 'MISSILE' ? '#ff0044' : event.type === 'DRONE' ? '#ff6600' : '#ff3300';
-      const sourceTag = event.fromTelegram ? '📡 ' : '';
-      const popupHtml = `
-        <div style="font-family:monospace;font-size:11px;color:#000;min-width:220px;max-width:300px;">
-          <strong style="color:${typeColor};font-size:12px;">${esc(event.type)} — ${esc(geo.place)}</strong><br/>
-          <div style="margin:4px 0;line-height:1.4;">${esc(event.title)}</div>
-          <em style="color:#666;font-size:9px;">${sourceTag}${esc(event.source)} • ${timeStr}</em>
-        </div>
-      `;
-
-      const marker = L!.marker(pos, {
-        icon: L!.divIcon({
+    strikeMarkersRef.current.clear();
+    for (const e of shown) {
+      if (e.tags.every(t => t === 'REPORT')) continue;
+      const geo = geocodeStrike(e.title, '', cfg.strikeTargets, cfg.strikeLocations);
+      if (!geo) continue;
+      const [dy, dx] = jitter(e.key);
+      const { icon, color } = tagStyle(e.tags[0]);
+      const time = new Date(e.t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const marker = L.marker([geo.coords[0] + dy, geo.coords[1] + dx], {
+        title: `${e.tags[0].toLowerCase()} · ${geo.place}`,
+        icon: L.divIcon({
           className: 'strike-marker',
-          html: `<div style="width:22px;height:22px;position:relative;cursor:pointer;">
-            <div style="position:absolute;inset:0;background:radial-gradient(circle,${typeColor} 25%,${typeColor}44 55%,transparent 70%);border-radius:50%;animation:alert-flash 1.5s ease-in-out infinite;"></div>
-            <div style="position:absolute;inset:2px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:bold;text-shadow:0 0 4px ${typeColor};">✦</div>
-          </div>`,
+          html: `<div class="story-dot" style="--c:${color}"><span>${icon}</span></div>`,
           iconSize: [22, 22], iconAnchor: [11, 11],
         }),
-      }).addTo(strikeLayerRef.current!);
-      marker.bindPopup(popupHtml);
-    });
+      }).addTo(strikeLayerRef.current);
+      marker.bindPopup(`
+        <div style="font-size:12px;color:#000;min-width:220px;max-width:300px;">
+          <strong style="color:${color};">${esc(e.tags.map(t => t.toLowerCase()).join(' · '))} — ${esc(geo.place)}</strong>
+          <div style="margin:4px 0;line-height:1.35;">${esc(e.title)}</div>
+          <div style="color:#555;font-size:10px;">${esc(e.sources.join(', '))} · ${time}</div>
+          <div style="color:#777;font-size:10px;margin-top:2px;">Reported, not verified. Pin at the named place.</div>
+          ${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer" style="font-size:10px;">Open the report</a>` : ''}
+        </div>`, { autoPan: false });
+      marker.on('click', () => select(e.key));
+      strikeMarkersRef.current.set(e.key, marker);
+    }
+    setPins(strikeMarkersRef.current.size);
+  }, [mounted, shown]);
 
-    console.log(`[MAP] Plotted ${plotted.size} strike markers`);
-  }, [mounted, conflicts, strikes, telegram]);
+  // A story selected in the drawer opens its marker, if it has one.
+  useEffect(() => {
+    const m = strikeMarkersRef.current.get(selected);
+    if (m && mapRef.current?.hasLayer(m)) m.openPopup();
+  }, [selected]);
 
   // === MISSILE RANGE RINGS ===
   useEffect(() => {
@@ -881,52 +822,60 @@ export default function ConflictMap({ className }: MapProps) {
     });
   }, [showRangeRings]);
 
+  const toggle = (on: boolean) => `flex items-center gap-1.5 w-full px-2 py-1 rounded text-left text-[11px] hover:bg-[rgba(255,255,255,0.04)] ${on ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] opacity-60'}`;
+  const swatch = (on: boolean, color: string) => <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: on ? color : 'transparent', border: `1px solid ${color}` }} />;
+  const empty = sensors.filter(x => x.n === 0);
+  const used = [...new Set(shown.map(e => e.tags[0]))].filter(t => t !== 'REPORT' && TAG_STYLE[t]);
+
   return (
-    <div className={`panel ${className || ''} flex flex-col`}>
-      <div className="panel-header shrink-0 flex-wrap-reverse">
-        <span className="status-dot" />
-        <span className="shrink-0">THEATER MAP</span>
-        <div className="ml-auto flex items-center gap-1 flex-wrap justify-end">
-          <button onClick={() => setShowMilAir(!showMilAir)} className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: showMilAir ? '#00aaff' : 'var(--text-secondary)', borderColor: showMilAir ? '#00aaff' : 'var(--border-color)', background: showMilAir ? 'rgba(0,170,255,0.1)' : 'transparent' }}>
-            ✈ AIR {flights?.military || 0}
+    <div className={`${className || ''} relative bg-[var(--bg-primary)]`}>
+      {!mounted ? <div className="loading-shimmer w-full h-full" /> : <div id="conflict-map" className="w-full h-full" role="region" aria-label="Theater map. The Events tab lists the same stories as text." />}
+      <div className="absolute top-2 left-2 z-[1000] w-52 max-h-[calc(100%-1rem)] overflow-y-auto rounded-md border border-[var(--border-color)] bg-[rgba(17,24,39,0.92)] shadow-xl">
+        <button onClick={() => setCardOpen(!cardOpen)} aria-expanded={cardOpen}
+          className="flex w-full items-center gap-2 px-2.5 py-1.5 text-[10px] tracking-[1.5px] text-[var(--text-secondary)] uppercase">
+          Layers <span className="ml-auto">{cardOpen ? '▾' : '▸'}</span>
+        </button>
+        {cardOpen && <div className="px-1 pb-2">
+          <button onClick={() => setShowStrikes(!showStrikes)} aria-pressed={showStrikes} className={toggle(showStrikes)}>
+            {swatch(showStrikes, '#ff6600')} Reported strikes <span className="ml-auto num">{pins}</span>
           </button>
-          <button onClick={() => setShowNaval(!showNaval)} className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: showNaval ? '#00d4ff' : 'var(--text-secondary)', borderColor: showNaval ? '#00d4ff' : 'var(--border-color)', background: showNaval ? 'rgba(0,212,255,0.1)' : 'transparent' }}>
-            ⛴ NAV {naval?.ships?.length || 0}
+          <button onClick={() => setShowMilAir(!showMilAir)} aria-pressed={showMilAir} className={toggle(showMilAir)}>
+            {swatch(showMilAir, '#00aaff')} Military air <span className="ml-auto num">{flights?.military ?? '–'}</span>
           </button>
-          <button onClick={() => setShowStrikes(!showStrikes)} className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: showStrikes ? '#ff6600' : 'var(--text-secondary)', borderColor: showStrikes ? '#ff6600' : 'var(--border-color)', background: showStrikes ? 'rgba(255,102,0,0.1)' : 'transparent' }}>
-            💥 STRIKES
+          <button onClick={() => setShowNaval(!showNaval)} aria-pressed={showNaval} className={toggle(showNaval)}>
+            {swatch(showNaval, '#00d4ff')} Naval <span className="ml-auto num">{naval?.ships?.length ?? '–'}</span>
           </button>
-          <button onClick={() => setShowGnss(!showGnss)} title="Latest gpsjam.org day: cells where 2-10 % (amber) or over 10 % (red) of aircraft reported low navigation accuracy"
-            className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: showGnss ? '#ffaa00' : 'var(--text-secondary)', borderColor: showGnss ? '#ffaa00' : 'var(--border-color)', background: showGnss ? 'rgba(255,170,0,0.1)' : 'transparent' }}>
-            ⌖ GNSS {gnssCells}
+          <button onClick={() => setShowGnss(!showGnss)} aria-pressed={showGnss} className={toggle(showGnss)}
+            title="Latest gpsjam.org day: cells where 2-10 % (amber) or over 10 % (red) of aircraft reported low navigation accuracy">
+            {swatch(showGnss, '#ffaa00')} GNSS interference <span className="ml-auto num">{gnssCells}</span>
           </button>
-          <button onClick={() => setShowRangeRings(!showRangeRings)} className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: showRangeRings ? '#ff3366' : 'var(--text-secondary)', borderColor: showRangeRings ? '#ff3366' : 'var(--border-color)', background: showRangeRings ? 'rgba(255,51,102,0.1)' : 'transparent' }}>
-            ◎ RANGE
+          <button onClick={() => setShowCities(!showCities)} aria-pressed={showCities} className={toggle(showCities)}>
+            {swatch(showCities, '#94a3b8')} Cities
           </button>
-          <button onClick={() => setShowCities(!showCities)} className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: showCities ? '#999' : 'var(--text-secondary)', borderColor: showCities ? '#666' : 'var(--border-color)', background: showCities ? 'rgba(150,150,150,0.1)' : 'transparent' }}>
-            CITIES
-          </button>
+          {!!cfg.launchSites.length && <button onClick={() => setShowRangeRings(!showRangeRings)} aria-pressed={showRangeRings} className={toggle(showRangeRings)}>
+            {swatch(showRangeRings, '#ff3366')} Nominal ranges
+          </button>}
           <button onClick={() => { setMeasureMode(!measureMode); if (measureMode && measureLayerRef.current) measureLayerRef.current.clearLayers(); }}
-            className="text-[8px] px-1.5 py-0.5 rounded border transition-colors"
-            style={{ color: measureMode ? '#ffaa00' : 'var(--text-secondary)', borderColor: measureMode ? '#ffaa00' : 'var(--border-color)', background: measureMode ? 'rgba(255,170,0,0.15)' : 'transparent' }}>
-            📏 DIST
+            aria-pressed={measureMode} className={toggle(measureMode)}>
+            {swatch(measureMode, '#ffaa00')} Measure distance
           </button>
+          {!!used.length && <div className="mt-2 px-2 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px]">
+            {used.map(t => <span key={t} style={{ color: TAG_STYLE[t].color }}>{TAG_STYLE[t].icon} {t.toLowerCase()}</span>)}
+          </div>}
+          <p className="mt-2 px-2 text-[10px] leading-snug text-[var(--text-secondary)]">
+            Stories {day ? `on ${day}` : `of the past ${hours} h`} that name a known place. Pins sit at the place named, not the impact point.
+          </p>
+          {!!empty.length && <div className="mt-2 px-2" aria-label="No data">
+            <div className="text-[10px] uppercase tracking-[1.5px] text-[var(--text-secondary)] mb-1">No data</div>
+            {empty.map(x => <div key={x.id} className="text-[10px] text-[var(--text-secondary)]">{x.label}: {x.empty}</div>)}
+          </div>}
+        </div>}
+      </div>
+      {measureMode && (
+        <div className="absolute bottom-2 left-2 z-[1000] text-[11px] px-2 py-1 rounded" style={{ background: 'rgba(10,14,23,0.9)', border: '1px solid #ffaa00', color: '#ffaa00' }}>
+          Click two points to measure. Click Measure distance again to stop.
         </div>
-      </div>
-      <div className="relative flex-1 min-h-0">
-        {!mounted ? <div className="loading-shimmer w-full h-full" /> : <div id="conflict-map" className="w-full h-full" />}
-        {measureMode && (
-          <div className="absolute top-2 left-2 z-[1000] text-[9px] px-2 py-1 rounded" style={{ background: 'rgba(10,14,23,0.9)', border: '1px solid #ffaa00', color: '#ffaa00' }}>
-            MEASURE MODE — Click two points to measure distance. Click DIST again to exit.
-          </div>
-        )}
-      </div>
+      )}
 
       <style jsx global>{`
         .city-label, .aircraft-label, .naval-label, .drone-label {
@@ -947,6 +896,9 @@ export default function ConflictMap({ className }: MapProps) {
         .drone-label { color: #ff5588 !important; }
         .mil-aircraft-marker, .naval-marker, .strike-marker, .measure-label, .drone-marker { background: none !important; border: none !important; }
         .missile-arc { filter: drop-shadow(0 0 4px #ff3366); }
+        .story-dot { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+          background: radial-gradient(circle, var(--c) 30%, color-mix(in srgb, var(--c) 30%, transparent) 60%, transparent 72%); font-size: 11px; cursor: pointer; }
+        @media (prefers-reduced-motion: no-preference) { .story-dot { animation: pulse-dot 2.4s ease-in-out infinite; } }
       `}</style>
     </div>
   );

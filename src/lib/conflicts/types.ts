@@ -47,12 +47,15 @@ export interface TelegramChannel {
   name: string;
   label: string;
   color: string;
+  // Declared language, for Latin-script sources the script guess takes for English (engine Region::lang_of).
+  lang?: string;
 }
 
 export interface NewsFeedSource {
   url: string;
   name: string;
   section?: string;
+  lang?: string; // as TelegramChannel.lang
   // If true, items from this source bypass the relevance keyword filter
   // (used for outlets that are inherently on-topic for this conflict).
   unfiltered?: boolean;
@@ -123,6 +126,9 @@ export interface ClientConfig {
 
   // Real-time drone/threat tracker layer on the map (only some theaters have a source)
   hasDroneTracker: boolean;
+
+  // Open-Source-Watch: a caveat per sensor id (alerts, air, naval, fires), shown beside it.
+  layerNotes?: Record<string, string>;
 }
 
 // ---- Server-facing config (read in API routes by ?conflict= param) ----

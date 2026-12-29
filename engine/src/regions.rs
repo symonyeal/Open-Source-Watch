@@ -352,6 +352,19 @@ impl Region {
         a <= lat && lat <= b && c <= lon && lon <= d
     }
 
+    /// The language a feed or channel declares (`lang = "es"` in newsFeeds or
+    /// telegramChannels). Spanish is Latin script, which [`crate::process::lang`]
+    /// takes for English, so its sources say so.
+    pub fn lang_of(&self, sid: &str) -> Option<&str> {
+        let (prefix, name) = key(sid).split_once(':')?;
+        let k = match prefix {
+            "rss" => "newsFeeds",
+            "telegram" => "telegramChannels",
+            _ => return None,
+        };
+        self.c(k).as_array()?.iter().find(|s| s["name"] == name)?["lang"].as_str()
+    }
+
     /// Admiralty grade A-F; F (cannot be judged) for an ungraded source.
     pub fn reliability(&self, sid: &str) -> &str {
         self.reliability.get(key(sid)).map_or("F", |s| s)

@@ -4,6 +4,31 @@ Each entry: the decision, the alternatives considered, the evidence, the date.
 
 ## Taken
 
+- **Map-first shell** (2026-12-29). The map takes the full width; analysis opens in a drawer with tabs (Events,
+  Reports, Sensors, Signals, Energy & trade, Sources) instead of a fixed panel grid. Modelled on the SCN Global Flow
+  Monitor's use of space and compared with Liveuamap, CFR's Conflict Tracker, UCDP, NASA FIRMS, IODA, ACLED,
+  PortWatch and Cloudflare Radar (screenshots in the work folder, plan `20261229-osw-map-first-caribbean`).
+  One event list feeds the map, the list and the timeline, deduplicated across the strikes, conflicts and regional
+  routes by normalised title (`src/lib/events.ts`), so a count on the map is the count in the list. Telegram posts
+  stay in Reports and are not pinned, so every pin is a row in the event list. Old view links open the
+  matching tab. Rejected: keeping the grid with a larger map (still splits the same stories across four panels).
+
+- **Region status is the worst PIR status** (2026-12-29). Each card above the map takes the worst status of its
+  indicators, the existing I&W rule, rather than a new trend score; a new score would need its own validation.
+  IRONSIGHT's war/watch/ceasefire field is not carried over: it is set by hand upstream, and grades and states come
+  only from `region.toml` here.
+
+- **Cuba/Caribbean region** (2026-12-29). Sources, places and keyword rules adapted from IRONSIGHT 5ca7e6e7 (MIT),
+  with grades set here: independent Cuban outlets C, the state agency ACN D, Telegram E. Look-behind regexes were
+  rewritten for Rust's `regex`. PortWatch Yucatan Channel (`chokepoint22`) and Windward Passage (`chokepoint23`)
+  identifiers come from the Hub export; Cuban port identifiers are omitted because the query API's quota blocked
+  every check. Spanish feeds declare `lang = "es"` in the region file and the engine uses it before guessing from the
+  script, which fails for Latin-script Spanish. Sugarcane burning (December to April) is stated on the thermal layer.
+
+- **Announced provider pauses are shown, not inferred** (2026-12-29). PortWatch announced that updates stop from
+  early 2027 while it changes AIS provider. `src/lib/notices.ts` holds the notice with its source and read date;
+  from its start date affected sources read "provider paused" instead of "failed".
+
 - **Graph methods for fusion not adopted** (2026-11-10). On 360 labelled test pairs (Validation 2026-11-10) the best
   method chosen on the tune split, IDF-weighted text links across kinds plus a spectral split, raised pairwise F1 from
   0.745 to 0.770 at precision 0.773; with an identical-text rule, found on test errors, 0.788. Below the 5-point bar

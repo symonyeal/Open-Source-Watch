@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { useConflictFeed, useDataFeed } from '@/lib/hooks';
 import { SNAPSHOT } from '@/lib/snapshot';
+import { noticesFor } from '@/lib/notices';
 import '../corridor/corridor.css';
 
 const MapView = dynamic(() => import('../corridor/CorridorMap'), { ssr: false });
@@ -141,6 +142,8 @@ export default function CorridorBoard({ selection, onSelect, asOf }: Props) {
   const units = current.kind === 'port' ? 'port calls' : 'transits';
   return <section className="corridor" aria-label="Shipping comparison">
     <h3>Observed · {redSea ? 'Red Sea and Cape routes' : current.name}</h3>
+    {noticesFor('context:PortWatch').map(n => <p key={n.url} role="note">
+      {n.provider} notice, read {n.read}: {n.text} <a href={n.url}>Source</a></p>)}
     {error && <p role="alert">Refresh failed. Showing the last response.</p>}
     {moved.some(m => m.c) && <p className="corridor-finding" aria-live="polite">
       Week ending {end} against {frozen}: {moved.filter(m => m.c).map(({ s, c }) =>
@@ -231,6 +234,10 @@ export default function CorridorBoard({ selection, onSelect, asOf }: Props) {
           {' '}reported 32.8 million tonnes of grain and foodstuffs exported from three Ukrainian ports under the Black Sea Grain Initiative.
           Bosporus counts include every vessel in both directions, so they cannot isolate grain.
           {' '}<a href={stress('black-sea')}>Stress test Black Sea grain</a>
+        </p>}
+        {(current.code === 'chokepoint22' || current.code === 'chokepoint23') && <p>
+          The Yucatan Channel and the Windward Passage are the western and eastern sea routes past Cuba.
+          Counts include every vessel in both directions; they cannot show cargo bound for Cuba or vessels avoiding it.
         </p>}
         {redSea && <p><a href={stress('red-sea')}>Stress test the Red Sea</a></p>}
         <details open>

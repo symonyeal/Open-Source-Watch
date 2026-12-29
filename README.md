@@ -1,9 +1,12 @@
 # Open-Source-Watch
 
-Open-source intelligence monitor for seven conflict and shipping regions. The default
-view puts the theater map beside news, alerts, Telegram, strikes, aircraft, naval and
-satellite feeds. Separate views provide energy and trade context, disruption signals
-and supporting reports. A Rust
+Open-source intelligence monitor for eight conflict and shipping regions. The default
+view is a full-width theater map with an analytics drawer beside it: deduplicated
+events, reports and Telegram, sensors, disruption signals, energy and trade context,
+and source health. A strip above the map shows each priority intelligence question
+with its worst indicator status; a timeline below filters the map and the event list
+to 24 hours, 72 hours, 7 days or one day. Shipping corridors and the stress test are
+separate views in the same frame. A Rust
 engine retains releases, compares complete shipping weeks against recent history,
 records provider revisions and produces regional indicators. The front end is based on
 [IRONSIGHT](https://github.com/NoblerWorks-HQ/IRONSIGHT) by Nobler Works.
@@ -15,7 +18,8 @@ Local operation supports live feeds.
 ## Coverage
 
 The regions are Iran/Israel, Russia/Ukraine, Red Sea, Strait of Hormuz, Taiwan Strait,
-Black Sea and South Asia. Configuration on 2026-10-29 listed 351 sources and 24 priority
+Black Sea, South Asia and Cuba/Caribbean (added 2026-12-29; sources and questions in
+`regions/caribbean/region.toml`, adapted from IRONSIGHT under its MIT licence). Configuration on 2026-10-29 listed 351 sources and 24 priority
 intelligence requirements. Energy, shipping, navigation and connectivity measurements
 provide context alongside news and incident reports.
 
@@ -181,15 +185,26 @@ with the crossings ranked by their change against a pre-crisis week (2023-10-01 
 via the Cape and a substitute supplier under editable, invented quantities. It is not a forecast.
 The 12-hour target measures publication age. Refreshes are manual.
 
-The engine rebuilds reports, then serves read-only. Staging requires 113 responses plus
+The engine rebuilds reports, then serves read-only. Staging requires one corridor response and
+16 per region (129 for eight regions) plus
 area reports, matching engine generations, valid structures and matching file hashes.
 Map and sensor routes can still contact providers during staging.
 
 On failure, inspect the staging manifest under `build/previews`. Run
 `python scripts/local-preview.py --serve` to reopen the last accepted export.
 To roll back, put a previous accepted folder name in `build/previews/current.txt`
-and restart. Use `?view=monitor` to return to the original dashboard.
-Retain raw files and manifests. No job or publishing step is installed.
+and restart. Links to the retired views (`?view=context`, `signals`, `reports`) open the
+matching drawer tab.
+Retain raw files and manifests. No scheduled job is installed.
+
+## Publishing
+
+The Pages site is a static export of an accepted preview. Copy the front end without
+`src/app/api` into a scratch folder inside the repository (so `node_modules` resolves), put the
+preview's `site/api` at `public/api`, then run `next build --webpack` with
+`NEXT_PUBLIC_SNAPSHOT` set to the manifest's `fetched_at` and `NEXT_PUBLIC_BASE_PATH=/Open-Source-Watch`.
+Add an empty `.nojekyll` to `out/` and commit `out/` as the only content of the `gh-pages`
+branch. Pages serves that branch from `/` (legacy build). No GitHub Actions workflow is used.
 
 Compaction groups past partitions while preserving older generations for recovery.
 Earlier storage benchmarks in [Validation](docs/VALIDATION.md) predate this commit

@@ -58,7 +58,9 @@ test('total outage', () => {
   const script = `globalThis.fetch=async()=>new Response('',{status:503}); process.argv=['node','scripts/snapshot.mjs', 'http://audit.invalid', ${JSON.stringify(out)}]; await import('./scripts/snapshot.mjs');`;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
   assert.equal(run.status, 1, run.stderr);
-  assert.match(run.stderr, /0 routes written; 113 failed/);
+  // One corridors route plus 16 routes per region.
+  const regions = readdirSync('regions').filter(d => existsSync(join('regions', d, 'region.toml'))).length;
+  assert.match(run.stderr, new RegExp(`0 routes written; ${1 + 16 * regions} failed`));
   assert.equal(existsSync(join(out, 'api')), false);
 });
 

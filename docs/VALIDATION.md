@@ -1,5 +1,22 @@
 # Validation
 
+## 2026-12-29 Map-first shell and Cuba/Caribbean region
+
+Local preview `20261229T180023Z`, after a full `osw collect` on the office network: 387 source runs in 17.7 min, 321 ok, 40 blocked, 21 HTTP errors, 24 empty, 1 parse error; 6,904 items.
+The PortWatch query API and the Hub export both returned HTTP 429, so crossing history comes from the stored Hub export of 21 Dec 2026 (to the week ending 13 Dec).
+
+| Check | Result |
+| --- | --- |
+| Tests | 67/67 Node tests, including events dedupe, view parsing and legacy links, and health words. Engine: all tests pass (`declared_language` included); Clippy `-D warnings` clean; `tsc` clean; lint 0 errors (17 existing warnings) |
+| Regions × views | DevTools at 390 and 1,400 px, monitor, corridors and stress, all 8 regions (48 loads): all rendered, no horizontal overflow, no failed data request, the requested region shown; median 230 ms, max 1,964 ms. The only 404 is `/favicon.ico` (none is shipped) |
+| Old links | `?view=context`, `signals` and `reports` open the Energy, Signals and Reports tabs |
+| Keyboard | Arrow keys move between drawer tabs; Enter opens a PIR card's indicator table and Escape closes it with focus back on the card; 40 Tab stops all show focus. City markers are named focus stops (Leaflet makes any layer with a popup focusable) |
+| Caribbean data | 398 news items, 42 conflict and 25 strike reports, 33 Telegram posts, 4 PIRs. 72 h window: 83 deduplicated stories of 97; CU-1 3 in 48 h. Yucatan Channel 331 transits in the week ending 13 Dec (320 in the reference week of 1 Oct 2023) |
+| Caribbean feeds, live from this network | 200 with items: BBC, NYT, Fox, WSJ, Havana Times, 14ymedio, Diario de Cuba, OnCuba, both Google News queries, USNI, Military Times, DoD. No connection: Al Jazeera, Guardian, ACN and t.me (all Telegram). 403: CubaNet, Breaking Defense. All stay listed so failures show in Sources |
+| Source states | 49 of 85 Caribbean sources read stale 19 minutes after collection: their polling interval is 2 to 5 minutes, and a snapshot is not polled. The Sources tab now explains this |
+| Review | `ui-critic` on the captures. Fixed: phones now scroll the whole page instead of a box under a fixed footer; the Layers card starts closed under 640 px; PIR questions show two lines; the tally gives its total; region tabs are hidden on the stress test; the PortWatch notice shows once. Open: city label collisions (Levant, Manama), event metadata contrast, Energy tab empty states |
+| Not measured | Screen-reader reading order; the Pages build of this release (see README, Publishing) |
+
 ## 2026-12-22 Corridors and resilience (phase 4)
 
 Invented quantities except the sourced values listed in DATA-CONTEXT. Local preview `20261221T223615Z`,

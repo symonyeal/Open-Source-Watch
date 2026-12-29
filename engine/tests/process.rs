@@ -230,6 +230,34 @@ fn translation_cache() {
     assert_eq!(process::translate("hi"), "hi");
 }
 
+/// A source that declares Spanish is translated although its script reads as
+/// English; without the declaration the same text is kept as is.
+// A declared language overrides the script guess.
+#[test]
+fn declared_language() {
+    let _g = fresh("process_declared");
+    let f = osw::store::data_dir().join("cache");
+    std::fs::create_dir_all(&f).unwrap();
+    std::fs::write(
+        f.join("translate.jsonl"),
+        "[\"Ataque en La Habana\", \"Attack in Havana\"]\n",
+    )
+    .unwrap();
+    assert_eq!(
+        process::translate_from("Ataque en La Habana", Some("es")),
+        "Attack in Havana"
+    );
+    assert_eq!(
+        process::translate("Ataque en La Habana"),
+        "Ataque en La Habana"
+    );
+    let r = osw::regions::get("caribbean").unwrap();
+    assert_eq!(r.lang_of("rss:14ymedio#caribbean"), Some("es"));
+    assert_eq!(r.lang_of("telegram:cibercuba"), Some("es"));
+    assert_eq!(r.lang_of("rss:BBC"), None);
+    assert_eq!(r.lang_of("firms:VIIRS"), None);
+}
+
 /// A stored text is at most EXCERPT characters, its translation included: a
 /// 280-character original can translate longer.
 // A translation is an excerpt.

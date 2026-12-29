@@ -24,7 +24,9 @@ const WDI: [(&str, &str); 2] = [
         "Fuel imports (% of merchandise imports)",
     ),
 ];
-const CHOKES: [(&str, &str); 7] = [
+/// IMF PortWatch chokepoint ids (checked against the ArcGIS Hub daily export of
+/// 2026-12-21; 22 and 23 are the two passages beside Cuba, added 2026-12-29).
+const CHOKES: [(&str, &str); 9] = [
     ("chokepoint1", "Suez Canal"),
     ("chokepoint2", "Panama Canal"),
     ("chokepoint3", "Bosporus Strait"),
@@ -32,6 +34,8 @@ const CHOKES: [(&str, &str); 7] = [
     ("chokepoint5", "Malacca Strait"),
     ("chokepoint6", "Strait of Hormuz"),
     ("chokepoint7", "Cape of Good Hope"),
+    ("chokepoint22", "Yucatan Channel"),
+    ("chokepoint23", "Windward Passage"),
 ];
 
 pub fn sources(R: &[Region]) -> Vec<Source> {

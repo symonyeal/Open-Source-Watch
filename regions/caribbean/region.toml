@@ -1,0 +1,281 @@
+# Cuba and the Caribbean: the US–Cuba confrontation (fuel blockade during 2026,
+# US strikes on Havana on 2026-12-28). Added 2026-12-29.
+# The whole region is this file: engine configuration and, under [conflict], the
+# dashboard's ConflictConfig (generated into src/lib/conflicts/generated.ts).
+# Cities, places, feeds, channels and queries are adapted from the Cuba theater of
+# IRONSIGHT (NoblerWorks-HQ/IRONSIGHT src/lib/conflicts/cuba.ts at 5ca7e6e7, MIT),
+# whose channels were checked live on 2026-12-27. Grades are this project's own.
+# No public siren feed exists for Cuba. Cuban port ids are not listed: the PortWatch
+# reference layer refused every query on 2026-12-29 (shared quota), and ids are
+# added only once checked against it.
+
+id = "caribbean"
+name = "Cuba / Caribbean"
+bbox = [17.0, 27.5, -87.5, -72.0]  # lat_min, lat_max, lon_min, lon_max
+languages = ["en", "es"]
+timezone = "America/Havana"  # local time of reports (engine/src/process/when.rs)
+
+[reliability]
+"gpsjam:gpsjam.org" = "B"
+"integrity:adsb.lol" = "B"
+"ioda:IODA" = "B"
+"ucdp:UCDP Candidate" = "B"
+"context:FRED" = "F"
+"context:PortWatch" = "F"
+"context:World Bank" = "F"
+"rss:BBC" = "B"
+"rss:NYT" = "B"
+"rss:WSJ" = "B"
+"rss:Al Jazeera" = "C"
+"rss:Guardian" = "C"
+"rss:Fox News" = "C"
+"rss:Havana Times" = "C"
+"rss:14ymedio" = "C"
+"rss:CubaNet" = "C"
+"rss:Diario de Cuba" = "C"
+"rss:OnCuba" = "C"
+"rss:ACN (state)" = "D"
+"rss:Google News" = "C"
+"rss:USNI News" = "C"
+"rss:Breaking Def" = "C"
+"rss:Mil Times" = "C"
+"rss:DoD" = "B"
+"gnews:strike" = "C"
+"gnews:conflict" = "C"
+"gnews:country" = "C"
+"telegram:cibercuba" = "E"
+"telegram:DirectorioCubano" = "E"
+"telegram:cubacute" = "E"
+"telegram:periodicocubano" = "E"
+"telegram:oncubanews" = "E"
+"telegram:CubaNoticias_360" = "E"
+"telegram:MartiNoticiasOficial" = "E"
+"telegram:PresidenciaCuba" = "E"
+"telegram:cubadebate" = "E"
+"telegram:PeriodicoGranma" = "E"
+"telegram:OSINTdefender" = "E"
+"firms:VIIRS" = "A"
+"adsb:adsb.lol" = "B"
+
+[owner]
+"rss:ACN (state)" = "Agencia Cubana de Noticias (state)"
+"telegram:MartiNoticiasOficial" = "Martí Noticias (US government-funded)"
+"telegram:PresidenciaCuba" = "Presidency of Cuba (state)"
+"telegram:cubadebate" = "Cubadebate (state)"
+"telegram:PeriodicoGranma" = "Granma (Communist Party of Cuba)"
+
+[context]
+countries = ["CUB", "JAM", "DOM", "HTI", "BHS"]
+
+[[pir]]
+id = "CU-1"
+question = "Is the United States striking targets in Cuba?"
+
+  [[pir.indicator]]
+  id = "CU-1a"
+  name = "Reported strikes or explosions"
+  kind = "explosions_remote_violence"
+  window_h = 48
+  watch = 1
+  trigger = 3
+  max_credibility = 3
+
+  [[pir.indicator]]
+  id = "CU-1b"
+  name = "Reported military air activity"
+  metric = "event_count"
+  kind = "airspace_activity"
+  window_h = 48
+
+[[pir]]
+id = "CU-2"
+question = "Is Cuba responding with force or mobilising?"
+
+  [[pir.indicator]]
+  id = "CU-2a"
+  name = "Reported armed clashes"
+  kind = "battles"
+  window_h = 72
+  watch = 1
+  trigger = 3
+  max_credibility = 3
+
+  [[pir.indicator]]
+  id = "CU-2b"
+  name = "Reported mobilisation, deployments or other strategic moves"
+  metric = "event_count"
+  kind = "strategic_developments"
+  window_h = 72
+
+[[pir]]
+id = "CU-3"
+question = "Are ships, tankers or migrant boats being stopped or attacked around Cuba?"
+
+  [[pir.indicator]]
+  id = "CU-3a"
+  name = "Maritime incidents"
+  kind = "maritime_incident"
+  window_h = 72
+  watch = 1
+  trigger = 3
+  max_credibility = 4
+
+# Descriptive: IODA detections and gpsjam.org bands, no alert threshold. Grid
+# blackouts show in IODA only as their internet effect.
+[[pir]]
+id = "CU-4"
+question = "Are Cuba's internet connectivity or satellite navigation degraded?"
+
+  [[pir.indicator]]
+  id = "CU-4a"
+  name = "Internet outages detected (IODA; a blackout shows only through its internet effect)"
+  metric = "event_count"
+  kind = "internet_outage"
+  window_h = 48
+  max_credibility = 6
+
+  [[pir.indicator]]
+  id = "CU-4b"
+  name = "GNSS cells with over 10 % of aircraft reporting low accuracy (gpsjam.org, latest day)"
+  metric = "gnss"
+  band = "high"
+
+[conflict]
+label = "CUBA / CARIBBEAN"
+
+[conflict.client]
+mapCenter = [21.8, -79.5]
+mapZoom = 6
+cities = [
+  { name = "Havana", lat = 23.1136, lon = -82.3666, country = "Cuba", capital = true },
+  { name = "Pinar del Río", lat = 22.4175, lon = -83.6981, country = "Cuba", capital = false },
+  { name = "Mariel", lat = 22.9936, lon = -82.7539, country = "Cuba", capital = false },
+  { name = "Matanzas", lat = 23.0411, lon = -81.5775, country = "Cuba", capital = false },
+  { name = "Cienfuegos", lat = 22.1461, lon = -80.4356, country = "Cuba", capital = false },
+  { name = "Santa Clara", lat = 22.4069, lon = -79.9649, country = "Cuba", capital = false },
+  { name = "Camagüey", lat = 21.3808, lon = -77.9169, country = "Cuba", capital = false },
+  { name = "Holguín", lat = 20.8872, lon = -76.2631, country = "Cuba", capital = false },
+  { name = "Santiago de Cuba", lat = 20.0247, lon = -75.8219, country = "Cuba", capital = false },
+  { name = "Guantánamo", lat = 20.1444, lon = -75.2092, country = "Cuba", capital = false },
+  { name = "Guantanamo Bay (US base)", lat = 19.9060, lon = -75.1340, country = "United States", capital = false },
+  { name = "Miami", lat = 25.7617, lon = -80.1918, country = "United States", capital = false },
+  { name = "Key West", lat = 24.5551, lon = -81.7800, country = "United States", capital = false },
+  { name = "Nassau", lat = 25.0443, lon = -77.3504, country = "Bahamas", capital = true },
+  { name = "Kingston", lat = 17.9712, lon = -76.7936, country = "Jamaica", capital = true },
+  { name = "Port-au-Prince", lat = 18.5944, lon = -72.3074, country = "Haiti", capital = true },
+  { name = "Cancún", lat = 21.1619, lon = -86.8515, country = "Mexico", capital = false },
+]
+cityColors = { Cuba = "#ff6666", "United States" = "#66ccff", default = "#999999" }
+# Accented and plain spellings, because English and Spanish sources differ.
+strikeLocations = { "havana" = [23.11, -82.37], "la habana" = [23.11, -82.37], "san antonio de los ba" = [22.87, -82.51], "mariel" = [22.99, -82.75], "bejucal" = [22.93, -82.39], "pinar del r" = [22.42, -83.70], "artemisa" = [22.81, -82.76], "matanzas" = [23.04, -81.58], "varadero" = [23.16, -81.25], "cienfuegos" = [22.15, -80.44], "santa clara" = [22.41, -79.96], "villa clara" = [22.41, -79.96], "sancti sp" = [21.93, -79.44], "ciego de" = [21.84, -78.76], "camagüey" = [21.38, -77.92], "camaguey" = [21.38, -77.92], "las tunas" = [20.96, -76.95], "holguín" = [20.89, -76.26], "holguin" = [20.89, -76.26], "bayamo" = [20.38, -76.64], "santiago de cuba" = [20.02, -75.82], "isla de la juventud" = [21.75, -82.85], "isle of youth" = [21.75, -82.85], "guantanamo bay" = [19.91, -75.13], "guantánamo bay" = [19.91, -75.13], "guantanamo naval" = [19.91, -75.13], "guantánamo" = [20.14, -75.21], "guantanamo" = [20.14, -75.21], "key west" = [24.56, -81.78], "florida straits" = [24.0, -81.0], "windward passage" = [20.0, -73.8] }
+# The US base comes before the Cuban city that shares its name.
+strikeTargets = [
+  ["havana", "Havana"], ["la habana", "Havana"], ["san antonio de los ba", "San Antonio de los Baños"],
+  ["mariel", "Mariel"], ["bejucal", "Bejucal"], ["pinar del r", "Pinar del Río"], ["artemisa", "Artemisa"],
+  ["matanzas", "Matanzas"], ["varadero", "Varadero"], ["cienfuegos", "Cienfuegos"], ["santa clara", "Santa Clara"],
+  ["villa clara", "Villa Clara"], ["sancti sp", "Sancti Spíritus"], ["ciego de", "Ciego de Ávila"],
+  ["camagüey", "Camagüey"], ["camaguey", "Camagüey"], ["las tunas", "Las Tunas"], ["holguín", "Holguín"],
+  ["holguin", "Holguín"], ["bayamo", "Bayamo"], ["santiago de cuba", "Santiago de Cuba"],
+  ["isla de la juventud", "Isle of Youth"], ["isle of youth", "Isle of Youth"],
+  ["guantanamo bay", "Guantanamo Bay (US base)"], ["guantánamo bay", "Guantanamo Bay (US base)"],
+  ["guantanamo naval", "Guantanamo Bay (US base)"], ["guantánamo", "Guantánamo"], ["guantanamo", "Guantánamo"],
+  ["key west", "Key West"], ["florida straits", "Florida Straits"], ["windward passage", "Windward Passage"],
+]
+timeZones = [
+  { label = "HAV", zone = "America/Havana", flag = "🇨🇺" },
+  { label = "DC", zone = "America/New_York", flag = "🇺🇸" },
+  { label = "UTC", zone = "UTC", flag = "🌐" },
+]
+regionBoxes = [
+  { name = "Guantánamo", latMin = 19.8, latMax = 20.6, lonMin = -75.6, lonMax = -74.1 },
+  { name = "Isle of Youth", latMin = 21.4, latMax = 22.0, lonMin = -83.2, lonMax = -82.5 },
+  { name = "Western Cuba", latMin = 21.7, latMax = 23.4, lonMin = -85.1, lonMax = -81.0 },
+  { name = "Central Cuba", latMin = 20.6, latMax = 23.3, lonMin = -81.0, lonMax = -77.6 },
+  { name = "Eastern Cuba", latMin = 19.7, latMax = 21.8, lonMin = -77.8, lonMax = -74.0 },
+]
+defaultRegion = "Cuba area"
+alertSystemName = "no public siren feed"
+alertStatusTitle = "CUBA ALERT STATUS"
+# Shown beside the sensor it qualifies (src/components/shell/Drawer.tsx).
+layerNotes = { fires = "Cane fields are burned from about December to April, so heat inland is often farming, not fighting." }
+
+[conflict.server]
+# "missile crisis" is history, not news of a strike.
+strikeQueries = ['Cuba+airstrike+OR+"military+strike"+OR+missile+OR+drone+-"missile+crisis"+when:7d', "Havana+OR+Guantanamo+attack+OR+explosion+OR+strike+military+when:7d"]
+conflictQueries = ["Cuba United States military warship OR troops OR strike OR blockade when:7d", 'Cuba Havana OR Guantanamo OR "Southern Command" military OR airspace OR explosion when:7d']
+countryQueries = [
+  { country = "Cuba", flag = "🇨🇺", query = "Cuba+(military+OR+mobilization+OR+blackout+OR+explosion)+when:7d" },
+  { country = "United States", flag = "🇺🇸", query = 'Cuba+(Pentagon+OR+"Southern+Command"+OR+warship+OR+blockade)+when:7d' },
+  { country = "Venezuela", flag = "🇻🇪", query = "Venezuela+Cuba+(military+OR+oil+OR+tanker)+when:7d" },
+  { country = "Mexico", flag = "🇲🇽", query = "Mexico+Cuba+(oil+OR+tanker+OR+embassy)+when:7d" },
+  { country = "Bahamas", flag = "🇧🇸", query = "Bahamas+Cuba+(migrants+OR+airspace+OR+warship)+when:7d" },
+  { country = "Jamaica", flag = "🇯🇲", query = "Jamaica+Cuba+(airspace+OR+evacuation+OR+embassy)+when:7d" },
+  { country = "Haiti", flag = "🇭🇹", query = 'Haiti+Cuba+(migrants+OR+"Windward+Passage")+when:7d' },
+  { country = "Russia", flag = "🇷🇺", query = "Russia+Cuba+(warship+OR+military+OR+oil)+when:7d" },
+]
+countryAttribution = [
+  { match = ["guantanamo bay", "guantánamo bay", "florida", "miami", "key west"], country = "United States" },
+  { match = ["venezuela", "caracas"], country = "Venezuela" },
+  { match = ["cuba", "havana", "guant"], country = "Cuba" },
+]
+defaultCountry = "Caribbean"
+conflictLocations = [
+  { match = ["guantanamo bay", "guantánamo bay", "guantanamo naval"], location = "Guantanamo Bay (US base)" },
+  { match = ["havana"], location = "Havana, Cuba" },
+  { match = ["mariel"], location = "Mariel, Cuba" },
+  { match = ["matanzas"], location = "Matanzas, Cuba" },
+  { match = ["cienfuegos"], location = "Cienfuegos, Cuba" },
+  { match = ["santiago de cuba"], location = "Santiago de Cuba, Cuba" },
+  { match = ["key west"], location = "Key West, Florida" },
+  { match = ["cuba"], location = "Cuba" },
+  { match = ["caribbean"], location = "Caribbean" },
+]
+newsFeeds = [
+  { url = "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml", name = "BBC" },
+  { url = "https://rss.nytimes.com/services/xml/rss/nyt/Americas.xml", name = "NYT" },
+  { url = "https://www.aljazeera.com/xml/rss/all.xml", name = "Al Jazeera" },
+  { url = "https://www.theguardian.com/world/cuba/rss", name = "Guardian", unfiltered = true },
+  { url = "https://moxie.foxnews.com/google-publisher/world.xml", name = "Fox News" },
+  { url = "https://feeds.content.dowjones.io/public/rss/RSSWorldNews", name = "WSJ" },
+  { url = "https://havanatimes.org/feed/", name = "Havana Times", unfiltered = true },
+  { url = "https://www.14ymedio.com/rss/", name = "14ymedio", unfiltered = true, lang = "es" },
+  { url = "https://www.cubanet.org/feed/", name = "CubaNet", unfiltered = true, lang = "es" },
+  { url = "https://www.diariodecuba.com/rss.xml", name = "Diario de Cuba", unfiltered = true, lang = "es" },
+  { url = "https://oncubanews.com/feed/", name = "OnCuba", unfiltered = true, lang = "es" },
+  { url = "https://www.cubanews.acn.cu/?format=feed", name = "ACN (state)", unfiltered = true },
+  { url = "https://news.google.com/rss/search?q=Cuba+US+military&hl=en-US&gl=US&ceid=US:en", name = "Google News", unfiltered = true },
+  { url = "https://news.google.com/rss/search?q=Cuba+warship+OR+strike+OR+blockade+-%22missile+crisis%22&hl=en-US&gl=US&ceid=US:en", name = "Google News", unfiltered = true },
+  { url = "https://news.usni.org/feed", name = "USNI News" },
+  { url = "https://breakingdefense.com/feed/", name = "Breaking Def" },
+  { url = "https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml", name = "Mil Times" },
+  { url = "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10", name = "DoD" },
+]
+# "Cuban" alone also finds Mark Cuban, and the engine's regex has no look-behind,
+# so the singular counts only before a noun of state or place.
+newsRelevanceKeywords = { regex = "\\bcuba\\b|\\bcubans\\b|\\bcuban (?:government|military|navy|army|forces|officials?|president|leaders?|exiles?|migrants?|coast|waters|airspace|grid|people)|havana|guant[aá]namo|d[ií]az-?canel|southern command|southcom|caribbean|florida straits|windward passage", flags = "i" }
+polymarketKeywords = { regex = "\\bcuba\\b|\\bcubans\\b|havana|d[ií]az-?canel|guant[aá]namo", flags = "i" }
+polymarketExclude = { regex = "nba|nfl|mlb|nhl|fifa|world.?cup|baseball|boxing|oscar|grammy|crypto|bitcoin", flags = "i" }
+telegramChannels = [
+  { name = "cibercuba", label = "CiberCuba", color = "#0077cc", lang = "es" },
+  { name = "DirectorioCubano", label = "Directorio Cubano", color = "#e67e22", lang = "es" },
+  { name = "cubacute", label = "Cuba Bajo Lupa", color = "#8e44ad", lang = "es" },
+  { name = "periodicocubano", label = "Periódico Cubano", color = "#2a7fff", lang = "es" },
+  { name = "oncubanews", label = "OnCuba", color = "#16a085", lang = "es" },
+  { name = "CubaNoticias_360", label = "Cuba Noticias 360", color = "#2e8bc0", lang = "es" },
+  { name = "MartiNoticiasOficial", label = "Martí Noticias (US-funded)", color = "#44aacc", lang = "es" },
+  { name = "PresidenciaCuba", label = "Cuban Presidency (state)", color = "#c8102e", lang = "es" },
+  { name = "cubadebate", label = "Cubadebate (state)", color = "#cc5544", lang = "es" },
+  { name = "PeriodicoGranma", label = "Granma (state)", color = "#aa4444", lang = "es" },
+  { name = "OSINTdefender", label = "OSINT Defender", color = "#00aaff" },
+]
+
+# Countries whose internet connectivity IODA measures for this region (ISO 3166-1
+# alpha-2). An outage is placed at the seat of government (engine/src/process/feeds.rs, ioda).
+[outages]
+countries = [
+  { code = "CU", name = "Cuba", lat = 23.1136, lon = -82.3666 },
+  { code = "JM", name = "Jamaica", lat = 17.9712, lon = -76.7936 },
+  { code = "DO", name = "Dominican Republic", lat = 18.4861, lon = -69.9312 },
+  { code = "HT", name = "Haiti", lat = 18.5944, lon = -72.3074 },
+  { code = "BS", name = "Bahamas", lat = 25.0443, lon = -77.3504 },
+]

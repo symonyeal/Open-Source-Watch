@@ -31,7 +31,8 @@ export interface CountryAlert {
   name: string;
   flag: string;
   events: CountryEvent[];
-  level: string;
+  level: string; // CRITICAL | ALERT | MONITORING | NO DATA (search failed) | CLEAR
+  error?: string;
 }
 export interface RegionalData {
   alerts: CountryAlert[];

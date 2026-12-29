@@ -17,3 +17,10 @@ export function snapshotPath(url: string): string {
 export function apiUrl(url: string): string {
   return SNAPSHOT ? BASE + snapshotPath(url) : url;
 }
+
+/** The time the shown data describe: the snapshot time on Pages, else now.
+ * Windows ("past 24 h") are anchored here; ages ("3 h old") stay relative to now. */
+export function refTime(): number {
+  const t = SNAPSHOT ? Date.parse(SNAPSHOT) : NaN;
+  return Number.isNaN(t) ? Date.now() : t;
+}

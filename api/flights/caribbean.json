@@ -1,1 +1,1 @@
-{"total":0,"military":0,"flights":[],"source":"adsb.lol","updated":"2026-12-29T18:00:43.658Z"}
+{"total":0,"military":1,"flights":[{"icao24":"ae0488","callsign":"","origin":"United States","lat":26.996696,"lon":-80.901905,"altitude":24000,"heading":292,"speed":298,"type":"Military Aircraft","aircraftType":"K35R","registration":"62-3577","description":"","squawk":"6652","isMilitary":true,"isInteresting":false}],"source":"adsb.lol","updated":"2026-12-29T18:51:48.385Z"}

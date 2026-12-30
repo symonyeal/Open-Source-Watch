@@ -1,1 +1,1 @@
-{"total":0,"military":1,"flights":[{"icao24":"7061f5","callsign":"KAF3210","origin":"Unknown","lat":29.308451,"lon":47.59342,"altitude":1525,"heading":300,"speed":130,"type":"Military Aircraft","aircraftType":"C30J","registration":"KAF326","description":"","squawk":"3773","isMilitary":true,"isInteresting":false}],"source":"adsb.lol","updated":"2026-12-29T19:28:20.143Z"}
+{"total":0,"military":0,"flights":[],"source":"adsb.lol","updated":"2026-12-30T17:49:33.781Z"}

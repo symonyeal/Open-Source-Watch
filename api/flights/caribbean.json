@@ -1,1 +1,1 @@
-{"total":0,"military":1,"flights":[{"icao24":"ae0506","callsign":"","origin":"United States","lat":27.364208,"lon":-81.759928,"altitude":17975,"heading":137,"speed":363,"type":"Military Aircraft","aircraftType":"K35R","registration":"61-0293","description":"","squawk":"4006","isMilitary":true,"isInteresting":false}],"source":"adsb.lol","updated":"2026-12-29T19:28:17.227Z"}
+{"total":0,"military":0,"flights":[],"source":"adsb.lol","updated":"2026-12-30T17:49:30.960Z"}

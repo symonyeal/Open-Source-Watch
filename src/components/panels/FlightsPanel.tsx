@@ -1,5 +1,6 @@
 'use client';
 
+import Panel from './Panel';
 import { useConflictFeed } from '@/lib/hooks';
 import type { FlightData as FlightDataResponse } from '@/lib/types/api';
 
@@ -46,22 +47,15 @@ export default function FlightsPanel() {
   });
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="status-dot" style={{ background: 'var(--cyan)' }} />
-        MIL AIRSPACE
-        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
-          {data?.military || 0} mil / {data?.total || 0} total // adsb.lol
-        </span>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        {loading ? (
-          <div className="space-y-2 p-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="loading-shimmer h-8 rounded" />
-            ))}
-          </div>
-        ) : data?.flights.length === 0 ? (
+    <Panel
+      title="MIL AIRSPACE"
+      dot="var(--cyan)"
+      detail={<>{data?.military || 0} mil / {data?.total || 0} total // adsb.lol</>}
+      loading={loading}
+      rows={5}
+      height='h-8'
+    >
+        {data?.flights.length === 0 ? (
           <div className="p-4 text-center text-[var(--text-secondary)] text-xs">
             No military aircraft detected on ADS-B<br />
             <span className="text-[8px]">(many mil flights disable transponders)</span>
@@ -120,7 +114,6 @@ export default function FlightsPanel() {
             ))}
           </>
         )}
-      </div>
-    </div>
+    </Panel>
   );
 }

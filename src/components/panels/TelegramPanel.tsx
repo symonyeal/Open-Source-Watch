@@ -1,5 +1,6 @@
 'use client';
 
+import Panel from './Panel';
 import { useConflictFeed, timeAgo } from '@/lib/hooks';
 import type { TelegramData } from '@/lib/types/api';
 
@@ -7,22 +8,15 @@ export default function TelegramPanel() {
   const { data, loading, error } = useConflictFeed<TelegramData>('/api/telegram', 60000);
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="status-dot" style={{ background: 'var(--cyan)' }} />
-        TELEGRAM OSINT (UNVERIFIED)
-        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
-          {data?.posts.length || 0} posts · {data?.channels.length || 0} channels
-        </span>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        {loading ? (
-          <div className="space-y-2 p-3">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="loading-shimmer h-16 rounded" />
-            ))}
-          </div>
-        ) : error ? <p className="p-3 text-sm" role="status">Telegram reports unavailable: {error}</p> : !data?.posts.length ? (
+    <Panel
+      title="TELEGRAM OSINT (UNVERIFIED)"
+      dot="var(--cyan)"
+      detail={<>{data?.posts.length || 0} posts · {data?.channels.length || 0} channels</>}
+      loading={loading}
+      rows={4}
+      height='h-16'
+    >
+        {error ? <p className="p-3 text-sm" role="status">Telegram reports unavailable: {error}</p> : !data?.posts.length ? (
           <div className="p-4 text-center text-[var(--text-secondary)] text-xs">
             No recent Telegram posts
           </div>
@@ -56,7 +50,6 @@ export default function TelegramPanel() {
             </a>
           ))
         )}
-      </div>
-    </div>
+    </Panel>
   );
 }

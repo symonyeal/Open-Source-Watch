@@ -1,5 +1,6 @@
 'use client';
 
+import Panel from './Panel';
 import { useConflictFeed, timeAgo, useTick } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
 import type { NewsItem } from '@/types';
@@ -11,21 +12,14 @@ export default function NewsFeed() {
   useTick(15000);
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        News reports
-        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
-          {news?.length || 0} items{news?.some(item => item.raw_id) ? ' · recorded reports' : ' · recording not established'}
-        </span>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        {loading ? (
-          <div className="space-y-2 p-3">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="loading-shimmer h-12 rounded" />
-            ))}
-          </div>
-        ) : error ? <p className="p-3 text-sm" role="status">Reports unavailable: {error}</p> : !news?.length ? <p className="p-3 text-sm">No recorded reports in this window.</p> : (
+    <Panel
+      title="News reports"
+      detail={<>{news?.length || 0} items{news?.some(item => item.raw_id) ? ' · recorded reports' : ' · recording not established'}</>}
+      loading={loading}
+      rows={8}
+      height='h-12'
+    >
+        {error ? <p className="p-3 text-sm" role="status">Reports unavailable: {error}</p> : !news?.length ? <p className="p-3 text-sm">No recorded reports in this window.</p> : (
           news?.map((item, i) => (
             <a
               key={i}
@@ -54,7 +48,6 @@ export default function NewsFeed() {
             </a>
           ))
         )}
-      </div>
-    </div>
+    </Panel>
   );
 }

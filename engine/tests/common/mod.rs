@@ -10,7 +10,7 @@ use std::sync::{Mutex, MutexGuard, Once, OnceLock};
 use chrono::{TimeZone, Utc};
 use osw::collect::Source;
 use osw::fmt::Time;
-use osw::schema::{Obs, Run, Track};
+use osw::schema::{Event, Obs, Run, Track};
 
 const ROOT: &str = env!("CARGO_MANIFEST_DIR");
 
@@ -103,6 +103,34 @@ pub fn ob(
         site: None,
         ..Default::default()
     }
+}
+
+/// n events of `kind` at one place and time, ids `<p><k>` and observations `o<p><k>`,
+/// with the given independent sources and credibility.
+pub fn alike(
+    p: &str,
+    region: &str,
+    n: usize,
+    t: Time,
+    (lat, lon): (f64, f64),
+    kind: &str,
+    (n_independent, credibility): (i16, i8),
+) -> Vec<Event> {
+    (0..n)
+        .map(|k| Event {
+            id: format!("{p}{k}"),
+            region: region.into(),
+            t_start: t,
+            t_end: t,
+            lat,
+            lon,
+            kind: kind.into(),
+            observation_ids: vec![format!("o{p}{k}")],
+            n_independent,
+            credibility,
+            ..Default::default()
+        })
+        .collect()
 }
 
 pub fn run(sid: &str, region: &str, t: Time, status: &str) -> Run {

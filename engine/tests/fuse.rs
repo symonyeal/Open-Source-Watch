@@ -284,24 +284,15 @@ fn indicator_board() {
     let _g = fresh("fuse_board");
     let r = ii();
     let now = osw::collect::now();
-    let E: Vec<Event> = (0..10)
-        .map(|k| Event {
-            id: format!("e{k}"),
-            region: r.id.clone(),
-            t_start: now - Duration::hours(1),
-            t_end: now - Duration::hours(1),
-            lat: 32.0,
-            lon: 35.0,
-            kind: "air_raid_alert".into(),
-            observation_ids: vec![format!("o{k}")],
-            n_independent: 1,
-            credibility: 3,
-            admin1: None,
-            admin2: None,
-            site: None,
-            ..Default::default()
-        })
-        .collect();
+    let E = alike(
+        "e",
+        &r.id,
+        10,
+        now - Duration::hours(1),
+        (32.0, 35.0),
+        "air_raid_alert",
+        (1, 3),
+    );
     store::replace(&E);
     let O: Vec<Obs> = (0..2)
         .map(|k| {

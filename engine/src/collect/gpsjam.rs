@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use chrono::{Duration, NaiveDate, TimeZone, Utc};
 use serde_json::{Map, Value, json};
 
-use super::{Fail, Item, Resp, Source, response, stored, text};
+use super::{Fail, Item, Resp, Source, response, rows, stored, text};
 use crate::geo;
 use crate::regions::{self, Region};
 
@@ -31,22 +31,6 @@ pub fn sources(R: &[Region]) -> Vec<Source> {
             url: format!("{BASE}manifest.csv"),
             cadence: CADENCE,
             ..Default::default()
-        })
-        .collect()
-}
-
-fn rows(text: &str) -> Result<Vec<HashMap<String, String>>, String> {
-    let mut rd = csv::Reader::from_reader(text.as_bytes());
-    let H = rd.headers().map_err(|e| e.to_string())?.clone();
-    rd.records()
-        .map(|r| {
-            r.map(|r| {
-                H.iter()
-                    .zip(r.iter())
-                    .map(|(h, v)| (h.to_string(), v.to_string()))
-                    .collect()
-            })
-            .map_err(|e| e.to_string())
         })
         .collect()
 }

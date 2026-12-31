@@ -48,25 +48,29 @@ const HEADER: &str = "name\tlat\tlon\tcountry\tpopulation\tkind\tadmin1\tadmin2"
 pub fn geonames() -> &'static [Town] {
     static G: OnceLock<Vec<Town>> = OnceLock::new();
     G.get_or_init(|| {
-        fs::read_to_string(regions::dir().join("geonames.tsv"))
-            .unwrap_or_default()
-            .lines()
-            .skip(1)
-            .filter_map(|l| {
-                let f: Vec<&str> = l.split('\t').collect();
-                Some(Town {
-                    name: f.first()?.to_string(),
-                    lat: f.get(1)?.parse().ok()?,
-                    lon: f.get(2)?.parse().ok()?,
-                    country: f.get(3)?.to_string(),
-                    pop: f.get(4)?.parse().ok()?,
-                    kind: f.get(5)?.to_string(),
-                    a1: f.get(6)?.to_string(),
-                    a2: f.get(7)?.to_string(),
-                })
+        tsv("geonames.tsv", |f| {
+            Some(Town {
+                name: f.first()?.to_string(),
+                lat: f.get(1)?.parse().ok()?,
+                lon: f.get(2)?.parse().ok()?,
+                country: f.get(3)?.to_string(),
+                pop: f.get(4)?.parse().ok()?,
+                kind: f.get(5)?.to_string(),
+                a1: f.get(6)?.to_string(),
+                a2: f.get(7)?.to_string(),
             })
-            .collect()
+        })
     })
+}
+
+/// The rows of regions/<file> after its header that `f` reads; empty without the file.
+fn tsv<T>(file: &str, f: impl Fn(&[&str]) -> Option<T>) -> Vec<T> {
+    fs::read_to_string(regions::dir().join(file))
+        .unwrap_or_default()
+        .lines()
+        .skip(1)
+        .filter_map(|l| f(&l.split('\t').collect::<Vec<_>>()))
+        .collect()
 }
 
 /// One site of regions/sites.tsv: its Latin name (OSM `name:en`, `int_name` or a
@@ -82,20 +86,14 @@ pub struct Site {
 pub fn sites() -> &'static [Site] {
     static S: OnceLock<Vec<Site>> = OnceLock::new();
     S.get_or_init(|| {
-        fs::read_to_string(regions::dir().join("sites.tsv"))
-            .unwrap_or_default()
-            .lines()
-            .skip(1)
-            .filter_map(|l| {
-                let f: Vec<&str> = l.split('\t').collect();
-                Some(Site {
-                    name: f.first()?.to_string(),
-                    lat: f.get(1)?.parse().ok()?,
-                    lon: f.get(2)?.parse().ok()?,
-                    kind: f.get(3)?.to_string(),
-                })
+        tsv("sites.tsv", |f| {
+            Some(Site {
+                name: f.first()?.to_string(),
+                lat: f.get(1)?.parse().ok()?,
+                lon: f.get(2)?.parse().ok()?,
+                kind: f.get(3)?.to_string(),
             })
-            .collect()
+        })
     })
 }
 

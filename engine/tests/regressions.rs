@@ -6,7 +6,6 @@ mod common;
 use chrono::Duration;
 use common::*;
 use osw::collect::{Source, now};
-use osw::schema::Event;
 use osw::{analyze, cycle, process, produce, regions, store};
 use serde_json::Value;
 
@@ -139,24 +138,15 @@ fn constant_baseline() {
 fn product_confidence() {
     let _g = fresh("regress_confidence");
     let t = now();
-    let E: Vec<Event> = (0..3)
-        .map(|k| Event {
-            id: format!("ship-{k}"),
-            region: "red-sea".into(),
-            t_start: t - Duration::hours(48),
-            t_end: t - Duration::hours(48),
-            lat: 14.0,
-            lon: 43.0,
-            kind: "maritime_incident".into(),
-            observation_ids: vec![format!("o-{k}")],
-            n_independent: 2,
-            credibility: 2,
-            admin1: None,
-            admin2: None,
-            site: None,
-            ..Default::default()
-        })
-        .collect();
+    let E = alike(
+        "ship",
+        "red-sea",
+        3,
+        t - Duration::hours(48),
+        (14.0, 43.0),
+        "maritime_incident",
+        (2, 2),
+    );
     store::append(&E);
     let r = regions::get("red-sea").unwrap();
     let board = analyze::board(r, &health(&[("rss:BBC", "ok")]), t);
@@ -207,24 +197,15 @@ fn gazetteer_places() {
 fn reporting_alert() {
     let _g = fresh("regress_south_asia");
     let t = now();
-    let E: Vec<Event> = (0..20)
-        .map(|k| Event {
-            id: format!("sa-{k}"),
-            region: "south-asia".into(),
-            t_start: t - Duration::hours(1),
-            t_end: t - Duration::hours(1),
-            lat: 22.3,
-            lon: 91.8,
-            kind: "maritime_incident".into(),
-            observation_ids: vec![format!("o-{k}")],
-            n_independent: 1,
-            credibility: 3,
-            admin1: None,
-            admin2: None,
-            site: None,
-            ..Default::default()
-        })
-        .collect();
+    let E = alike(
+        "sa",
+        "south-asia",
+        20,
+        t - Duration::hours(1),
+        (22.3, 91.8),
+        "maritime_incident",
+        (1, 3),
+    );
     store::append(&E);
     let r = regions::get("south-asia").unwrap();
     let board = analyze::board(r, &health(&[("rss:BBC Asia", "ok")]), t);

@@ -1,5 +1,6 @@
 'use client';
 
+import Panel from './Panel';
 import { useConflictFeed } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
 import type { RegionBox } from '@/lib/conflicts';
@@ -46,39 +47,31 @@ export default function SatellitePanel() {
   const { data, loading } = useConflictFeed<FIRMSData>('/api/fires', 600000); // 10 min refresh
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="status-dot" style={{ background: '#ff6600' }} />
-        SAT THERMAL DETECT
-        <span className="ml-auto text-[11px] text-[var(--text-secondary)] font-normal normal-case tracking-normal">
-          NASA FIRMS
-        </span>
-      </div>
-
-      {/* Summary stats */}
-      <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[var(--border-color)] bg-[var(--bg-panel-header)]">
-        <div className="text-center">
-          <div className="text-sm font-bold text-[var(--text-primary)]">{data?.total || 0}</div>
-          <div className="text-[8px] text-[var(--text-secondary)]">HOTSPOTS</div>
-        </div>
-        <div className="text-center">
-          <div className="text-sm font-bold" style={{ color: '#ff6600' }}>{data?.highIntensity || 0}</div>
-          <div className="text-[8px] text-[var(--text-secondary)]">HIGH INT</div>
-        </div>
-        <div className="text-center">
-          <div className="text-sm font-bold text-[var(--red)]">{data?.possibleExplosions || 0}</div>
-          <div className="text-[8px] text-[var(--text-secondary)]">FLAGGED</div>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto">
-        {loading ? (
-          <div className="space-y-2 p-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="loading-shimmer h-10 rounded" />
-            ))}
+    <Panel
+      title="SAT THERMAL DETECT"
+      dot="#ff6600"
+      detail="NASA FIRMS"
+      top={(
+        <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[var(--border-color)] bg-[var(--bg-panel-header)]">
+          <div className="text-center">
+            <div className="text-sm font-bold text-[var(--text-primary)]">{data?.total || 0}</div>
+            <div className="text-[8px] text-[var(--text-secondary)]">HOTSPOTS</div>
           </div>
-        ) : data?.events.length === 0 ? (
+          <div className="text-center">
+            <div className="text-sm font-bold" style={{ color: '#ff6600' }}>{data?.highIntensity || 0}</div>
+            <div className="text-[8px] text-[var(--text-secondary)]">HIGH INT</div>
+          </div>
+          <div className="text-center">
+            <div className="text-sm font-bold text-[var(--red)]">{data?.possibleExplosions || 0}</div>
+            <div className="text-[8px] text-[var(--text-secondary)]">FLAGGED</div>
+          </div>
+        </div>
+      )}
+      loading={loading}
+      rows={5}
+      height='h-10'
+    >
+        {data?.events.length === 0 ? (
           <div className="p-4 text-center text-[var(--text-secondary)] text-xs">
             No thermal anomalies detected in region
           </div>
@@ -119,7 +112,6 @@ export default function SatellitePanel() {
             );
           })
         )}
-      </div>
-    </div>
+    </Panel>
   );
 }

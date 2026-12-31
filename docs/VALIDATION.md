@@ -1,5 +1,15 @@
 # Validation
 
+## 2026-12-31 Shared panel frame and loaders
+
+The flights, news, thermal and Telegram panels draw one `Panel` frame (header, optional strip, loading rows);
+`place.rs` reads both TSV files through one loader; gpsjam and UCDP share one CSV row reader; three tests build
+their events with one helper. No output changes.
+
+| Check | Result |
+| --- | --- |
+| Gate | `python gate.py` passed: ESLint 0 errors (the same 16 warnings), 58/58 Node tests, Next build, Clippy `-D warnings`, 151 engine tests in 20 suites, LTO `osw regions` reproduces the staged `generated.ts` |
+
 ## 2026-12-31 Two upstream regions moved to TOML
 
 `iran-israel.ts`, `russia-ukraine.ts`, `scripts/export-regions.mjs` and both `conflict.json` files are gone; their

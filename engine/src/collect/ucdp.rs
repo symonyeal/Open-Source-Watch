@@ -11,13 +11,13 @@
 //! crate::validate scores the engine's events against, so they never become
 //! observations.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::BTreeSet;
 use std::sync::LazyLock;
 
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
-use super::{EXCERPT, Fail, Item, Resp, Source, excerpt, response, stored, text};
+use super::{EXCERPT, Fail, Item, Resp, Source, excerpt, response, rows, stored, text};
 use crate::fmt;
 use crate::regions::{self, Region};
 
@@ -102,22 +102,6 @@ pub fn fetch(src: &Source) -> Result<Resp, Fail> {
     Ok(response(
         &json!({"version": v, "url": url, "have": have, "csv": csv}),
     ))
-}
-
-fn rows(text: &str) -> Result<Vec<HashMap<String, String>>, String> {
-    let mut rd = csv::Reader::from_reader(text.as_bytes());
-    let H = rd.headers().map_err(|e| e.to_string())?.clone();
-    rd.records()
-        .map(|r| {
-            r.map(|r| {
-                H.iter()
-                    .zip(r.iter())
-                    .map(|(h, v)| (h.to_string(), v.to_string()))
-                    .collect()
-            })
-            .map_err(|e| e.to_string())
-        })
-        .collect()
 }
 
 pub fn parse(body: &[u8], src: &Source) -> Result<Vec<Item>, String> {

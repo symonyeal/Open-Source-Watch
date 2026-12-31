@@ -199,6 +199,23 @@ pub fn text(url: &str, timeout: f64) -> Result<String, Fail> {
 }
 
 /// Response of a fetch that assembles several requests into one body: v as JSON.
+/// Each record of a CSV text as header -> value.
+pub fn rows(text: &str) -> Result<Vec<std::collections::HashMap<String, String>>, String> {
+    let mut rd = csv::Reader::from_reader(text.as_bytes());
+    let H = rd.headers().map_err(|e| e.to_string())?.clone();
+    rd.records()
+        .map(|r| {
+            r.map(|r| {
+                H.iter()
+                    .zip(r.iter())
+                    .map(|(h, v)| (h.to_string(), v.to_string()))
+                    .collect()
+            })
+            .map_err(|e| e.to_string())
+        })
+        .collect()
+}
+
 pub fn response(v: &Value) -> Resp {
     Resp {
         status: 200,

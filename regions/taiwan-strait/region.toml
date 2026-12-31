@@ -34,9 +34,6 @@ line = [[25.45, 119.85], [24.85, 120.92]]
 "firms:VIIRS" = "A"
 "adsb:adsb.lol" = "B"
 "ais:aisstream" = "B"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 [[link]]
 title = "Supply-Chain-Cuts"
@@ -117,11 +114,6 @@ cities = [
 ]
 cityColors = { China = "#ff6666", Taiwan = "#66ccff", default = "#999999" }
 strikeLocations = { "taiwan strait" = [24.3, 119.8], "taipei" = [25.03, 121.57], "kaohsiung" = [22.63, 120.30], "taichung" = [24.15, 120.67], "kinmen" = [24.43, 118.32], "matsu" = [26.16, 119.95], "penghu" = [23.57, 119.58], "pratas" = [20.70, 116.72], "xiamen" = [24.48, 118.09], "fujian" = [26.1, 118.3], "pingtan" = [25.50, 119.79], "taiwan" = [23.7, 121.0] }
-timeZones = [
-  { label = "TAIPEI", zone = "Asia/Taipei", flag = "🇹🇼" },
-  { label = "BEIJING", zone = "Asia/Shanghai", flag = "🇨🇳" },
-  { label = "UTC", zone = "UTC", flag = "🌐" },
-]
 
 [conflict.server]
 strikeQueries = ["PLA+aircraft+Taiwan+ADIZ", "Taiwan+Strait+warship+drill"]
@@ -145,8 +137,6 @@ newsFeeds = [
   { url = "https://news.google.com/rss/search?q=%22Taiwan+Strait%22+OR+PLA+Taiwan&hl=en-US&gl=US&ceid=US:en", name = "Google News", unfiltered = true },
 ]
 newsRelevanceKeywords = { regex = "taiwan|pla\\b|people.s liberation|strait|kinmen|matsu|penghu|adiz|blockade|drill|exercise|warship|carrier|coast guard|beijing|xi jinping|lai ching", flags = "i" }
-polymarketKeywords = { regex = "taiwan|china.*(?:invade|blockade|strait)|pla\\b", flags = "i" }
-polymarketExclude = { regex = "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin|tariff", flags = "i" }
 telegramChannels = [
   { name = "OSINTdefender", label = "OSINT Defender", color = "#00aaff" },
   { name = "Liveuamap", label = "Liveuamap", color = "#33cc66" },

@@ -72,7 +72,6 @@ fn adapters() -> &'static [Adapter] {
             D.tracks.extend(t);
             D.obs.extend(o);
         }),
-        entry!(&["markets"], markets, None, |_, _| {}),
         entry!(&["ais"], ais, None, |X, D| D.tracks.extend(feeds::ais(X))),
         entry!(&["context"], context, None, |_, _| {}),
         entry!(&["gpsjam"], gpsjam, Some(gpsjam::fetch), |_, _| {}),

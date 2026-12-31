@@ -40,9 +40,6 @@ line = [[12.70, 43.47], [12.47, 43.32]]
 "firms:VIIRS" = "A"
 "adsb:adsb.lol" = "B"
 "ais:aisstream" = "B"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 [owner]
 "telegram:middle_east_spectator" = "Middle East Spectator"
@@ -122,11 +119,6 @@ cities = [
 ]
 cityColors = { Yemen = "#ff6666", default = "#999999" }
 strikeLocations = { "hodeidah" = [14.80, 42.95], "ras isa" = [15.12, 42.62], "sanaa" = [15.37, 44.19], "sana'a" = [15.37, 44.19], "aden" = [12.79, 45.02], "mocha" = [13.32, 43.25], "bab el-mandeb" = [12.58, 43.33], "bab al-mandab" = [12.58, 43.33], "gulf of aden" = [12.5, 47.0], "red sea" = [20.0, 38.5], "eilat" = [29.56, 34.95], "port sudan" = [19.62, 37.22], "djibouti" = [11.57, 43.15], "jeddah" = [21.49, 39.19], "suez" = [29.97, 32.55], "yemen" = [15.5, 47.5] }
-timeZones = [
-  { label = "SANAA", zone = "Asia/Aden", flag = "🇾🇪" },
-  { label = "DJIBOUTI", zone = "Africa/Djibouti", flag = "🇩🇯" },
-  { label = "UTC", zone = "UTC", flag = "🌐" },
-]
 regionBoxes = [
   { name = "Yemen", latMin = 12.0, latMax = 19.0, lonMin = 42.0, lonMax = 54.0 },
   { name = "Red Sea", latMin = 13.0, latMax = 28.0, lonMin = 33.0, lonMax = 43.0 },
@@ -156,8 +148,6 @@ newsFeeds = [
   { url = "https://news.google.com/rss/search?q=%22Red+Sea%22+shipping+OR+Houthi&hl=en-US&gl=US&ceid=US:en", name = "Google News", unfiltered = true },
 ]
 newsRelevanceKeywords = { regex = "red\\s?sea|bab.el.mandeb|bab.al.mandab|gulf of aden|houthi|ansar|yemen|hodeidah|suez|eilat|tanker|vessel|ship|maritime|navy|naval|frigate|destroyer|ukmto|piracy|somali", flags = "i" }
-polymarketKeywords = { regex = "houthi|red.?sea|yemen|suez|bab.el.mandeb", flags = "i" }
-polymarketExclude = { regex = "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin", flags = "i" }
 telegramChannels = [
   { name = "OSINTdefender", label = "OSINT Defender", color = "#00aaff" },
   { name = "middle_east_spectator", label = "ME Spectator", color = "#ff6600" },

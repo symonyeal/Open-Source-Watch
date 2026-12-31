@@ -37,12 +37,6 @@ export interface RegionBox extends BBox {
   name: string;
 }
 
-export interface TimeZoneEntry {
-  label: string;
-  zone: string;
-  flag: string;
-}
-
 export interface TelegramChannel {
   name: string;
   label: string;
@@ -104,9 +98,6 @@ export interface ClientConfig {
   // navy -> color (map markers)
   navyColors: Record<string, string>;
 
-  // ThreatClock
-  timeZones: TimeZoneEntry[];
-
   // NewsFeed presentational source colors (falls back to a neutral gray)
   sourceColors: Record<string, string>;
 
@@ -148,10 +139,6 @@ export interface ServerConfig {
 
   // regional-alerts route
   countryQueries: CountryQuery[];
-
-  // polymarket route
-  polymarketKeywords: RegExp;
-  polymarketExclude: RegExp;
 
   // fires route bounding box
   firesBBox: BBox;

@@ -25,7 +25,6 @@ pub mod firms;
 pub mod gpsjam;
 pub mod integrity;
 pub mod ioda;
-pub mod markets;
 pub mod mnd;
 pub mod neptun;
 pub mod rss;
@@ -59,7 +58,7 @@ pub struct Source {
     pub stream: bool,
     /// Feed name (rss, "Google News" for gnews) or series name (context).
     pub name: String,
-    /// Variant: series kind (context), quote kind (markets), provider (alerts).
+    /// Variant: series kind (context), provider (alerts).
     pub kind: String,
     /// Series code (context) or country code (ioda).
     pub code: String,
@@ -353,7 +352,7 @@ pub fn urlencode(P: &[(&str, String)]) -> String {
         .join("&")
 }
 
-/// A value of the regions/global.json lists (market symbols, coins, Hebrew vocabulary).
+/// A value of the regions/global.json lists (Hebrew vocabulary).
 pub fn global() -> &'static Value {
     static G: OnceLock<Value> = OnceLock::new();
     G.get_or_init(|| {

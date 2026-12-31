@@ -4,7 +4,7 @@
 mod common;
 
 use common::*;
-use osw::collect::{self, Fail, Item, Resp, Source, adsb, alerts, firms, markets, neptun};
+use osw::collect::{self, Fail, Item, Resp, Source, adsb, alerts, firms, neptun};
 use osw::collect::{rss, telegram};
 use osw::{cycle, regions};
 use serde_json::{Value, json};
@@ -150,47 +150,6 @@ fn neptun_tracks() {
     assert!(X.iter().all(|x| x.payload["lat"].is_f64())); // markers
 }
 
-#[test]
-fn markets_parse() {
-    let Y = markets::parse(&fix("yahoo_LMT.json"), &kind("yahoo")).unwrap();
-    assert_eq!(Y.len(), 1);
-    assert_eq!(Y[0].payload["symbol"], "LMT");
-    assert_eq!(
-        markets::parse(&fix("coingecko.json"), &kind("coingecko"))
-            .unwrap()
-            .len(),
-        4
-    );
-}
-
-/// A market is kept for a region iff upstream's rule, evaluated by JavaScript, keeps it:
-/// keywords match and exclude does not (src/app/api/polymarket).
-#[test]
-fn polymarket_filter() {
-    let js = "const fs=require('fs');const Q=JSON.parse(fs.readFileSync('tests/fixtures/\
-              polymarket.json','utf8')).map(m=>m.question);const out={};for(const r of \
-              ['iran-israel','russia-ukraine']){const c=JSON.parse(fs.readFileSync(`regions/${r}/\
-              conflict.json`,'utf8'));const K=new RegExp(c.polymarketKeywords.regex,\
-              c.polymarketKeywords.flags),X=new RegExp(c.polymarketExclude.regex,\
-              c.polymarketExclude.flags);out[r]=Q.filter(q=>K.test(q)&&!X.test(q))}\
-              console.log(JSON.stringify(out))";
-    let Some(o) = node(&["-e", js]) else {
-        eprintln!("node not installed: skipped");
-        return;
-    };
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    let want: Value = serde_json::from_slice(&o.stdout).unwrap();
-    let P = markets::parse(&fix("polymarket.json"), &kind("polymarket")).unwrap();
-    for (r, Q) in want.as_object().unwrap() {
-        let got: Vec<&Value> = P
-            .iter()
-            .filter(|p| p.payload["regions"].as_array().unwrap().contains(&json!(r)))
-            .map(|p| &p.payload["question"])
-            .collect();
-        assert_eq!(got, Q.as_array().unwrap().iter().collect::<Vec<_>>(), "{r}");
-    }
-}
-
 /// Encode uri component equals javascript.
 #[test]
 fn encode_uri_component() {
@@ -250,9 +209,6 @@ fn source_urls() {
             p("dist")
         )
     );
-    let M = urls("global");
-    assert!(M["markets:Yahoo Finance#^GSPC"].ends_with("chart/%5EGSPC?interval=1d&range=5d"));
-    assert!(M["markets:Yahoo Finance#CL=F"].ends_with("chart/CL=F?interval=1d&range=5d"));
 }
 
 fn bbc() -> Vec<Source> {

@@ -13,7 +13,7 @@ use osw::collect::{self, Resp, Source, now, rss};
 use osw::schema::{Entity, Event, Obs, Product, Raw, Run, Status, Track};
 use osw::{cycle, fuse, store};
 
-const FILES: [(&str, &str); 8] = [
+const FILES: [(&str, &str); 7] = [
     ("rss:BBC", "bbc_rss.xml"),
     ("rss:Google News#1", "google_news.xml"),
     ("telegram:DeepStateUA", "telegram_DeepStateUA.html"),
@@ -21,7 +21,6 @@ const FILES: [(&str, &str); 8] = [
     ("adsb:adsb.lol#mil", "adsb_mil.json"),
     ("alerts:alertsua", "alertsua_states.json"),
     ("drones:neptun", "neptun.json"),
-    ("markets:CoinGecko", "coingecko.json"),
 ];
 
 /// Store one poll of every source of FILES, answered by its fixture; the sources.

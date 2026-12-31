@@ -137,13 +137,3 @@ export interface FlightData {
   source: string;
   updated: string;
 }
-
-// --- /api/oil ---
-export interface OilData {
-  type: string;
-  name: string;
-  price: number;
-  change: number;
-  changePercent: number;
-  error?: boolean;
-}

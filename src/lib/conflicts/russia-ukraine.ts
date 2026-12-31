@@ -137,15 +137,6 @@ export const russiaUkraine: ConflictConfig = {
       'Ukrainian Navy': '#00d4ff', 'Russian Navy': '#ff3366', 'NATO': '#66aaff',
     },
 
-    timeZones: [
-      { label: 'DC', zone: 'America/New_York', flag: '🇺🇸' },
-      { label: 'LON', zone: 'Europe/London', flag: '🇬🇧' },
-      { label: 'KYIV', zone: 'Europe/Kyiv', flag: '🇺🇦' },
-      { label: 'MSK', zone: 'Europe/Moscow', flag: '🇷🇺' },
-      { label: 'WAW', zone: 'Europe/Warsaw', flag: '🇵🇱' },
-      { label: 'BER', zone: 'Europe/Berlin', flag: '🇩🇪' },
-    ],
-
     sourceColors: {
       'Reuters': '#ff8000', 'AP': '#ff2222', 'BBC': '#bb1919', 'NYT': '#333',
       'Al Jazeera': '#d4a843', 'CNN': '#cc0000', 'Fox News': '#003366', 'WSJ': '#0274b6',
@@ -246,8 +237,6 @@ export const russiaUkraine: ConflictConfig = {
       { country: 'Hungary', flag: '🇭🇺', query: 'Hungary+Ukraine+OR+NATO+OR+Russia+OR+border+OR+airspace' },
     ],
 
-    polymarketKeywords: /ukraine|russia|russian|putin|zelensky|zelenskyy|kyiv|kremlin|donbas|donbass|crimea|kharkiv|bakhmut|wagner|belarus|moscow|nato.*(?:ukraine|russia)|ceasefire.*(?:ukraine|russia)|\bwar\b.*(?:ukraine|russia)|sanction.*russia|f-?16.*ukraine|himars|atacms|storm\s?shadow|drone.*(?:ukraine|russia)|missile.*(?:ukraine|russia)/i,
-    polymarketExclude: /nba|nfl|mlb|nhl|fifa|world.?cup|premier.?league|champions.?league|super.?bowl|oscar|grammy|emmy|election.*governor|mayor|warriors|lakers|celtics|yankees|dodgers|iran|israel|gaza|hezbollah|hamas|houthi|china|taiwan|north.?korea|tariff|crypto|bitcoin|ethereum|solana/i,
 
     firesBBox: { latMin: 44, latMax: 56, lonMin: 22, lonMax: 48 },
 

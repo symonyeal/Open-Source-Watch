@@ -306,14 +306,6 @@
       "query": "Hungary+Ukraine+OR+NATO+OR+Russia+OR+border+OR+airspace"
     }
   ],
-  "polymarketKeywords": {
-    "regex": "ukraine|russia|russian|putin|zelensky|zelenskyy|kyiv|kremlin|donbas|donbass|crimea|kharkiv|bakhmut|wagner|belarus|moscow|nato.*(?:ukraine|russia)|ceasefire.*(?:ukraine|russia)|\\bwar\\b.*(?:ukraine|russia)|sanction.*russia|f-?16.*ukraine|himars|atacms|storm\\s?shadow|drone.*(?:ukraine|russia)|missile.*(?:ukraine|russia)",
-    "flags": "i"
-  },
-  "polymarketExclude": {
-    "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|premier.?league|champions.?league|super.?bowl|oscar|grammy|emmy|election.*governor|mayor|warriors|lakers|celtics|yankees|dodgers|iran|israel|gaza|hezbollah|hamas|houthi|china|taiwan|north.?korea|tariff|crypto|bitcoin|ethereum|solana",
-    "flags": "i"
-  },
   "firesBBox": {
     "latMin": 44,
     "latMax": 56,

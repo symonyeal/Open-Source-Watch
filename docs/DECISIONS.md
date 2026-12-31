@@ -4,6 +4,9 @@ Each entry: the decision, the alternatives considered, the evidence, the date.
 
 ## Taken
 
+- **Market feeds removed** (2026-12-31). Owner's approval of the redundancy audit's trim 4. Nothing on the page or in
+  the indicators read Yahoo Finance, CoinGecko or Polymarket, and they cost a ten-minute poll and a second quote parser.
+  Rejected: keeping them for a future panel (the commit history keeps them).
 - **Daily refresh, weekly summary and an empty store each week** (2026-12-29). Owner's request. `scripts/daily.py`
   runs from Windows Task Scheduler on the owner's machine; GitHub Actions stay off by the owner's rule. Pages serves
   a `gh-pages` branch (legacy build), which deployed with Actions disabled (deployment for 1472a83, live files

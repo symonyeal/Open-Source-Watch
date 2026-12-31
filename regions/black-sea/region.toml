@@ -37,9 +37,6 @@ line = [[41.083, 29.040], [41.086, 29.078]]
 "firms:VIIRS" = "A"
 "adsb:adsb.lol" = "B"
 "ais:aisstream" = "B"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 [[link]]
 title = "Supply-Chain-Cuts"
@@ -114,11 +111,6 @@ cities = [
 ]
 cityColors = { Russia = "#ff6666", Ukraine = "#66ccff", default = "#999999" }
 strikeLocations = { "odesa" = [46.48, 30.72], "odessa" = [46.48, 30.72], "izmail" = [45.35, 28.84], "mykolaiv" = [46.98, 31.99], "sevastopol" = [44.62, 33.53], "crimea" = [45.0, 34.1], "kerch" = [45.36, 36.47], "novorossiysk" = [44.72, 37.77], "tuapse" = [44.10, 39.08], "snake island" = [45.25, 30.20], "sea of azov" = [46.0, 36.5], "bosphorus" = [41.08, 29.06], "black sea" = [43.5, 34.0], "constanta" = [44.16, 28.63], "ukraine" = [48.5, 31.5] }
-timeZones = [
-  { label = "KYIV", zone = "Europe/Kyiv", flag = "🇺🇦" },
-  { label = "ISTANBUL", zone = "Europe/Istanbul", flag = "🇹🇷" },
-  { label = "UTC", zone = "UTC", flag = "🌐" },
-]
 
 [conflict.server]
 strikeQueries = ["Black+Sea+port+strike+Odesa", "Black+Sea+Fleet+drone+attack"]
@@ -143,8 +135,6 @@ newsFeeds = [
   { url = "https://news.google.com/rss/search?q=%22Black+Sea%22+shipping+OR+port&hl=en-US&gl=US&ceid=US:en", name = "Google News", unfiltered = true },
 ]
 newsRelevanceKeywords = { regex = "black\\s?sea|bosphorus|bosporus|odesa|odessa|izmail|mykolaiv|crimea|sevastopol|kerch|novorossiysk|azov|grain corridor|tanker|vessel|ship|port|naval|fleet|sea drone", flags = "i" }
-polymarketKeywords = { regex = "black.?sea|crimea|odesa|bosphorus", flags = "i" }
-polymarketExclude = { regex = "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin", flags = "i" }
 telegramChannels = [
   { name = "UkraineNow", label = "Ukraine NOW", color = "#0057b7" },
   { name = "war_monitor", label = "War Monitor", color = "#00aaff" },

@@ -2,7 +2,7 @@
 import type { ConflictConfig, ServerConfig } from './types';
 
 type Re = { regex: string; flags: string };
-type RegexKeys = 'newsRelevanceKeywords' | 'polymarketKeywords' | 'polymarketExclude';
+type RegexKeys = 'newsRelevanceKeywords';
 type Raw = Omit<ConflictConfig, 'server'> & { server: Omit<ServerConfig, RegexKeys> & Record<RegexKeys, Re> };
 
 const re = (r: Re) => new RegExp(r.regex, r.flags);
@@ -145,23 +145,6 @@ const RAW: Raw[] = [
       "missileOrigins": [],
       "flightColors": [],
       "navyColors": {},
-      "timeZones": [
-        {
-          "label": "KYIV",
-          "zone": "Europe/Kyiv",
-          "flag": "🇺🇦"
-        },
-        {
-          "label": "ISTANBUL",
-          "zone": "Europe/Istanbul",
-          "flag": "🇹🇷"
-        },
-        {
-          "label": "UTC",
-          "zone": "UTC",
-          "flag": "🌐"
-        }
-      ],
       "sourceColors": {},
       "navyOrder": [],
       "countryColors": {},
@@ -328,14 +311,6 @@ const RAW: Raw[] = [
       ],
       "newsRelevanceKeywords": {
         "regex": "black\\s?sea|bosphorus|bosporus|odesa|odessa|izmail|mykolaiv|crimea|sevastopol|kerch|novorossiysk|azov|grain corridor|tanker|vessel|ship|port|naval|fleet|sea drone",
-        "flags": "i"
-      },
-      "polymarketKeywords": {
-        "regex": "black.?sea|crimea|odesa|bosphorus",
-        "flags": "i"
-      },
-      "polymarketExclude": {
-        "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin",
         "flags": "i"
       }
     }
@@ -729,23 +704,6 @@ const RAW: Raw[] = [
       "missileOrigins": [],
       "flightColors": [],
       "navyColors": {},
-      "timeZones": [
-        {
-          "label": "HAV",
-          "zone": "America/Havana",
-          "flag": "🇨🇺"
-        },
-        {
-          "label": "DC",
-          "zone": "America/New_York",
-          "flag": "🇺🇸"
-        },
-        {
-          "label": "UTC",
-          "zone": "UTC",
-          "flag": "🌐"
-        }
-      ],
       "sourceColors": {},
       "navyOrder": [],
       "countryColors": {},
@@ -1118,14 +1076,6 @@ const RAW: Raw[] = [
       "newsRelevanceKeywords": {
         "regex": "\\bcuba\\b|\\bcubans\\b|\\bcuban (?:government|military|navy|army|forces|officials?|president|leaders?|exiles?|migrants?|coast|waters|airspace|grid|people)|havana|guant[aá]namo|d[ií]az-?canel|southern command|southcom|caribbean|florida straits|windward passage",
         "flags": "i"
-      },
-      "polymarketKeywords": {
-        "regex": "\\bcuba\\b|\\bcubans\\b|havana|d[ií]az-?canel|guant[aá]namo",
-        "flags": "i"
-      },
-      "polymarketExclude": {
-        "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|baseball|boxing|oscar|grammy|crypto|bitcoin",
-        "flags": "i"
       }
     }
   },
@@ -1253,23 +1203,6 @@ const RAW: Raw[] = [
       "missileOrigins": [],
       "flightColors": [],
       "navyColors": {},
-      "timeZones": [
-        {
-          "label": "TEHRAN",
-          "zone": "Asia/Tehran",
-          "flag": "🇮🇷"
-        },
-        {
-          "label": "MUSCAT",
-          "zone": "Asia/Muscat",
-          "flag": "🇴🇲"
-        },
-        {
-          "label": "UTC",
-          "zone": "UTC",
-          "flag": "🌐"
-        }
-      ],
       "sourceColors": {},
       "navyOrder": [],
       "countryColors": {},
@@ -1417,14 +1350,6 @@ const RAW: Raw[] = [
       ],
       "newsRelevanceKeywords": {
         "regex": "hormuz|gulf of oman|persian gulf|irgc|iran|tanker|vessel|ship|maritime|navy|naval|seiz|fujairah|bandar abbas|oman|lng|crude",
-        "flags": "i"
-      },
-      "polymarketKeywords": {
-        "regex": "hormuz|iran.*(?:navy|ship|tanker|strait)|oil.*(?:\\$|price)",
-        "flags": "i"
-      },
-      "polymarketExclude": {
-        "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin",
         "flags": "i"
       }
     }
@@ -1583,23 +1508,6 @@ const RAW: Raw[] = [
       "missileOrigins": [],
       "flightColors": [],
       "navyColors": {},
-      "timeZones": [
-        {
-          "label": "SANAA",
-          "zone": "Asia/Aden",
-          "flag": "🇾🇪"
-        },
-        {
-          "label": "DJIBOUTI",
-          "zone": "Africa/Djibouti",
-          "flag": "🇩🇯"
-        },
-        {
-          "label": "UTC",
-          "zone": "UTC",
-          "flag": "🌐"
-        }
-      ],
       "sourceColors": {},
       "navyOrder": [],
       "countryColors": {},
@@ -1786,14 +1694,6 @@ const RAW: Raw[] = [
       ],
       "newsRelevanceKeywords": {
         "regex": "red\\s?sea|bab.el.mandeb|bab.al.mandab|gulf of aden|houthi|ansar|yemen|hodeidah|suez|eilat|tanker|vessel|ship|maritime|navy|naval|frigate|destroyer|ukmto|piracy|somali",
-        "flags": "i"
-      },
-      "polymarketKeywords": {
-        "regex": "houthi|red.?sea|yemen|suez|bab.el.mandeb",
-        "flags": "i"
-      },
-      "polymarketExclude": {
-        "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin",
         "flags": "i"
       }
     }
@@ -2016,53 +1916,6 @@ const RAW: Raw[] = [
       "missileOrigins": [],
       "flightColors": [],
       "navyColors": {},
-      "timeZones": [
-        {
-          "label": "DHAKA",
-          "zone": "Asia/Dhaka",
-          "flag": "🇧🇩"
-        },
-        {
-          "label": "INDIA",
-          "zone": "Asia/Kolkata",
-          "flag": "🇮🇳"
-        },
-        {
-          "label": "KARACHI",
-          "zone": "Asia/Karachi",
-          "flag": "🇵🇰"
-        },
-        {
-          "label": "COLOMBO",
-          "zone": "Asia/Colombo",
-          "flag": "🇱🇰"
-        },
-        {
-          "label": "YANGON",
-          "zone": "Asia/Yangon",
-          "flag": "🇲🇲"
-        },
-        {
-          "label": "KATHMANDU",
-          "zone": "Asia/Kathmandu",
-          "flag": "🇳🇵"
-        },
-        {
-          "label": "THIMPHU",
-          "zone": "Asia/Thimphu",
-          "flag": "🇧🇹"
-        },
-        {
-          "label": "MALÉ",
-          "zone": "Indian/Maldives",
-          "flag": "🇲🇻"
-        },
-        {
-          "label": "UTC",
-          "zone": "UTC",
-          "flag": "🌐"
-        }
-      ],
       "sourceColors": {},
       "navyOrder": [],
       "countryColors": {},
@@ -2178,14 +2031,6 @@ const RAW: Raw[] = [
       ],
       "newsRelevanceKeywords": {
         "regex": "south asia|bangladesh|bangladeshi|\\bindia\\b|\\bindian\\b|indian ocean|pakistan|sri lanka|sri lankan|ceylon|myanmar|burma|burmese|nepal|nepali|nepalese|bhutan|bhutanese|maldives|maldivian|dhaka|chattogram|chittagong|karachi|gwadar|colombo|hambantota|yangon|thilawa|kathmandu|thimphu|mumbai|mundra|chennai|bay of bengal",
-        "flags": "i"
-      },
-      "polymarketKeywords": {
-        "regex": "south asia|bangladesh|india|pakistan|sri lanka|myanmar|burma|nepal|bhutan|maldives",
-        "flags": "i"
-      },
-      "polymarketExclude": {
-        "regex": "cricket|football|soccer|nba|nfl|mlb|nhl|fifa|world.?cup|ipl|election odds|crypto|bitcoin",
         "flags": "i"
       }
     }
@@ -2315,23 +2160,6 @@ const RAW: Raw[] = [
       "missileOrigins": [],
       "flightColors": [],
       "navyColors": {},
-      "timeZones": [
-        {
-          "label": "TAIPEI",
-          "zone": "Asia/Taipei",
-          "flag": "🇹🇼"
-        },
-        {
-          "label": "BEIJING",
-          "zone": "Asia/Shanghai",
-          "flag": "🇨🇳"
-        },
-        {
-          "label": "UTC",
-          "zone": "UTC",
-          "flag": "🌐"
-        }
-      ],
       "sourceColors": {},
       "navyOrder": [],
       "countryColors": {},
@@ -2473,14 +2301,6 @@ const RAW: Raw[] = [
       "newsRelevanceKeywords": {
         "regex": "taiwan|pla\\b|people.s liberation|strait|kinmen|matsu|penghu|adiz|blockade|drill|exercise|warship|carrier|coast guard|beijing|xi jinping|lai ching",
         "flags": "i"
-      },
-      "polymarketKeywords": {
-        "regex": "taiwan|china.*(?:invade|blockade|strait)|pla\\b",
-        "flags": "i"
-      },
-      "polymarketExclude": {
-        "regex": "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin|tariff",
-        "flags": "i"
       }
     }
   }
@@ -2491,7 +2311,5 @@ export const GENERATED: ConflictConfig[] = RAW.map(c => ({
   server: {
     ...c.server,
     newsRelevanceKeywords: re(c.server.newsRelevanceKeywords),
-    polymarketKeywords: re(c.server.polymarketKeywords),
-    polymarketExclude: re(c.server.polymarketExclude),
   },
 }));

@@ -27,7 +27,6 @@ records. Status is **inspected** (read for this project) or **cited** (not yet r
 | adsb.lol API v2 (`/v2/mil`, `/v2/lat/{lat}/lon/{lon}/dist/{d}`), readsb `dbFlags` bits | aircraft tracks | inspected 2026-10-21 (live responses) |
 | Tzeva Adom notifications API; alerts.com.ua `/api/states` | air-raid alerts | inspected 2026-10-21 (live responses; Tzeva Adom empty, test uses upstream's interface) |
 | neptun.in.ua `/api/data` | drone and missile tracks | inspected 2026-10-21 (live response) |
-| Yahoo Finance chart v8; CoinGecko `simple/price`; Polymarket Gamma `markets` | market signals | inspected 2026-10-21 (live responses) |
 | Telegram public channel preview `t.me/s/<channel>` | Telegram posts | inspected 2026-10-21 (73 channels probed) |
 | ECMA-262, §19.2.6.4 `encodeURIComponent` | URL parity with upstream | cited; checked against Node in tests |
 | Heuer, R. J., *Psychology of Intelligence Analysis*, CIA Center for the Study of Intelligence, 1999, ch. 8 | ACH ranking by inconsistent evidence | cited |

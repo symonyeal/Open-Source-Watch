@@ -37,9 +37,6 @@ line = [[26.40, 56.42], [26.90, 56.33]]
 "firms:VIIRS" = "A"
 "adsb:adsb.lol" = "B"
 "ais:aisstream" = "B"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 [owner]
 "telegram:middle_east_spectator" = "Middle East Spectator"
@@ -103,11 +100,6 @@ cities = [
 ]
 cityColors = { Iran = "#ff6666", default = "#999999" }
 strikeLocations = { "hormuz" = [26.57, 56.25], "strait of hormuz" = [26.57, 56.25], "bandar abbas" = [27.19, 56.28], "qeshm" = [26.96, 56.27], "larak" = [26.86, 56.36], "jask" = [25.64, 57.77], "fujairah" = [25.13, 56.33], "khasab" = [26.18, 56.25], "musandam" = [26.2, 56.25], "gulf of oman" = [24.5, 58.5], "muscat" = [23.59, 58.38], "iran" = [32.5, 53.0] }
-timeZones = [
-  { label = "TEHRAN", zone = "Asia/Tehran", flag = "🇮🇷" },
-  { label = "MUSCAT", zone = "Asia/Muscat", flag = "🇴🇲" },
-  { label = "UTC", zone = "UTC", flag = "🌐" },
-]
 
 [conflict.server]
 strikeQueries = ["Hormuz+tanker+seized+OR+attack", "Gulf+of+Oman+ship+attack"]
@@ -131,8 +123,6 @@ newsFeeds = [
   { url = "https://news.google.com/rss/search?q=%22Strait+of+Hormuz%22&hl=en-US&gl=US&ceid=US:en", name = "Google News", unfiltered = true },
 ]
 newsRelevanceKeywords = { regex = "hormuz|gulf of oman|persian gulf|irgc|iran|tanker|vessel|ship|maritime|navy|naval|seiz|fujairah|bandar abbas|oman|lng|crude", flags = "i" }
-polymarketKeywords = { regex = "hormuz|iran.*(?:navy|ship|tanker|strait)|oil.*(?:\\$|price)", flags = "i" }
-polymarketExclude = { regex = "nba|nfl|mlb|nhl|fifa|world.?cup|oscar|grammy|crypto|bitcoin", flags = "i" }
 telegramChannels = [
   { name = "OSINTdefender", label = "OSINT Defender", color = "#00aaff" },
   { name = "middle_east_spectator", label = "ME Spectator", color = "#ff6600" },

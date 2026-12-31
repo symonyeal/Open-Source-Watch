@@ -119,15 +119,6 @@ export const iranIsrael: ConflictConfig = {
       'Israeli Navy': '#00d4ff', 'Iran Navy': '#ff3366', 'IRGC Navy': '#ff3366', 'Saudi Navy': '#00ff88',
     },
 
-    timeZones: [
-      { label: 'DC', zone: 'America/New_York', flag: '🇺🇸' },
-      { label: 'LON', zone: 'Europe/London', flag: '🇬🇧' },
-      { label: 'TLV', zone: 'Asia/Jerusalem', flag: '🇮🇱' },
-      { label: 'THR', zone: 'Asia/Tehran', flag: '🇮🇷' },
-      { label: 'RYD', zone: 'Asia/Riyadh', flag: '🇸🇦' },
-      { label: 'MSK', zone: 'Asia/Shanghai', flag: '🇨🇳' },
-    ],
-
     sourceColors: {
       'Reuters': '#ff8000', 'AP': '#ff2222', 'BBC': '#bb1919', 'NYT': '#333',
       'Al Jazeera': '#d4a843', 'Times of Israel': '#0066cc', 'JPost': '#003366',
@@ -229,8 +220,6 @@ export const iranIsrael: ConflictConfig = {
       { country: 'Jordan', flag: '🇯🇴', query: 'Jordan+attack+OR+missile+OR+intercept+OR+airspace+OR+military' },
     ],
 
-    polymarketKeywords: /\biran\b|israel|middle.?east|ceasefire|military.*iran|military.*israel|\bwar\b.*(?:iran|israel|middle.?east)|strike.*(?:iran|israel)|missile|nuclear.*iran|gaza|hezbollah|houthi|lebanon.*(?:strike|offensive|invasion)|syria.*strike|yemen.*(?:strike|attack)|hormuz|red.?sea.*(?:attack|military)|idf\b|irgc\b|netanyahu|khamenei|trump.*iran|regime.*(?:fall|change)|ground.*offensive|air.*strike|drone.*(?:iran|israel|attack)|ballistic/i,
-    polymarketExclude: /nba|nfl|mlb|nhl|fifa|world.?cup|premier.?league|champions.?league|super.?bowl|oscar|grammy|emmy|election.*governor|mayor|warriors|lakers|celtics|yankees|dodgers|russia|ukraine|china|taiwan|north.?korea|tariff|crypto|bitcoin|ethereum|solana/i,
 
     firesBBox: { latMin: 20, latMax: 42, lonMin: 25, lonMax: 65 },
 

@@ -286,8 +286,7 @@ follow; the region files list every source this project adds, with its grade.
 
 ## Data sources
 
-The intelligence monitor mounts the map and tracking panels. Market, crypto and
-prediction-market panels remain in the source; economic context has its own view.
+The intelligence monitor mounts the map and tracking panels; economic context has its own view.
 The upstream feeds use publicly accessible endpoints without API keys. The optional
 AISSTREAM collection described above requires a key. Data belongs to its providers;
 see [Credits & Attribution](#credits--attribution).
@@ -296,9 +295,6 @@ see [Credits & Attribution](#credits--attribution).
 
 | Service | Data | Provider | Cost |
 |---------|------|----------|------|
-| Yahoo Finance | Stocks, indices, commodities, oil futures | Yahoo | Free, no key |
-| CoinGecko | Cryptocurrency prices (BTC, ETH, SOL, BNB) | CoinGecko | Free, no key |
-| Polymarket | Prediction-market odds | Polymarket (Gamma API) | Free, no key |
 | NASA FIRMS | Fire / thermal-anomaly satellite data | NASA | Free, no key |
 | adsb.lol | Military aircraft ADS-B tracking | Community ADS-B network | Free, no key |
 | Tzeva Adom | Israeli missile/rocket/drone alerts | Community mirror of Pikud HaOref | Free, no key |
@@ -368,7 +364,6 @@ IDF Official, Rocket Alert, Alert Israel, Times of Israel, Abu Ali Express, OSIN
 | Strikes | 2 minutes |
 | Conflicts / Flights | 3 minutes |
 | Naval | 5 minutes |
-| Markets, Oil, Crypto & Polymarket | 10 minutes |
 | Fires (NASA FIRMS) | 10 minutes |
 
 ## Credits & attribution
@@ -381,7 +376,6 @@ This project claims no ownership of third-party data or software. Provider attri
 - **Drone / missile tracking:** [Neptun](https://neptun.in.ua/) (neptun.in.ua)
 - **Aircraft:** [adsb.lol](https://www.adsb.lol) community ADS-B network
 - **Satellite thermal:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/)
-- **Markets / energy:** Yahoo Finance; **crypto:** [CoinGecko](https://www.coingecko.com/); **prediction markets:** [Polymarket](https://polymarket.com/)
 - **Maps:** [Leaflet](https://leafletjs.com/), basemap by [Esri](https://www.esri.com/) with data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, borders from [Natural Earth](https://www.naturalearthdata.com/)
 - **Translation:** Google Translate (unofficial endpoint)
 - **Social OSINT:** public Telegram channels, owned by their respective operators
@@ -403,7 +397,7 @@ and public metadata; stored article and post text is limited to 280 characters.
 
 ### Unofficial endpoints
 
-Yahoo Finance chart data, Google Translate, Telegram embeds, Google News RSS and some
+Google Translate, Telegram embeds, Google News RSS and some
 community alert and tracking feeds use unofficial or undocumented endpoints. These endpoints:
 
 - Are not officially supported APIs and may violate the respective provider's Terms of Service

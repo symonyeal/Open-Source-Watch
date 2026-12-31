@@ -78,9 +78,6 @@ timezone = "Asia/Jerusalem"  # local time of reports (engine/src/process/when.rs
 "firms:VIIRS" = "A"
 "adsb:adsb.lol" = "B"
 "alerts:tzevaadom" = "A"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 # Owner, where it differs from the source name; sources sharing an owner are
 # not independent (spec § Credibility).

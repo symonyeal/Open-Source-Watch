@@ -85,9 +85,6 @@ timezone = "Europe/Kyiv"  # local time of reports (engine/src/process/when.rs)
 "adsb:adsb.lol" = "B"
 "alerts:alertsua" = "A"
 "drones:neptun" = "C"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 [owner]
 "telegram:ukrpravda_news" = "Ukrainska Pravda"

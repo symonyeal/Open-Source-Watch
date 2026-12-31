@@ -58,20 +58,6 @@ fn scope_map() {
         .map(String::as_str)
         .collect();
     assert!(names().is_subset(&colours));
-    let zones = strings(&client["timeZones"], "zone");
-    for z in [
-        "Asia/Dhaka",
-        "Asia/Kolkata",
-        "Asia/Karachi",
-        "Asia/Colombo",
-        "Asia/Yangon",
-        "Asia/Kathmandu",
-        "Asia/Thimphu",
-        "Indian/Maldives",
-        "UTC",
-    ] {
-        assert!(zones.contains(z), "{z}");
-    }
 }
 
 /// Each country has a news query for relevant context.
@@ -203,9 +189,6 @@ fn feed_grades() {
         "firms:VIIRS",
         "adsb:adsb.lol",
         "ais:aisstream",
-        "markets:Yahoo Finance",
-        "markets:CoinGecko",
-        "markets:Polymarket",
     ] {
         assert!(rel.contains_key(k), "{k}");
     }

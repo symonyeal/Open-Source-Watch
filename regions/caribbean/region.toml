@@ -181,11 +181,6 @@ strikeTargets = [
   ["guantanamo naval", "Guantanamo Bay (US base)"], ["guantánamo", "Guantánamo"], ["guantanamo", "Guantánamo"],
   ["key west", "Key West"], ["florida straits", "Florida Straits"], ["windward passage", "Windward Passage"],
 ]
-timeZones = [
-  { label = "HAV", zone = "America/Havana", flag = "🇨🇺" },
-  { label = "DC", zone = "America/New_York", flag = "🇺🇸" },
-  { label = "UTC", zone = "UTC", flag = "🌐" },
-]
 regionBoxes = [
   { name = "Guantánamo", latMin = 19.8, latMax = 20.6, lonMin = -75.6, lonMax = -74.1 },
   { name = "Isle of Youth", latMin = 21.4, latMax = 22.0, lonMin = -83.2, lonMax = -82.5 },
@@ -253,8 +248,6 @@ newsFeeds = [
 # "Cuban" alone also finds Mark Cuban, and the engine's regex has no look-behind,
 # so the singular counts only before a noun of state or place.
 newsRelevanceKeywords = { regex = "\\bcuba\\b|\\bcubans\\b|\\bcuban (?:government|military|navy|army|forces|officials?|president|leaders?|exiles?|migrants?|coast|waters|airspace|grid|people)|havana|guant[aá]namo|d[ií]az-?canel|southern command|southcom|caribbean|florida straits|windward passage", flags = "i" }
-polymarketKeywords = { regex = "\\bcuba\\b|\\bcubans\\b|havana|d[ií]az-?canel|guant[aá]namo", flags = "i" }
-polymarketExclude = { regex = "nba|nfl|mlb|nhl|fifa|world.?cup|baseball|boxing|oscar|grammy|crypto|bitcoin", flags = "i" }
 telegramChannels = [
   { name = "cibercuba", label = "CiberCuba", color = "#0077cc", lang = "es" },
   { name = "DirectorioCubano", label = "Directorio Cubano", color = "#e67e22", lang = "es" },

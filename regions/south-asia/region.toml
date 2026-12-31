@@ -44,9 +44,6 @@ ports = [
 "firms:VIIRS" = "A"
 "adsb:adsb.lol" = "B"
 "ais:aisstream" = "B"
-"markets:Yahoo Finance" = "B"
-"markets:CoinGecko" = "B"
-"markets:Polymarket" = "B"
 
 # Descriptive reporting counts only. No local validation supports alert cutoffs.
 [[pir]]
@@ -120,17 +117,6 @@ cities = [
 ]
 cityColors = { "Bangladesh" = "#2e9d70", "India" = "#e28a32", "Pakistan" = "#4d9f68", "Sri Lanka" = "#c19b32", "Myanmar" = "#d6b42c", "Nepal" = "#c64040", "Bhutan" = "#dc7b32", "Maldives" = "#378ac4", "default" = "#999999" }
 strikeLocations = { "dhaka" = [23.81, 90.41], "chattogram" = [22.36, 91.78], "chittagong" = [22.36, 91.78], "new delhi" = [28.61, 77.21], "mumbai" = [19.08, 72.88], "mundra" = [22.84, 69.72], "chennai" = [13.08, 80.27], "karachi" = [24.86, 67.00], "gwadar" = [25.13, 62.32], "islamabad" = [33.68, 73.05], "colombo" = [6.93, 79.86], "hambantota" = [6.12, 81.12], "yangon" = [16.84, 96.17], "thilawa" = [16.65, 96.27], "naypyidaw" = [19.76, 96.08], "kathmandu" = [27.72, 85.32], "thimphu" = [27.47, 89.64], "malé" = [4.18, 73.51] }
-timeZones = [
-  { label = "DHAKA", zone = "Asia/Dhaka", flag = "🇧🇩" },
-  { label = "INDIA", zone = "Asia/Kolkata", flag = "🇮🇳" },
-  { label = "KARACHI", zone = "Asia/Karachi", flag = "🇵🇰" },
-  { label = "COLOMBO", zone = "Asia/Colombo", flag = "🇱🇰" },
-  { label = "YANGON", zone = "Asia/Yangon", flag = "🇲🇲" },
-  { label = "KATHMANDU", zone = "Asia/Kathmandu", flag = "🇳🇵" },
-  { label = "THIMPHU", zone = "Asia/Thimphu", flag = "🇧🇹" },
-  { label = "MALÉ", zone = "Indian/Maldives", flag = "🇲🇻" },
-  { label = "UTC", zone = "UTC", flag = "🌐" },
-]
 
 [conflict.server]
 filterGoogleNews = true
@@ -162,8 +148,6 @@ newsFeeds = [
   { url = "https://splash247.com/feed/", name = "Splash247" },
 ]
 newsRelevanceKeywords = { regex = "south asia|bangladesh|bangladeshi|\\bindia\\b|\\bindian\\b|indian ocean|pakistan|sri lanka|sri lankan|ceylon|myanmar|burma|burmese|nepal|nepali|nepalese|bhutan|bhutanese|maldives|maldivian|dhaka|chattogram|chittagong|karachi|gwadar|colombo|hambantota|yangon|thilawa|kathmandu|thimphu|mumbai|mundra|chennai|bay of bengal", flags = "i" }
-polymarketKeywords = { regex = "south asia|bangladesh|india|pakistan|sri lanka|myanmar|burma|nepal|bhutan|maldives", flags = "i" }
-polymarketExclude = { regex = "cricket|football|soccer|nba|nfl|mlb|nhl|fifa|world.?cup|ipl|election odds|crypto|bitcoin", flags = "i" }
 
 # Countries whose internet connectivity IODA measures for this region (ISO 3166-1
 # alpha-2). An outage is placed at the seat of government (engine/src/process/feeds.rs, ioda).

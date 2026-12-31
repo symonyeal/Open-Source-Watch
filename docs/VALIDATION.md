@@ -1,5 +1,17 @@
 # Validation
 
+## 2026-12-31 Market feeds removed
+
+No mounted panel read the market, oil, crypto or Polymarket routes, and no indicator read the `markets` source family.
+Removed: the six panels (with `MetricsBar` and `ThreatClock`), the four routes, `quotes.ts`, the engine's `markets`
+collector, its grades in seven regions, the Polymarket filters and time zones in the region files and types, and the
+three fixtures. The rows below that cite the Yahoo, CoinGecko and Polymarket tests describe code that no longer exists.
+
+| Check | Result |
+| --- | --- |
+| Gate | `python gate.py` passed: ESLint 0 errors (16 warnings, all in files this change did not touch), 58/58 Node tests, Next build, Clippy `-D warnings`, 152 engine tests in 20 suites, LTO `osw regions` reproduces the staged `generated.ts` |
+| Region export | `node scripts/export-regions.mjs --check` passes with the TypeScript and JSON configs edited together |
+
 ## 2026-12-29 Map-first shell and Cuba/Caribbean region
 
 Local preview `20261229T180023Z`, after a full `osw collect` on the office network: 387 source runs in 17.7 min, 321 ok, 40 blocked, 21 HTTP errors, 24 empty, 1 parse error; 6,904 items.

@@ -1355,6 +1355,1350 @@ const RAW: Raw[] = [
     }
   },
   {
+    "key": "iran-israel",
+    "label": "IRAN / ISRAEL",
+    "theater": "OSINT COMMAND CENTER // UNCLASSIFIED",
+    "client": {
+      "mapZoom": 5,
+      "cities": [
+        {
+          "name": "Tehran",
+          "lat": 35.6892,
+          "lon": 51.389,
+          "country": "Iran",
+          "capital": true
+        },
+        {
+          "name": "Isfahan",
+          "lat": 32.6546,
+          "lon": 51.668,
+          "country": "Iran",
+          "capital": false
+        },
+        {
+          "name": "Shiraz",
+          "lat": 29.5918,
+          "lon": 52.5837,
+          "country": "Iran",
+          "capital": false
+        },
+        {
+          "name": "Tabriz",
+          "lat": 38.08,
+          "lon": 46.2919,
+          "country": "Iran",
+          "capital": false
+        },
+        {
+          "name": "Bandar Abbas",
+          "lat": 27.1865,
+          "lon": 56.2808,
+          "country": "Iran",
+          "capital": false
+        },
+        {
+          "name": "Tel Aviv",
+          "lat": 32.0853,
+          "lon": 34.7818,
+          "country": "Israel",
+          "capital": false
+        },
+        {
+          "name": "Jerusalem",
+          "lat": 31.7683,
+          "lon": 35.2137,
+          "country": "Israel",
+          "capital": true
+        },
+        {
+          "name": "Haifa",
+          "lat": 32.794,
+          "lon": 34.9896,
+          "country": "Israel",
+          "capital": false
+        },
+        {
+          "name": "Baghdad",
+          "lat": 33.3152,
+          "lon": 44.3661,
+          "country": "Iraq",
+          "capital": true
+        },
+        {
+          "name": "Damascus",
+          "lat": 33.5138,
+          "lon": 36.2765,
+          "country": "Syria",
+          "capital": true
+        },
+        {
+          "name": "Beirut",
+          "lat": 33.8938,
+          "lon": 35.5018,
+          "country": "Lebanon",
+          "capital": true
+        },
+        {
+          "name": "Riyadh",
+          "lat": 24.7136,
+          "lon": 46.6753,
+          "country": "Saudi Arabia",
+          "capital": true
+        },
+        {
+          "name": "Dubai",
+          "lat": 25.2048,
+          "lon": 55.2708,
+          "country": "UAE",
+          "capital": false
+        },
+        {
+          "name": "Doha",
+          "lat": 25.2854,
+          "lon": 51.531,
+          "country": "Qatar",
+          "capital": true
+        },
+        {
+          "name": "Manama",
+          "lat": 26.2285,
+          "lon": 50.586,
+          "country": "Bahrain",
+          "capital": true
+        },
+        {
+          "name": "Kuwait City",
+          "lat": 29.3759,
+          "lon": 47.9774,
+          "country": "Kuwait",
+          "capital": true
+        },
+        {
+          "name": "Amman",
+          "lat": 31.9454,
+          "lon": 35.9284,
+          "country": "Jordan",
+          "capital": true
+        },
+        {
+          "name": "Cairo",
+          "lat": 30.0444,
+          "lon": 31.2357,
+          "country": "Egypt",
+          "capital": true
+        },
+        {
+          "name": "Ankara",
+          "lat": 39.9334,
+          "lon": 32.8597,
+          "country": "Turkey",
+          "capital": true
+        },
+        {
+          "name": "Sana'a",
+          "lat": 15.3694,
+          "lon": 44.191,
+          "country": "Yemen",
+          "capital": true
+        },
+        {
+          "name": "Aden",
+          "lat": 12.7855,
+          "lon": 45.0187,
+          "country": "Yemen",
+          "capital": false
+        },
+        {
+          "name": "Muscat",
+          "lat": 23.588,
+          "lon": 58.3829,
+          "country": "Oman",
+          "capital": true
+        },
+        {
+          "name": "Dimona",
+          "lat": 31.07,
+          "lon": 35.03,
+          "country": "Israel",
+          "capital": false
+        }
+      ],
+      "cityColors": {
+        "Iran": "#ff6666",
+        "Israel": "#66ccff",
+        "default": "#999999"
+      },
+      "launchSites": [
+        {
+          "name": "Tabriz IRGC Base",
+          "lat": 38.08,
+          "lon": 46.29,
+          "range": 2000
+        },
+        {
+          "name": "Isfahan Missile Base",
+          "lat": 32.65,
+          "lon": 51.67,
+          "range": 2000
+        },
+        {
+          "name": "Shiraz Air Base",
+          "lat": 29.54,
+          "lon": 52.59,
+          "range": 1800
+        },
+        {
+          "name": "Khorramabad Base",
+          "lat": 33.49,
+          "lon": 48.35,
+          "range": 2000
+        }
+      ],
+      "strikeLocations": {
+        "tehran": [
+          35.69,
+          51.39
+        ],
+        "isfahan": [
+          32.65,
+          51.67
+        ],
+        "natanz": [
+          33.51,
+          51.73
+        ],
+        "shiraz": [
+          29.59,
+          52.58
+        ],
+        "tabriz": [
+          38.08,
+          46.29
+        ],
+        "bushehr": [
+          28.97,
+          50.84
+        ],
+        "bandar abbas": [
+          27.19,
+          56.28
+        ],
+        "kharg island": [
+          29.24,
+          50.31
+        ],
+        "south pars": [
+          27.5,
+          52.6
+        ],
+        "iran": [
+          32.5,
+          53
+        ],
+        "tel aviv": [
+          32.09,
+          34.78
+        ],
+        "haifa": [
+          32.79,
+          34.99
+        ],
+        "dimona": [
+          31.07,
+          35.03
+        ],
+        "jerusalem": [
+          31.77,
+          35.21
+        ],
+        "beer sheva": [
+          31.25,
+          34.79
+        ],
+        "eilat": [
+          29.56,
+          34.95
+        ],
+        "negev": [
+          30.85,
+          34.78
+        ],
+        "arad": [
+          31.26,
+          35.21
+        ],
+        "ashdod": [
+          31.8,
+          34.66
+        ],
+        "ashkelon": [
+          31.67,
+          34.57
+        ],
+        "ben gurion": [
+          32.01,
+          34.87
+        ],
+        "nuclear": [
+          31.07,
+          35.03
+        ],
+        "israel": [
+          31.5,
+          34.8
+        ],
+        "beirut": [
+          33.89,
+          35.5
+        ],
+        "hezbollah": [
+          33.6,
+          35.5
+        ],
+        "litani": [
+          33.35,
+          35.3
+        ],
+        "south lebanon": [
+          33.3,
+          35.4
+        ],
+        "lebanon": [
+          33.85,
+          35.86
+        ],
+        "syria": [
+          34.8,
+          38.99
+        ],
+        "damascus": [
+          33.51,
+          36.28
+        ],
+        "iraq": [
+          33.31,
+          44.37
+        ],
+        "baghdad": [
+          33.31,
+          44.37
+        ],
+        "yemen": [
+          15.37,
+          44.19
+        ],
+        "houthi": [
+          15.37,
+          44.19
+        ],
+        "red sea": [
+          14.5,
+          42.5
+        ],
+        "gaza": [
+          31.42,
+          34.36
+        ],
+        "strait of hormuz": [
+          26.56,
+          56.25
+        ],
+        "qatar": [
+          25.29,
+          51.53
+        ],
+        "doha": [
+          25.29,
+          51.53
+        ],
+        "saudi": [
+          24.71,
+          46.68
+        ],
+        "diego garcia": [
+          -7.32,
+          72.42
+        ],
+        "kuwait": [
+          29.38,
+          47.98
+        ]
+      },
+      "strikeTargets": [
+        [
+          "arad",
+          "Arad"
+        ],
+        [
+          "dimona",
+          "Dimona"
+        ],
+        [
+          "natanz",
+          "Natanz"
+        ],
+        [
+          "ben gurion",
+          "Ben Gurion Airport"
+        ],
+        [
+          "tel aviv",
+          "Tel Aviv"
+        ],
+        [
+          "haifa",
+          "Haifa"
+        ],
+        [
+          "beer sheva",
+          "Beer Sheva"
+        ],
+        [
+          "eilat",
+          "Eilat"
+        ],
+        [
+          "ashkelon",
+          "Ashkelon"
+        ],
+        [
+          "ashdod",
+          "Ashdod"
+        ],
+        [
+          "negev",
+          "Negev"
+        ],
+        [
+          "sderot",
+          "Sderot"
+        ],
+        [
+          "jerusalem",
+          "Jerusalem"
+        ],
+        [
+          "nuclear town",
+          "Dimona"
+        ],
+        [
+          "tehran",
+          "Tehran"
+        ],
+        [
+          "isfahan",
+          "Isfahan"
+        ],
+        [
+          "shiraz",
+          "Shiraz"
+        ],
+        [
+          "tabriz",
+          "Tabriz"
+        ],
+        [
+          "bandar abbas",
+          "Bandar Abbas"
+        ],
+        [
+          "bushehr",
+          "Bushehr"
+        ],
+        [
+          "kharg island",
+          "Kharg Island"
+        ],
+        [
+          "south pars",
+          "South Pars"
+        ],
+        [
+          "beirut",
+          "Beirut"
+        ],
+        [
+          "litani",
+          "Litani River"
+        ],
+        [
+          "south lebanon",
+          "South Lebanon"
+        ],
+        [
+          "damascus",
+          "Damascus"
+        ],
+        [
+          "baghdad",
+          "Baghdad"
+        ],
+        [
+          "diego garcia",
+          "Diego Garcia"
+        ],
+        [
+          "strait of hormuz",
+          "Strait of Hormuz"
+        ],
+        [
+          "red sea",
+          "Red Sea"
+        ],
+        [
+          "gaza",
+          "Gaza"
+        ],
+        [
+          "doha",
+          "Doha"
+        ],
+        [
+          "kuwait",
+          "Kuwait"
+        ]
+      ],
+      "alertCities": {
+        "tel aviv": [
+          32.085,
+          34.782
+        ],
+        "haifa": [
+          32.794,
+          34.99
+        ],
+        "jerusalem": [
+          31.768,
+          35.214
+        ],
+        "beer sheva": [
+          31.252,
+          34.791
+        ],
+        "ashkelon": [
+          31.669,
+          34.574
+        ],
+        "ashdod": [
+          31.804,
+          34.655
+        ],
+        "sderot": [
+          31.525,
+          34.596
+        ],
+        "eilat": [
+          29.558,
+          34.952
+        ],
+        "tiberias": [
+          32.796,
+          35.53
+        ],
+        "nahariya": [
+          33.01,
+          35.098
+        ],
+        "dimona": [
+          31.07,
+          35.03
+        ],
+        "arad": [
+          31.261,
+          35.213
+        ]
+      },
+      "missileOrigins": [
+        {
+          "match": "lebanon",
+          "coords": [
+            33.89,
+            35.5
+          ]
+        },
+        {
+          "match": "hezbollah",
+          "coords": [
+            33.89,
+            35.5
+          ]
+        }
+      ],
+      "flightColors": [
+        {
+          "match": "US",
+          "color": "#00aaff"
+        },
+        {
+          "match": "United States",
+          "color": "#00aaff"
+        },
+        {
+          "match": "Israel",
+          "color": "#00d4ff"
+        },
+        {
+          "match": "Iran",
+          "color": "#ff3366"
+        },
+        {
+          "match": "UK",
+          "color": "#4488cc"
+        },
+        {
+          "match": "Royal",
+          "color": "#4488cc"
+        }
+      ],
+      "navyColors": {
+        "US Navy": "#00aaff",
+        "Royal Navy": "#4488cc",
+        "French Navy": "#6666cc",
+        "Israeli Navy": "#00d4ff",
+        "Iran Navy": "#ff3366",
+        "IRGC Navy": "#ff3366",
+        "Saudi Navy": "#00ff88"
+      },
+      "sourceColors": {
+        "Reuters": "#ff8000",
+        "AP": "#ff2222",
+        "BBC": "#bb1919",
+        "NYT": "#333",
+        "Al Jazeera": "#d4a843",
+        "Times of Israel": "#0066cc",
+        "JPost": "#003366",
+        "CNN": "#cc0000",
+        "Fox News": "#003366",
+        "WSJ": "#0274b6",
+        "The National": "#1a6b3c",
+        "PressTV": "#00a650",
+        "Breaking Def": "#cc0000",
+        "Long War Jrnl": "#556b2f",
+        "Mil Times": "#8b0000",
+        "War on Rocks": "#2e4057",
+        "CENTCOM": "#4b5320",
+        "DoD": "#003366",
+        "Haaretz": "#2a7fff",
+        "Drop Site": "#e63946",
+        "Ynet": "#f44336",
+        "N12": "#e91e63",
+        "Walla": "#ff5722",
+        "Google News": "#4285f4"
+      },
+      "navyOrder": [
+        "US Navy",
+        "Royal Navy",
+        "French Navy",
+        "Israeli Navy",
+        "Saudi Navy",
+        "Iran Navy",
+        "IRGC Navy"
+      ],
+      "countryColors": {
+        "Lebanon": "#e06030",
+        "Iran": "#cc3355",
+        "Iraq": "#cc8833",
+        "Syria": "#aa7744",
+        "Yemen": "#55aa55",
+        "Kuwait": "#44bbaa",
+        "Bahrain": "#dd6699",
+        "UAE": "#8866cc",
+        "Saudi Arabia": "#33aa77",
+        "Qatar": "#7744aa",
+        "Jordan": "#4488cc"
+      },
+      "regionBoxes": [
+        {
+          "name": "Turkey",
+          "latMin": 36,
+          "latMax": 90,
+          "lonMin": 36,
+          "lonMax": 45
+        },
+        {
+          "name": "Israel",
+          "latMin": 29,
+          "latMax": 34,
+          "lonMin": 34,
+          "lonMax": 36
+        },
+        {
+          "name": "Iran",
+          "latMin": 24,
+          "latMax": 38,
+          "lonMin": 44,
+          "lonMax": 64
+        },
+        {
+          "name": "Iraq",
+          "latMin": 29,
+          "latMax": 38,
+          "lonMin": 38,
+          "lonMax": 49
+        },
+        {
+          "name": "Syria",
+          "latMin": 32,
+          "latMax": 38,
+          "lonMin": 35,
+          "lonMax": 43
+        },
+        {
+          "name": "Lebanon",
+          "latMin": 33,
+          "latMax": 35,
+          "lonMin": 35,
+          "lonMax": 37
+        },
+        {
+          "name": "Yemen",
+          "latMin": 12,
+          "latMax": 19,
+          "lonMin": 42,
+          "lonMax": 55
+        },
+        {
+          "name": "Saudi Arabia",
+          "latMin": 16,
+          "latMax": 33,
+          "lonMin": 34,
+          "lonMax": 56
+        },
+        {
+          "name": "UAE",
+          "latMin": 22,
+          "latMax": 27,
+          "lonMin": 51,
+          "lonMax": 57
+        },
+        {
+          "name": "Egypt",
+          "latMin": 25,
+          "latMax": 31,
+          "lonMin": 25,
+          "lonMax": 35
+        },
+        {
+          "name": "Jordan",
+          "latMin": 30,
+          "latMax": 34,
+          "lonMin": 35,
+          "lonMax": 40
+        },
+        {
+          "name": "Qatar/Bahrain",
+          "latMin": 23,
+          "latMax": 27,
+          "lonMin": 45,
+          "lonMax": 51
+        },
+        {
+          "name": "Oman",
+          "latMin": 21,
+          "latMax": 27,
+          "lonMin": 55,
+          "lonMax": 60
+        }
+      ],
+      "alertSystemName": "Pikud HaOref",
+      "alertStatusTitle": "ISRAEL ALERT STATUS",
+      "hasDroneTracker": false,
+      "alertFallbackCenter": [
+        31.5,
+        34.8
+      ],
+      "defaultMissileOrigin": [
+        33.5,
+        48
+      ],
+      "defaultRegion": "Middle East",
+      "mapCenter": [
+        30,
+        48
+      ]
+    },
+    "server": {
+      "strikeQueries": [
+        "Iran+OR+Israel+missile+strike+OR+airstrike+OR+intercept",
+        "Iran+OR+Israel+drone+attack+OR+rocket+launch"
+      ],
+      "countryAttribution": [
+        {
+          "match": [
+            "iran",
+            "tehran"
+          ],
+          "country": "Iran"
+        },
+        {
+          "match": [
+            "israel"
+          ],
+          "country": "Israel"
+        },
+        {
+          "match": [
+            "lebanon"
+          ],
+          "country": "Lebanon"
+        },
+        {
+          "match": [
+            "syria"
+          ],
+          "country": "Syria"
+        },
+        {
+          "match": [
+            "yemen",
+            "houthi"
+          ],
+          "country": "Yemen"
+        }
+      ],
+      "defaultCountry": "Middle East",
+      "conflictQueries": [
+        "Iran Israel war military conflict strike attack",
+        "missile OR rocket OR drone strike OR attack Arad OR Dimona OR \"Tel Aviv\" OR Haifa OR Eilat OR Tehran OR Isfahan OR Beirut OR \"South Pars\" OR Natanz OR \"Diego Garcia\""
+      ],
+      "conflictLocations": [
+        {
+          "match": [
+            "arad"
+          ],
+          "location": "Arad, Israel"
+        },
+        {
+          "match": [
+            "dimona",
+            "nuclear town"
+          ],
+          "location": "Dimona, Israel"
+        },
+        {
+          "match": [
+            "tel aviv"
+          ],
+          "location": "Tel Aviv, Israel"
+        },
+        {
+          "match": [
+            "haifa"
+          ],
+          "location": "Haifa, Israel"
+        },
+        {
+          "match": [
+            "eilat"
+          ],
+          "location": "Eilat, Israel"
+        },
+        {
+          "match": [
+            "ashkelon"
+          ],
+          "location": "Ashkelon, Israel"
+        },
+        {
+          "match": [
+            "ashdod"
+          ],
+          "location": "Ashdod, Israel"
+        },
+        {
+          "match": [
+            "negev"
+          ],
+          "location": "Negev, Israel"
+        },
+        {
+          "match": [
+            "natanz"
+          ],
+          "location": "Natanz, Iran"
+        },
+        {
+          "match": [
+            "isfahan"
+          ],
+          "location": "Isfahan, Iran"
+        },
+        {
+          "match": [
+            "tehran"
+          ],
+          "location": "Tehran, Iran"
+        },
+        {
+          "match": [
+            "south pars"
+          ],
+          "location": "South Pars, Iran"
+        },
+        {
+          "match": [
+            "bushehr"
+          ],
+          "location": "Bushehr, Iran"
+        },
+        {
+          "match": [
+            "tabriz"
+          ],
+          "location": "Tabriz, Iran"
+        },
+        {
+          "match": [
+            "beirut"
+          ],
+          "location": "Beirut, Lebanon"
+        },
+        {
+          "match": [
+            "lebanon"
+          ],
+          "location": "Lebanon"
+        },
+        {
+          "match": [
+            "damascus"
+          ],
+          "location": "Damascus, Syria"
+        },
+        {
+          "match": [
+            "syria"
+          ],
+          "location": "Syria"
+        },
+        {
+          "match": [
+            "baghdad"
+          ],
+          "location": "Baghdad, Iraq"
+        },
+        {
+          "match": [
+            "iraq"
+          ],
+          "location": "Iraq"
+        },
+        {
+          "match": [
+            "diego garcia"
+          ],
+          "location": "Diego Garcia"
+        },
+        {
+          "match": [
+            "qatar",
+            "doha"
+          ],
+          "location": "Qatar"
+        },
+        {
+          "match": [
+            "kuwait"
+          ],
+          "location": "Kuwait"
+        },
+        {
+          "match": [
+            "saudi"
+          ],
+          "location": "Saudi Arabia"
+        },
+        {
+          "match": [
+            "yemen",
+            "houthi"
+          ],
+          "location": "Yemen"
+        },
+        {
+          "match": [
+            "gaza"
+          ],
+          "location": "Gaza"
+        },
+        {
+          "match": [
+            "israel"
+          ],
+          "location": "Israel"
+        },
+        {
+          "match": [
+            "iran"
+          ],
+          "location": "Iran"
+        }
+      ],
+      "countryQueries": [
+        {
+          "country": "Lebanon",
+          "flag": "🇱🇧",
+          "query": "Lebanon+strike+OR+airstrike+OR+attack+OR+missile+OR+bomb+OR+Hezbollah+OR+Beirut+attack"
+        },
+        {
+          "country": "Iran",
+          "flag": "🇮🇷",
+          "query": "Iran+strike+OR+attack+OR+missile+OR+bomb+OR+Tehran+strike+OR+IRGC+attack"
+        },
+        {
+          "country": "Iraq",
+          "flag": "🇮🇶",
+          "query": "Iraq+strike+OR+attack+OR+missile+OR+Baghdad+strike+OR+militia+attack"
+        },
+        {
+          "country": "Syria",
+          "flag": "🇸🇾",
+          "query": "Syria+strike+OR+airstrike+OR+attack+OR+Damascus+strike"
+        },
+        {
+          "country": "Yemen",
+          "flag": "🇾🇪",
+          "query": "Yemen+Houthi+strike+OR+attack+OR+missile+OR+drone+OR+\"Red+Sea\"+attack"
+        },
+        {
+          "country": "Kuwait",
+          "flag": "🇰🇼",
+          "query": "Kuwait+siren+OR+missile+OR+attack+OR+\"air+defense\"+OR+intercept"
+        },
+        {
+          "country": "Bahrain",
+          "flag": "🇧🇭",
+          "query": "Bahrain+attack+OR+missile+OR+military+OR+threat+OR+\"5th+Fleet\""
+        },
+        {
+          "country": "UAE",
+          "flag": "🇦🇪",
+          "query": "UAE+OR+Dubai+OR+\"Abu+Dhabi\"+attack+OR+missile+OR+drone+OR+intercept"
+        },
+        {
+          "country": "Saudi Arabia",
+          "flag": "🇸🇦",
+          "query": "Saudi+Arabia+attack+OR+missile+OR+drone+OR+intercept+OR+Houthi"
+        },
+        {
+          "country": "Jordan",
+          "flag": "🇯🇴",
+          "query": "Jordan+attack+OR+missile+OR+intercept+OR+airspace+OR+military"
+        }
+      ],
+      "telegramChannels": [
+        {
+          "name": "IDFofficial",
+          "label": "IDF Official",
+          "color": "#3388ff"
+        },
+        {
+          "name": "RocketAlert",
+          "label": "Rocket Alert",
+          "color": "#ff3366"
+        },
+        {
+          "name": "PressTV",
+          "label": "PressTV (Iran)",
+          "color": "#cc3333"
+        },
+        {
+          "name": "OSINTdefender",
+          "label": "OSINT Defender",
+          "color": "#00aaff"
+        },
+        {
+          "name": "middle_east_spectator",
+          "label": "ME Spectator",
+          "color": "#ff6600"
+        },
+        {
+          "name": "iranintl_en",
+          "label": "Iran Intl",
+          "color": "#00ff88"
+        },
+        {
+          "name": "Alertisrael",
+          "label": "Alert Israel",
+          "color": "#ff6688"
+        },
+        {
+          "name": "QudsNen",
+          "label": "Quds News",
+          "color": "#33cc66"
+        },
+        {
+          "name": "TimesofIsrael",
+          "label": "Times of Israel",
+          "color": "#0066cc"
+        },
+        {
+          "name": "FarsNews_EN",
+          "label": "Fars News",
+          "color": "#669933"
+        },
+        {
+          "name": "FotrosResistancee",
+          "label": "Fotros Resist.",
+          "color": "#dd4444"
+        },
+        {
+          "name": "Alsaa_plus_EN",
+          "label": "Al-Saa EN",
+          "color": "#ee8833"
+        },
+        {
+          "name": "warfareanalysis",
+          "label": "Warfare Analysis",
+          "color": "#8888cc"
+        },
+        {
+          "name": "rnintel",
+          "label": "RN Intel",
+          "color": "#44aacc"
+        },
+        {
+          "name": "GeoPWatch",
+          "label": "GeoPol Watch",
+          "color": "#cc66aa"
+        },
+        {
+          "name": "thecradlemedia",
+          "label": "The Cradle",
+          "color": "#aa8844"
+        },
+        {
+          "name": "Middle_East_Spectator",
+          "label": "ME Spectator 2",
+          "color": "#ff8844"
+        },
+        {
+          "name": "HAMASW",
+          "label": "Hamas-Israel War",
+          "color": "#339933"
+        },
+        {
+          "name": "TasnimNewsEN",
+          "label": "Tasnim News",
+          "color": "#557733"
+        },
+        {
+          "name": "AbuAliExpress",
+          "label": "Abu Ali Express",
+          "color": "#dd7733"
+        },
+        {
+          "name": "dropsitenews",
+          "label": "Drop Site News",
+          "color": "#e63946"
+        },
+        {
+          "name": "france24_en",
+          "label": "France 24",
+          "color": "#2266bb"
+        },
+        {
+          "name": "SaberinFa",
+          "label": "Saberin (IRGC)",
+          "color": "#884422"
+        },
+        {
+          "name": "defapress_ir",
+          "label": "DefaPress (Iran MOD)",
+          "color": "#556644"
+        },
+        {
+          "name": "sepah",
+          "label": "IRGC Official",
+          "color": "#774433"
+        },
+        {
+          "name": "wamnews_en",
+          "label": "WAM (UAE)",
+          "color": "#c4a535"
+        },
+        {
+          "name": "gulfnewsUAE",
+          "label": "Gulf News",
+          "color": "#e6b800"
+        },
+        {
+          "name": "Alibk3",
+          "label": "Ali Bk",
+          "color": "#44bb88"
+        },
+        {
+          "name": "aljazeeraglobal",
+          "label": "Al Jazeera",
+          "color": "#d4a843"
+        },
+        {
+          "name": "bintjbeilnews",
+          "label": "Bint Jbeil",
+          "color": "#55aa77"
+        },
+        {
+          "name": "kianmeli1",
+          "label": "Kian Meli (Iran)",
+          "color": "#7744aa"
+        }
+      ],
+      "alertProvider": "tzevaadom",
+      "firesBBox": {
+        "latMin": 20.0,
+        "latMax": 42.0,
+        "lonMin": 25.0,
+        "lonMax": 65.0
+      },
+      "flightsBBox": {
+        "latMin": 10,
+        "latMax": 45,
+        "lonMin": 20,
+        "lonMax": 70
+      },
+      "flightsCenter": {
+        "lat": 30,
+        "lon": 48,
+        "dist": 2500
+      },
+      "newsFeeds": [
+        {
+          "url": "https://feeds.bbci.co.uk/news/world/middle_east/rss.xml",
+          "name": "BBC",
+          "unfiltered": true
+        },
+        {
+          "url": "https://rss.nytimes.com/services/xml/rss/nyt/MiddleEast.xml",
+          "name": "NYT",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.aljazeera.com/xml/rss/all.xml",
+          "name": "Al Jazeera"
+        },
+        {
+          "url": "https://feeds.reuters.com/Reuters/worldNews",
+          "name": "Reuters"
+        },
+        {
+          "url": "https://www.timesofisrael.com/feed/",
+          "name": "Times of Israel",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.jpost.com/rss/rssfeedsfrontpage.aspx",
+          "name": "JPost",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.ynetnews.com/Integration/StoryRss2.xml",
+          "name": "Ynet",
+          "unfiltered": true
+        },
+        {
+          "url": "https://rcs.mako.co.il/rss/news-military.xml",
+          "name": "N12",
+          "unfiltered": true
+        },
+        {
+          "url": "https://rss.walla.co.il/feed/22",
+          "name": "Walla",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.thenationalnews.com/arc/outboundfeeds/rss/?outputType=xml",
+          "name": "The National"
+        },
+        {
+          "url": "http://rss.cnn.com/rss/edition_meast.rss",
+          "name": "CNN"
+        },
+        {
+          "url": "https://moxie.foxnews.com/google-publisher/world.xml",
+          "name": "Fox News"
+        },
+        {
+          "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
+          "name": "WSJ"
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Iran+Israel+war+military&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Iran+missile+strike+drone&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=%22Strait+of+Hormuz%22+OR+%22Red+Sea%22+military&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://breakingdefense.com/feed/",
+          "name": "Breaking Def"
+        },
+        {
+          "url": "https://www.longwarjournal.org/feed",
+          "name": "Long War Jrnl"
+        },
+        {
+          "url": "https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml",
+          "name": "Mil Times"
+        },
+        {
+          "url": "https://warontherocks.com/feed/",
+          "name": "War on Rocks"
+        },
+        {
+          "url": "https://www.centcom.mil/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=808&max=20",
+          "name": "CENTCOM",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10",
+          "name": "DoD",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.haaretz.com/srv/haaretz-latest-headlines",
+          "name": "Haaretz",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.haaretz.com/srv/middle-east-news-rss",
+          "name": "Haaretz",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.dropsitenews.com/feed",
+          "name": "Drop Site"
+        },
+        {
+          "url": "https://www.presstv.ir/rss.xml",
+          "name": "PressTV",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.presstv.ir/rss/rss-102.xml",
+          "name": "PressTV",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.presstv.ir/rss/rss-101.xml",
+          "name": "PressTV",
+          "unfiltered": true
+        }
+      ],
+      "newsRelevanceKeywords": {
+        "regex": "iran|israel|idf|irgc|hezbollah|hamas|houthi|lebanon|gaza|tehran|tel\\s?aviv|jerusalem|yemen|iraq|syria|gulf|hormuz|red\\s?sea|missile|strike|interception|nuclear|sanction|centcom|pentagon|middle\\s?east|west\\s?bank|golan|sinai|negev|dimona|natanz|isfahan|khamenei|netanyahu|nasrallah|raisi|ayatollah|mossad|shin\\s?bet|quds|basij|proxy|ceasefire|escalat|retaliat|iron\\s?dome|arrow|david.s\\s?sling|patriot|drone|uav|saudi|emirates|uae|bahrain|qatar|kuwait|oman|gcc|opec",
+        "flags": "i"
+      }
+    }
+  },
+  {
     "key": "red-sea",
     "label": "RED SEA",
     "theater": "OSINT COMMAND CENTER // UNCLASSIFIED",
@@ -1696,6 +3040,1455 @@ const RAW: Raw[] = [
         "regex": "red\\s?sea|bab.el.mandeb|bab.al.mandab|gulf of aden|houthi|ansar|yemen|hodeidah|suez|eilat|tanker|vessel|ship|maritime|navy|naval|frigate|destroyer|ukmto|piracy|somali",
         "flags": "i"
       }
+    }
+  },
+  {
+    "key": "russia-ukraine",
+    "label": "RUSSIA / UKRAINE",
+    "theater": "OSINT COMMAND CENTER // UNCLASSIFIED",
+    "client": {
+      "mapZoom": 5,
+      "cities": [
+        {
+          "name": "Kyiv",
+          "lat": 50.4501,
+          "lon": 30.5234,
+          "country": "Ukraine",
+          "capital": true
+        },
+        {
+          "name": "Kharkiv",
+          "lat": 49.9935,
+          "lon": 36.2304,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Odesa",
+          "lat": 46.4825,
+          "lon": 30.7233,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Dnipro",
+          "lat": 48.4647,
+          "lon": 35.0462,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Lviv",
+          "lat": 49.8397,
+          "lon": 24.0297,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Zaporizhzhia",
+          "lat": 47.8388,
+          "lon": 35.1396,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Mykolaiv",
+          "lat": 46.975,
+          "lon": 31.9946,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Kherson",
+          "lat": 46.6354,
+          "lon": 32.6169,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Mariupol",
+          "lat": 47.0951,
+          "lon": 37.5413,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Bakhmut",
+          "lat": 48.5957,
+          "lon": 37.999,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Donetsk",
+          "lat": 48.0159,
+          "lon": 37.8028,
+          "country": "Ukraine",
+          "capital": false
+        },
+        {
+          "name": "Sevastopol",
+          "lat": 44.6166,
+          "lon": 33.5254,
+          "country": "Crimea",
+          "capital": false
+        },
+        {
+          "name": "Simferopol",
+          "lat": 44.9521,
+          "lon": 34.1024,
+          "country": "Crimea",
+          "capital": false
+        },
+        {
+          "name": "Moscow",
+          "lat": 55.7558,
+          "lon": 37.6173,
+          "country": "Russia",
+          "capital": true
+        },
+        {
+          "name": "Belgorod",
+          "lat": 50.5977,
+          "lon": 36.5858,
+          "country": "Russia",
+          "capital": false
+        },
+        {
+          "name": "Kursk",
+          "lat": 51.7373,
+          "lon": 36.1874,
+          "country": "Russia",
+          "capital": false
+        },
+        {
+          "name": "Bryansk",
+          "lat": 53.2434,
+          "lon": 34.3639,
+          "country": "Russia",
+          "capital": false
+        },
+        {
+          "name": "Rostov-on-Don",
+          "lat": 47.2357,
+          "lon": 39.7015,
+          "country": "Russia",
+          "capital": false
+        },
+        {
+          "name": "Voronezh",
+          "lat": 51.672,
+          "lon": 39.1843,
+          "country": "Russia",
+          "capital": false
+        },
+        {
+          "name": "Krasnodar",
+          "lat": 45.0355,
+          "lon": 38.9753,
+          "country": "Russia",
+          "capital": false
+        },
+        {
+          "name": "Minsk",
+          "lat": 53.9006,
+          "lon": 27.559,
+          "country": "Belarus",
+          "capital": true
+        },
+        {
+          "name": "Chisinau",
+          "lat": 47.0105,
+          "lon": 28.8638,
+          "country": "Moldova",
+          "capital": true
+        },
+        {
+          "name": "Warsaw",
+          "lat": 52.2297,
+          "lon": 21.0122,
+          "country": "Poland",
+          "capital": true
+        },
+        {
+          "name": "Bucharest",
+          "lat": 44.4268,
+          "lon": 26.1025,
+          "country": "Romania",
+          "capital": true
+        }
+      ],
+      "cityColors": {
+        "Ukraine": "#66ccff",
+        "Russia": "#ff6666",
+        "Crimea": "#ffaa44",
+        "default": "#999999"
+      },
+      "launchSites": [
+        {
+          "name": "Engels-2 Air Base (Bombers)",
+          "lat": 51.48,
+          "lon": 46.19,
+          "range": 2500
+        },
+        {
+          "name": "Belgorod (Iskander)",
+          "lat": 50.6,
+          "lon": 36.59,
+          "range": 500
+        },
+        {
+          "name": "Sevastopol (Kalibr / Black Sea Fleet)",
+          "lat": 44.62,
+          "lon": 33.53,
+          "range": 1500
+        },
+        {
+          "name": "Bryansk (Iskander)",
+          "lat": 53.25,
+          "lon": 34.37,
+          "range": 500
+        },
+        {
+          "name": "Rostov-on-Don (Southern MD)",
+          "lat": 47.24,
+          "lon": 39.7,
+          "range": 500
+        }
+      ],
+      "strikeLocations": {
+        "kyiv": [
+          50.45,
+          30.52
+        ],
+        "kharkiv": [
+          49.99,
+          36.23
+        ],
+        "odesa": [
+          46.48,
+          30.72
+        ],
+        "odessa": [
+          46.48,
+          30.72
+        ],
+        "dnipro": [
+          48.46,
+          35.05
+        ],
+        "lviv": [
+          49.84,
+          24.03
+        ],
+        "zaporizhzhia": [
+          47.84,
+          35.14
+        ],
+        "mykolaiv": [
+          46.98,
+          31.99
+        ],
+        "kherson": [
+          46.64,
+          32.62
+        ],
+        "mariupol": [
+          47.1,
+          37.54
+        ],
+        "bakhmut": [
+          48.6,
+          38
+        ],
+        "avdiivka": [
+          48.14,
+          37.75
+        ],
+        "kramatorsk": [
+          48.72,
+          37.58
+        ],
+        "sumy": [
+          50.91,
+          34.8
+        ],
+        "chernihiv": [
+          51.49,
+          31.29
+        ],
+        "donetsk": [
+          48.02,
+          37.8
+        ],
+        "luhansk": [
+          48.57,
+          39.31
+        ],
+        "pokrovsk": [
+          48.28,
+          37.18
+        ],
+        "enerhodar": [
+          47.5,
+          34.66
+        ],
+        "ukraine": [
+          49,
+          32
+        ],
+        "moscow": [
+          55.76,
+          37.62
+        ],
+        "belgorod": [
+          50.6,
+          36.59
+        ],
+        "kursk": [
+          51.74,
+          36.19
+        ],
+        "bryansk": [
+          53.24,
+          34.36
+        ],
+        "rostov": [
+          47.24,
+          39.7
+        ],
+        "voronezh": [
+          51.67,
+          39.18
+        ],
+        "krasnodar": [
+          45.04,
+          38.98
+        ],
+        "engels": [
+          51.48,
+          46.19
+        ],
+        "novorossiysk": [
+          44.72,
+          37.79
+        ],
+        "russia": [
+          55,
+          40
+        ],
+        "crimea": [
+          45.3,
+          34.4
+        ],
+        "sevastopol": [
+          44.62,
+          33.53
+        ],
+        "simferopol": [
+          44.95,
+          34.1
+        ],
+        "kerch": [
+          45.36,
+          36.47
+        ],
+        "dzhankoi": [
+          45.71,
+          34.39
+        ],
+        "belarus": [
+          53.9,
+          27.56
+        ],
+        "black sea": [
+          44,
+          31.5
+        ],
+        "sea of azov": [
+          46.3,
+          36.5
+        ],
+        "transnistria": [
+          46.84,
+          29.64
+        ],
+        "moldova": [
+          47.01,
+          28.86
+        ]
+      },
+      "strikeTargets": [
+        [
+          "kyiv",
+          "Kyiv"
+        ],
+        [
+          "kharkiv",
+          "Kharkiv"
+        ],
+        [
+          "odesa",
+          "Odesa"
+        ],
+        [
+          "odessa",
+          "Odesa"
+        ],
+        [
+          "dnipro",
+          "Dnipro"
+        ],
+        [
+          "lviv",
+          "Lviv"
+        ],
+        [
+          "zaporizhzhia",
+          "Zaporizhzhia"
+        ],
+        [
+          "mykolaiv",
+          "Mykolaiv"
+        ],
+        [
+          "kherson",
+          "Kherson"
+        ],
+        [
+          "mariupol",
+          "Mariupol"
+        ],
+        [
+          "bakhmut",
+          "Bakhmut"
+        ],
+        [
+          "avdiivka",
+          "Avdiivka"
+        ],
+        [
+          "kramatorsk",
+          "Kramatorsk"
+        ],
+        [
+          "sumy",
+          "Sumy"
+        ],
+        [
+          "chernihiv",
+          "Chernihiv"
+        ],
+        [
+          "pokrovsk",
+          "Pokrovsk"
+        ],
+        [
+          "enerhodar",
+          "Enerhodar (ZNPP)"
+        ],
+        [
+          "zaporizhzhia npp",
+          "Zaporizhzhia NPP"
+        ],
+        [
+          "moscow",
+          "Moscow"
+        ],
+        [
+          "belgorod",
+          "Belgorod"
+        ],
+        [
+          "kursk",
+          "Kursk"
+        ],
+        [
+          "bryansk",
+          "Bryansk"
+        ],
+        [
+          "rostov",
+          "Rostov-on-Don"
+        ],
+        [
+          "voronezh",
+          "Voronezh"
+        ],
+        [
+          "engels",
+          "Engels Air Base"
+        ],
+        [
+          "novorossiysk",
+          "Novorossiysk"
+        ],
+        [
+          "sevastopol",
+          "Sevastopol"
+        ],
+        [
+          "simferopol",
+          "Simferopol"
+        ],
+        [
+          "kerch",
+          "Kerch Bridge"
+        ],
+        [
+          "dzhankoi",
+          "Dzhankoi"
+        ],
+        [
+          "crimea",
+          "Crimea"
+        ],
+        [
+          "black sea",
+          "Black Sea"
+        ],
+        [
+          "sea of azov",
+          "Sea of Azov"
+        ],
+        [
+          "belarus",
+          "Belarus"
+        ],
+        [
+          "transnistria",
+          "Transnistria"
+        ]
+      ],
+      "alertCities": {
+        "vinnytsia oblast": [
+          49.23,
+          28.48
+        ],
+        "volyn oblast": [
+          50.75,
+          25.34
+        ],
+        "dnipropetrovsk oblast": [
+          48.46,
+          35.05
+        ],
+        "donetsk oblast": [
+          48.02,
+          37.8
+        ],
+        "zhytomyr oblast": [
+          50.25,
+          28.66
+        ],
+        "zakarpattia oblast": [
+          48.62,
+          22.29
+        ],
+        "zaporizhzhia oblast": [
+          47.84,
+          35.14
+        ],
+        "ivano-frankivsk oblast": [
+          48.92,
+          24.71
+        ],
+        "kyiv oblast": [
+          50.45,
+          30.52
+        ],
+        "kirovohrad oblast": [
+          48.51,
+          32.26
+        ],
+        "luhansk oblast": [
+          48.57,
+          39.31
+        ],
+        "lviv oblast": [
+          49.84,
+          24.03
+        ],
+        "mykolaiv oblast": [
+          46.98,
+          31.99
+        ],
+        "odesa oblast": [
+          46.48,
+          30.73
+        ],
+        "poltava oblast": [
+          49.59,
+          34.55
+        ],
+        "rivne oblast": [
+          50.62,
+          26.25
+        ],
+        "sumy oblast": [
+          50.91,
+          34.8
+        ],
+        "ternopil oblast": [
+          49.55,
+          25.59
+        ],
+        "kharkiv oblast": [
+          49.99,
+          36.23
+        ],
+        "kherson oblast": [
+          46.64,
+          32.61
+        ],
+        "khmelnytskyi oblast": [
+          49.42,
+          26.99
+        ],
+        "cherkasy oblast": [
+          49.44,
+          32.06
+        ],
+        "chernivtsi oblast": [
+          48.29,
+          25.94
+        ],
+        "chernihiv oblast": [
+          51.49,
+          31.29
+        ],
+        "kyiv": [
+          50.45,
+          30.52
+        ]
+      },
+      "missileOrigins": [
+        {
+          "match": "crimea",
+          "coords": [
+            44.95,
+            34.1
+          ]
+        },
+        {
+          "match": "sevastopol",
+          "coords": [
+            44.62,
+            33.53
+          ]
+        },
+        {
+          "match": "black sea",
+          "coords": [
+            44,
+            31.5
+          ]
+        },
+        {
+          "match": "belarus",
+          "coords": [
+            53.9,
+            27.56
+          ]
+        },
+        {
+          "match": "engels",
+          "coords": [
+            51.48,
+            46.19
+          ]
+        }
+      ],
+      "flightColors": [
+        {
+          "match": "US",
+          "color": "#00aaff"
+        },
+        {
+          "match": "United States",
+          "color": "#00aaff"
+        },
+        {
+          "match": "Ukraine",
+          "color": "#00d4ff"
+        },
+        {
+          "match": "Russia",
+          "color": "#ff3366"
+        },
+        {
+          "match": "UK",
+          "color": "#4488cc"
+        },
+        {
+          "match": "Royal",
+          "color": "#4488cc"
+        },
+        {
+          "match": "NATO",
+          "color": "#66aaff"
+        }
+      ],
+      "navyColors": {
+        "US Navy": "#00aaff",
+        "Royal Navy": "#4488cc",
+        "Turkish Navy": "#00ff88",
+        "Ukrainian Navy": "#00d4ff",
+        "Russian Navy": "#ff3366",
+        "NATO": "#66aaff"
+      },
+      "sourceColors": {
+        "Reuters": "#ff8000",
+        "AP": "#ff2222",
+        "BBC": "#bb1919",
+        "NYT": "#333",
+        "Al Jazeera": "#d4a843",
+        "CNN": "#cc0000",
+        "Fox News": "#003366",
+        "WSJ": "#0274b6",
+        "Kyiv Independent": "#ffd500",
+        "Ukrainska Pravda": "#c00000",
+        "Kyiv Post": "#0057b7",
+        "NV": "#1f6fb2",
+        "Ukrinform": "#2a7fff",
+        "TASS": "#c8102e",
+        "RT": "#00b140",
+        "Moscow Times": "#0055a4",
+        "Meduza": "#333388",
+        "ISW": "#556b2f",
+        "Breaking Def": "#cc0000",
+        "Mil Times": "#8b0000",
+        "War on Rocks": "#2e4057",
+        "DoD": "#003366",
+        "Google News": "#4285f4"
+      },
+      "navyOrder": [
+        "US Navy",
+        "Royal Navy",
+        "Turkish Navy",
+        "Ukrainian Navy",
+        "NATO",
+        "Russian Navy"
+      ],
+      "countryColors": {
+        "Russia": "#cc3355",
+        "Belarus": "#cc8833",
+        "Poland": "#4488cc",
+        "Moldova": "#e06030",
+        "Romania": "#7744aa",
+        "Slovakia": "#44bbaa",
+        "Hungary": "#33aa77",
+        "Lithuania": "#8866cc",
+        "Latvia": "#dd6699",
+        "Estonia": "#55aa55"
+      },
+      "regionBoxes": [
+        {
+          "name": "Crimea",
+          "latMin": 44,
+          "latMax": 46.3,
+          "lonMin": 32.5,
+          "lonMax": 36.7
+        },
+        {
+          "name": "Moldova",
+          "latMin": 45.4,
+          "latMax": 48.5,
+          "lonMin": 26.6,
+          "lonMax": 30.2
+        },
+        {
+          "name": "Belarus",
+          "latMin": 51.2,
+          "latMax": 56.2,
+          "lonMin": 23,
+          "lonMax": 33
+        },
+        {
+          "name": "Poland",
+          "latMin": 49,
+          "latMax": 55,
+          "lonMin": 14,
+          "lonMax": 24
+        },
+        {
+          "name": "Romania",
+          "latMin": 43.6,
+          "latMax": 48.3,
+          "lonMin": 20.2,
+          "lonMax": 29.7
+        },
+        {
+          "name": "Russia",
+          "latMin": 43,
+          "latMax": 62,
+          "lonMin": 37,
+          "lonMax": 60
+        },
+        {
+          "name": "Ukraine",
+          "latMin": 44,
+          "latMax": 52.4,
+          "lonMin": 22,
+          "lonMax": 40.2
+        }
+      ],
+      "alertSystemName": "Ukraine Air Alert",
+      "alertStatusTitle": "UKRAINE ALERT STATUS",
+      "hasDroneTracker": true,
+      "alertFallbackCenter": [
+        49,
+        32
+      ],
+      "defaultMissileOrigin": [
+        50.6,
+        36.59
+      ],
+      "defaultRegion": "Eastern Europe",
+      "mapCenter": [
+        49,
+        33
+      ]
+    },
+    "server": {
+      "strikeQueries": [
+        "Russia+OR+Ukraine+missile+strike+OR+airstrike+OR+drone",
+        "Ukraine+Shahed+OR+missile+OR+glide+bomb+OR+Russian+strike+OR+attack"
+      ],
+      "countryAttribution": [
+        {
+          "match": [
+            "ukraine",
+            "kyiv",
+            "kharkiv",
+            "odesa",
+            "dnipro",
+            "kherson"
+          ],
+          "country": "Ukraine"
+        },
+        {
+          "match": [
+            "russia",
+            "moscow",
+            "belgorod",
+            "kursk",
+            "bryansk"
+          ],
+          "country": "Russia"
+        },
+        {
+          "match": [
+            "crimea",
+            "sevastopol"
+          ],
+          "country": "Crimea"
+        },
+        {
+          "match": [
+            "belarus"
+          ],
+          "country": "Belarus"
+        }
+      ],
+      "defaultCountry": "Eastern Europe",
+      "conflictQueries": [
+        "Russia Ukraine war military conflict strike attack",
+        "missile OR drone OR Shahed strike OR attack Kyiv OR Kharkiv OR Odesa OR Dnipro OR Zaporizhzhia OR Kherson OR Bakhmut OR Moscow OR Belgorod OR Kursk OR Crimea OR Sevastopol"
+      ],
+      "conflictLocations": [
+        {
+          "match": [
+            "kyiv"
+          ],
+          "location": "Kyiv, Ukraine"
+        },
+        {
+          "match": [
+            "kharkiv"
+          ],
+          "location": "Kharkiv, Ukraine"
+        },
+        {
+          "match": [
+            "odesa",
+            "odessa"
+          ],
+          "location": "Odesa, Ukraine"
+        },
+        {
+          "match": [
+            "dnipro"
+          ],
+          "location": "Dnipro, Ukraine"
+        },
+        {
+          "match": [
+            "lviv"
+          ],
+          "location": "Lviv, Ukraine"
+        },
+        {
+          "match": [
+            "zaporizhzhia"
+          ],
+          "location": "Zaporizhzhia, Ukraine"
+        },
+        {
+          "match": [
+            "mykolaiv"
+          ],
+          "location": "Mykolaiv, Ukraine"
+        },
+        {
+          "match": [
+            "kherson"
+          ],
+          "location": "Kherson, Ukraine"
+        },
+        {
+          "match": [
+            "mariupol"
+          ],
+          "location": "Mariupol, Ukraine"
+        },
+        {
+          "match": [
+            "bakhmut"
+          ],
+          "location": "Bakhmut, Ukraine"
+        },
+        {
+          "match": [
+            "avdiivka"
+          ],
+          "location": "Avdiivka, Ukraine"
+        },
+        {
+          "match": [
+            "kramatorsk"
+          ],
+          "location": "Kramatorsk, Ukraine"
+        },
+        {
+          "match": [
+            "pokrovsk"
+          ],
+          "location": "Pokrovsk, Ukraine"
+        },
+        {
+          "match": [
+            "sumy"
+          ],
+          "location": "Sumy, Ukraine"
+        },
+        {
+          "match": [
+            "chernihiv"
+          ],
+          "location": "Chernihiv, Ukraine"
+        },
+        {
+          "match": [
+            "donetsk"
+          ],
+          "location": "Donetsk, Ukraine"
+        },
+        {
+          "match": [
+            "luhansk"
+          ],
+          "location": "Luhansk, Ukraine"
+        },
+        {
+          "match": [
+            "enerhodar",
+            "zaporizhzhia npp"
+          ],
+          "location": "Zaporizhzhia NPP, Ukraine"
+        },
+        {
+          "match": [
+            "moscow"
+          ],
+          "location": "Moscow, Russia"
+        },
+        {
+          "match": [
+            "belgorod"
+          ],
+          "location": "Belgorod, Russia"
+        },
+        {
+          "match": [
+            "kursk"
+          ],
+          "location": "Kursk, Russia"
+        },
+        {
+          "match": [
+            "bryansk"
+          ],
+          "location": "Bryansk, Russia"
+        },
+        {
+          "match": [
+            "rostov"
+          ],
+          "location": "Rostov-on-Don, Russia"
+        },
+        {
+          "match": [
+            "voronezh"
+          ],
+          "location": "Voronezh, Russia"
+        },
+        {
+          "match": [
+            "engels"
+          ],
+          "location": "Engels, Russia"
+        },
+        {
+          "match": [
+            "novorossiysk"
+          ],
+          "location": "Novorossiysk, Russia"
+        },
+        {
+          "match": [
+            "sevastopol"
+          ],
+          "location": "Sevastopol, Crimea"
+        },
+        {
+          "match": [
+            "simferopol"
+          ],
+          "location": "Simferopol, Crimea"
+        },
+        {
+          "match": [
+            "kerch"
+          ],
+          "location": "Kerch, Crimea"
+        },
+        {
+          "match": [
+            "crimea"
+          ],
+          "location": "Crimea"
+        },
+        {
+          "match": [
+            "belarus"
+          ],
+          "location": "Belarus"
+        },
+        {
+          "match": [
+            "black sea"
+          ],
+          "location": "Black Sea"
+        },
+        {
+          "match": [
+            "ukraine"
+          ],
+          "location": "Ukraine"
+        },
+        {
+          "match": [
+            "russia"
+          ],
+          "location": "Russia"
+        }
+      ],
+      "countryQueries": [
+        {
+          "country": "Russia",
+          "flag": "🇷🇺",
+          "query": "Russia+strike+OR+drone+OR+attack+OR+Belgorod+OR+Kursk+OR+Moscow+attack+OR+explosion"
+        },
+        {
+          "country": "Belarus",
+          "flag": "🇧🇾",
+          "query": "Belarus+military+OR+airspace+OR+troops+OR+Russia+OR+border+OR+drone"
+        },
+        {
+          "country": "Poland",
+          "flag": "🇵🇱",
+          "query": "Poland+airspace+OR+drone+OR+missile+OR+NATO+OR+border+OR+scramble+jets"
+        },
+        {
+          "country": "Moldova",
+          "flag": "🇲🇩",
+          "query": "Moldova+OR+Transnistria+drone+OR+missile+OR+airspace+OR+debris+OR+tension"
+        },
+        {
+          "country": "Romania",
+          "flag": "🇷🇴",
+          "query": "Romania+drone+OR+airspace+OR+missile+OR+NATO+OR+Danube+OR+debris"
+        },
+        {
+          "country": "Slovakia",
+          "flag": "🇸🇰",
+          "query": "Slovakia+Ukraine+OR+military+OR+NATO+OR+border+OR+airspace"
+        },
+        {
+          "country": "Lithuania",
+          "flag": "🇱🇹",
+          "query": "Lithuania+NATO+OR+Russia+OR+Belarus+OR+airspace+OR+Suwalki+OR+drone"
+        },
+        {
+          "country": "Latvia",
+          "flag": "🇱🇻",
+          "query": "Latvia+NATO+OR+Russia+OR+airspace+OR+border+OR+drone+OR+military"
+        },
+        {
+          "country": "Estonia",
+          "flag": "🇪🇪",
+          "query": "Estonia+NATO+OR+Russia+OR+airspace+OR+border+OR+drone+OR+military"
+        },
+        {
+          "country": "Hungary",
+          "flag": "🇭🇺",
+          "query": "Hungary+Ukraine+OR+NATO+OR+Russia+OR+border+OR+airspace"
+        }
+      ],
+      "telegramChannels": [
+        {
+          "name": "DeepStateUA",
+          "label": "DeepState UA",
+          "color": "#ffd500"
+        },
+        {
+          "name": "war_monitor",
+          "label": "War Monitor",
+          "color": "#00aaff"
+        },
+        {
+          "name": "OSINTdefender",
+          "label": "OSINT Defender",
+          "color": "#00aaff"
+        },
+        {
+          "name": "rybar",
+          "label": "Rybar (RU)",
+          "color": "#cc3333"
+        },
+        {
+          "name": "UkraineNow",
+          "label": "Ukraine NOW",
+          "color": "#0057b7"
+        },
+        {
+          "name": "GeneralStaffZSU",
+          "label": "UA General Staff",
+          "color": "#005bbb"
+        },
+        {
+          "name": "V_Zelenskiy_official",
+          "label": "Zelensky Official",
+          "color": "#1f6fb2"
+        },
+        {
+          "name": "mod_russia",
+          "label": "Russian MoD (RU)",
+          "color": "#cc3333"
+        },
+        {
+          "name": "nexta_live",
+          "label": "NEXTA",
+          "color": "#ffd500"
+        },
+        {
+          "name": "uniannet",
+          "label": "UNIAN",
+          "color": "#1f6fb2"
+        },
+        {
+          "name": "ukrpravda_news",
+          "label": "Ukrainska Pravda",
+          "color": "#c00000"
+        },
+        {
+          "name": "suspilnenews",
+          "label": "Suspilne",
+          "color": "#6a1b9a"
+        },
+        {
+          "name": "truexanewsua",
+          "label": "Trukha UA",
+          "color": "#ff6600"
+        },
+        {
+          "name": "ssternenko",
+          "label": "Sternenko",
+          "color": "#33aa77"
+        },
+        {
+          "name": "readovkanews",
+          "label": "Readovka (RU)",
+          "color": "#884422"
+        },
+        {
+          "name": "epoddubny",
+          "label": "Poddubny (RU)",
+          "color": "#774433"
+        },
+        {
+          "name": "boris_rozhin",
+          "label": "Colonel Cassad (RU)",
+          "color": "#dd4444"
+        },
+        {
+          "name": "wargonzo",
+          "label": "WarGonzo (RU)",
+          "color": "#aa4444"
+        },
+        {
+          "name": "rvvoenkor",
+          "label": "RV Voenkor (RU)",
+          "color": "#cc5544"
+        },
+        {
+          "name": "grey_zone",
+          "label": "Grey Zone (RU)",
+          "color": "#888888"
+        },
+        {
+          "name": "meduzalive",
+          "label": "Meduza (RU)",
+          "color": "#333388"
+        },
+        {
+          "name": "tsaplienko",
+          "label": "Tsaplienko",
+          "color": "#2266bb"
+        },
+        {
+          "name": "insiderUKR",
+          "label": "Insider UA",
+          "color": "#44aacc"
+        },
+        {
+          "name": "motolkohelp",
+          "label": "Motolko (Belarus)",
+          "color": "#c4a535"
+        },
+        {
+          "name": "kpszsu",
+          "label": "UA Air Force",
+          "color": "#4fb0d8"
+        },
+        {
+          "name": "pravdaGerashchenko_en",
+          "label": "Gerashchenko",
+          "color": "#3a7bd5"
+        },
+        {
+          "name": "KyivIndependent_official",
+          "label": "Kyiv Independent TG",
+          "color": "#ffd500"
+        },
+        {
+          "name": "butusovplus",
+          "label": "Butusov",
+          "color": "#2e8bc0"
+        },
+        {
+          "name": "lachentyt",
+          "label": "Lachen",
+          "color": "#e0a800"
+        },
+        {
+          "name": "serhii_flash",
+          "label": "Serhii Flash",
+          "color": "#00a0a0"
+        },
+        {
+          "name": "operativnoZSU",
+          "label": "Operatyvno ZSU",
+          "color": "#005bbb"
+        },
+        {
+          "name": "bbcukrainian",
+          "label": "BBC Ukraine",
+          "color": "#bb1919"
+        },
+        {
+          "name": "radiosvoboda",
+          "label": "Radio Svoboda",
+          "color": "#2a7fff"
+        },
+        {
+          "name": "astrapress",
+          "label": "Astra (indep)",
+          "color": "#8e44ad"
+        },
+        {
+          "name": "mediazzzona",
+          "label": "Mediazona",
+          "color": "#b02a37"
+        },
+        {
+          "name": "agentstvonews",
+          "label": "Agentstvo",
+          "color": "#16a085"
+        },
+        {
+          "name": "holodmedia",
+          "label": "Holod",
+          "color": "#34495e"
+        },
+        {
+          "name": "maximkatz",
+          "label": "Maxim Katz",
+          "color": "#e67e22"
+        },
+        {
+          "name": "dva_majors",
+          "label": "Two Majors (RU)",
+          "color": "#8b3a3a"
+        },
+        {
+          "name": "sashakots",
+          "label": "Kots (RU)",
+          "color": "#a0522d"
+        },
+        {
+          "name": "voenkorKotenok",
+          "label": "Kotenok (RU)",
+          "color": "#994444"
+        },
+        {
+          "name": "rian_ru",
+          "label": "RIA Novosti (RU)",
+          "color": "#c8102e"
+        }
+      ],
+      "alertProvider": "alertsua",
+      "firesBBox": {
+        "latMin": 44.0,
+        "latMax": 56.0,
+        "lonMin": 22.0,
+        "lonMax": 48.0
+      },
+      "flightsBBox": {
+        "latMin": 44,
+        "latMax": 58,
+        "lonMin": 18,
+        "lonMax": 50
+      },
+      "flightsCenter": {
+        "lat": 49,
+        "lon": 32,
+        "dist": 2500
+      },
+      "newsFeeds": [
+        {
+          "url": "https://feeds.bbci.co.uk/news/world/europe/rss.xml",
+          "name": "BBC"
+        },
+        {
+          "url": "https://rss.nytimes.com/services/xml/rss/nyt/Europe.xml",
+          "name": "NYT"
+        },
+        {
+          "url": "https://www.aljazeera.com/xml/rss/all.xml",
+          "name": "Al Jazeera"
+        },
+        {
+          "url": "https://feeds.reuters.com/Reuters/worldNews",
+          "name": "Reuters"
+        },
+        {
+          "url": "https://kyivindependent.com/feed/",
+          "name": "Kyiv Independent",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.pravda.com.ua/eng/rss/",
+          "name": "Ukrainska Pravda",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.kyivpost.com/feed",
+          "name": "Kyiv Post",
+          "unfiltered": true
+        },
+        {
+          "url": "https://english.nv.ua/rss/all.xml",
+          "name": "NV",
+          "unfiltered": true
+        },
+        {
+          "url": "https://www.ukrinform.net/rss/block-lastnews",
+          "name": "Ukrinform",
+          "unfiltered": true
+        },
+        {
+          "url": "https://tass.com/rss/v2.xml",
+          "name": "TASS"
+        },
+        {
+          "url": "https://www.rt.com/rss/news/",
+          "name": "RT"
+        },
+        {
+          "url": "https://www.themoscowtimes.com/rss/news",
+          "name": "Moscow Times"
+        },
+        {
+          "url": "https://meduza.io/rss/en/all",
+          "name": "Meduza"
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Russia+Ukraine+war+military&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Ukraine+missile+OR+drone+strike&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://news.google.com/rss/search?q=Ukraine+front+line+OR+offensive+Russia&hl=en-US&gl=US&ceid=US:en",
+          "name": "Google News",
+          "unfiltered": true
+        },
+        {
+          "url": "https://breakingdefense.com/feed/",
+          "name": "Breaking Def"
+        },
+        {
+          "url": "https://www.militarytimes.com/arc/outboundfeeds/rss/?outputType=xml",
+          "name": "Mil Times"
+        },
+        {
+          "url": "https://warontherocks.com/feed/",
+          "name": "War on Rocks"
+        },
+        {
+          "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10",
+          "name": "DoD"
+        },
+        {
+          "url": "https://moxie.foxnews.com/google-publisher/world.xml",
+          "name": "Fox News"
+        },
+        {
+          "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
+          "name": "WSJ"
+        }
+      ],
+      "newsRelevanceKeywords": {
+        "regex": "ukrain|russia|russian|putin|zelensky|kyiv|kharkiv|odesa|odessa|dnipro|zaporizhzhia|kherson|mykolaiv|mariupol|bakhmut|avdiivka|pokrovsk|kramatorsk|kupiansk|sumy|chernihiv|donbas|donetsk|luhansk|crimea|sevastopol|kremlin|moscow|belgorod|kursk|bryansk|belarus|wagner|himars|atacms|storm\\s?shadow|shahed",
+        "flags": "i"
+      },
+      "droneProvider": "neptun"
     }
   },
   {

@@ -233,7 +233,7 @@ fn pir_taxonomy() {
 #[test]
 fn registry() {
     let r = regions::get("south-asia").unwrap();
-    assert_eq!(r.config.as_ref().unwrap()["label"], "SOUTH ASIA");
+    assert_eq!(r.config["label"], "SOUTH ASIA");
     let codes: Vec<&str> = COUNTRIES.iter().map(|c| c.0).collect();
     assert_eq!(r.context.countries, codes);
     r.regex("newsRelevanceKeywords");

@@ -1,5 +1,16 @@
 # Validation
 
+## 2026-12-31 Two upstream regions moved to TOML
+
+`iran-israel.ts`, `russia-ukraine.ts`, `scripts/export-regions.mjs` and both `conflict.json` files are gone; their
+values are `[conflict]` tables in `region.toml`, leaving out what the engine's defaults already give.
+
+| Check | Result |
+| --- | --- |
+| Dashboard config | JSON of `CONFLICTS` before and after, compared both ways on every key and value: 0 differences across 8 regions. Key order changed from the two upstream theaters first to directory order |
+| Engine config | Each region's `conflict` value against the deleted `conflict.json`, both ways: 0 differences; the engine now also holds the 18 client tables it did not load before |
+| Gate | `python gate.py` passed: ESLint 0 errors (the same 16 warnings), 58/58 Node tests, Next build, Clippy `-D warnings`, 151 engine tests in 20 suites (the export test is gone), LTO `osw regions` reproduces the staged `generated.ts` |
+
 ## 2026-12-31 Market feeds removed
 
 No mounted panel read the market, oil, crypto or Polymarket routes, and no indicator read the `markets` source family.

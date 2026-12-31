@@ -1,9 +1,6 @@
 //! The region registry: grades, geometry, indicators and the generated TypeScript.
 #![allow(non_snake_case)]
 
-mod common;
-
-use common::*;
 use osw::collect::rss;
 use osw::regions::{self, Region};
 
@@ -14,16 +11,6 @@ fn each(f: impl Fn(&Region)) {
     for r in regions::all() {
         f(r);
     }
-}
-
-/// regions/*/conflict.json equals the export of the TypeScript configs.
-#[test]
-fn conflict_export() {
-    let Some(o) = node(&["--no-warnings", "scripts/export-regions.mjs", "--check"]) else {
-        eprintln!("node not installed: skipped");
-        return;
-    };
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
 }
 
 /// Every source is graded.

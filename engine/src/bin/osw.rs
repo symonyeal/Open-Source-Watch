@@ -134,10 +134,7 @@ fn main() {
         }
         "regions" => {
             std::fs::write(regions::ts_path(), regions::build_ts()).unwrap();
-            println!(
-                "{} TOML regions written",
-                regions::all().iter().filter(|r| r.config.is_some()).count()
-            );
+            println!("{} regions written", regions::all().len());
         }
         "gazetteer" => println!(
             "{} gazetteer names written",

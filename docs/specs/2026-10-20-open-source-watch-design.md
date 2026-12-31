@@ -102,7 +102,8 @@ Region source of truth:
   keywords. `node scripts/export-regions.mjs` writes it to `regions/<id>/conflict.json`,
   and a test fails when that export is stale. `regions/<id>/region.toml` holds only what
   the engine owns: bounding box, grades, owners, PIRs and indicators. (Amended
-  2026-10-21: the export replaces hand-copied lists checked for agreement.)
+  2026-10-21: the export replaces hand-copied lists checked for agreement. Superseded
+  2026-12-31: every region, the upstream two included, is a `[conflict]` table.)
 - **P3 onward:** the conflict registry loads from `GET /regions`, and a new region is
   one TOML file.
 

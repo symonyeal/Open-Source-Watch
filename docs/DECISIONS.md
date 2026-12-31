@@ -4,6 +4,10 @@ Each entry: the decision, the alternatives considered, the evidence, the date.
 
 ## Taken
 
+- **Every region is one TOML file** (2026-12-31). Owner's approval of the redundancy audit's trim 14. The two
+  upstream theaters had a second source, `src/lib/conflicts/*.ts` exported to `regions/<id>/conflict.json`; they
+  now have `[conflict]` tables like the other six, and `osw regions` writes all eight to `generated.ts`. This
+  replaces "Feeds exported, not mirrored" below. Region tabs follow directory order; the default stays Iran / Israel.
 - **Market feeds removed** (2026-12-31). Owner's approval of the redundancy audit's trim 4. Nothing on the page or in
   the indicators read Yahoo Finance, CoinGecko or Polymarket, and they cost a ten-minute poll and a second quote parser.
   Rejected: keeping them for a future panel (the commit history keeps them).
